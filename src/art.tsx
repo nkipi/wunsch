@@ -5,14 +5,12 @@
  */
 import friends from './assets/illustrations/friends.svg';
 import gift from './assets/illustrations/gift.svg';
-import personCoffee from './assets/illustrations/person-coffee.svg';
 import personList from './assets/illustrations/person-list.svg';
 import personPointing from './assets/illustrations/person-pointing.svg';
 
 const sources = {
   friends,
   gift,
-  personCoffee,
   personList,
   personPointing,
 };
