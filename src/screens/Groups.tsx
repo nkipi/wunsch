@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from "react";
 import {
   claim,
   claimFor,
@@ -10,58 +10,71 @@ import {
   unclaim,
   useStore,
   wishesOf,
-} from '../store';
-import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from '../ui';
-import { Art } from '../art';
-import { InlineAdd } from './InlineAdd';
-import { WishBody } from './Wishes';
+} from "../store";
+import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from "../ui";
+import { Art } from "../art";
+import { InlineAdd } from "./InlineAdd";
+import { WishBody } from "./Wishes";
 
 export function GroupList() {
   const t = useT();
   const s = useStore();
   const groups = groupsOf(s, s.me!);
+  const createForm = (
+    <InlineAdd
+      label={t.groupPlaceholder}
+      placeholder={t.groupPlaceholder}
+      button={t.create}
+      missing={t.groupMissing}
+      onAdd={(name) => {
+        const id = createGroup(name);
+        if (id) go(`/groups/${id}`);
+      }}
+    />
+  );
 
   return (
     <main className="page">
       <h1>{t.groupsTitle}</h1>
-      <InlineAdd
-        label={t.groupPlaceholder}
-        placeholder={t.groupPlaceholder}
-        button={t.create}
-        missing={t.groupMissing}
-        onAdd={(name) => {
-          const id = createGroup(name);
-          if (id) go(`/groups/${id}`);
-        }}
-      />
       {groups.length === 0 ? (
+        // Empty: the create form lives inside the empty state.
         <div className="empty-state">
           <Art name="personPointing" />
           <p className="empty">{t.noGroups}</p>
+          {createForm}
         </div>
       ) : (
-        <ul className="cards">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <Link
-                to={`/groups/${g.id}`}
-                className="card card-link card-stripe"
-                style={{ '--stripe': groupColor(g) } as CSSProperties}
-              >
-                <span className="card-body">
-                  <span className="card-title">{g.name}</span>
-                  <span className="card-meta">{t.people(g.memberIds.length)}</span>
-                  <span className="avatar-row">
-                    {g.memberIds.slice(0, 6).map((m) =>
-                      s.people[m] ? <Avatar key={m} person={s.people[m]} size="sm" /> : null,
-                    )}
+        <>
+          {createForm}
+          <ul className="cards">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <Link
+                  to={`/groups/${g.id}`}
+                  className="card card-link card-stripe"
+                  style={{ "--stripe": groupColor(g) } as CSSProperties}
+                >
+                  <span className="card-body">
+                    <span className="card-title">{g.name}</span>
+                    <span className="card-meta">
+                      {t.people(g.memberIds.length)}
+                    </span>
+                    <span className="avatar-row">
+                      {g.memberIds
+                        .slice(0, 6)
+                        .map((m) =>
+                          s.people[m] ? (
+                            <Avatar key={m} person={s.people[m]} size="sm" />
+                          ) : null,
+                        )}
+                    </span>
                   </span>
-                </span>
-                <Icon name="chevron" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <Icon name="chevron" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </main>
   );
@@ -74,7 +87,9 @@ function inviteUrl(code: string) {
 export function GroupDetail({ id }: { id: string }) {
   const t = useT();
   const s = useStore();
-  const group = s.groups.find((g) => g.id === id && g.memberIds.includes(s.me!));
+  const group = s.groups.find(
+    (g) => g.id === id && g.memberIds.includes(s.me!),
+  );
   const [copied, setCopied] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -88,7 +103,7 @@ export function GroupDetail({ id }: { id: string }) {
   }
 
   const url = inviteUrl(group.code);
-  const canShare = typeof navigator.share === 'function';
+  const canShare = typeof navigator.share === "function";
   const others = group.memberIds.filter((m) => m !== s.me);
 
   async function copy() {
@@ -96,7 +111,7 @@ export function GroupDetail({ id }: { id: string }) {
       await navigator.clipboard.writeText(url);
     } catch {
       /* fall back to selecting the visible link */
-      const el = document.getElementById('invite-url');
+      const el = document.getElementById("invite-url");
       if (el) window.getSelection()?.selectAllChildren(el);
     }
     setCopied(true);
@@ -104,36 +119,42 @@ export function GroupDetail({ id }: { id: string }) {
   }
 
   const invite = (
-        <section className="panel" aria-labelledby="invite-title">
-          <h2 id="invite-title">{t.inviteTitle}</h2>
-          <p>{t.inviteText}</p>
-          <p className="invite-url" id="invite-url">
-            {url}
-          </p>
-          <div className="row">
-            <button type="button" className="btn btn-primary" onClick={copy}>
-              <Icon name={copied ? 'check' : 'copy'} /> {copied ? t.copied : t.copyLink}
-            </button>
-            {canShare && (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => navigator.share({ title: group.name, url }).catch(() => {})}
-              >
-                <Icon name="share" /> {t.shareLink}
-              </button>
-            )}
-          </div>
-          <span className="sr-only" aria-live="polite">
-            {copied ? t.copied : ''}
-          </span>
-        </section>
+    <section className="panel" aria-labelledby="invite-title">
+      <h2 id="invite-title">{t.inviteTitle}</h2>
+      <p>{t.inviteText}</p>
+      <p className="invite-url" id="invite-url">
+        {url}
+      </p>
+      <div className="row">
+        <button type="button" className="btn btn-primary" onClick={copy}>
+          <Icon name={copied ? "check" : "copy"} />{" "}
+          {copied ? t.copied : t.copyLink}
+        </button>
+        {canShare && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() =>
+              navigator.share({ title: group.name, url }).catch(() => {})
+            }
+          >
+            <Icon name="share" /> {t.shareLink}
+          </button>
+        )}
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {copied ? t.copied : ""}
+      </span>
+    </section>
   );
 
   return (
     <main className="page">
       <BackLink to="/groups" label={t.groupsTitle} />
-      <h1 className="group-title" style={{ '--stripe': groupColor(group) } as CSSProperties}>
+      <h1
+        className="group-title"
+        style={{ "--stripe": groupColor(group) } as CSSProperties}
+      >
         {group.name}
       </h1>
 
@@ -148,18 +169,25 @@ export function GroupDetail({ id }: { id: string }) {
               <span className="card-title">
                 {s.people[s.me!].name} <span className="tag">{t.you}</span>
               </span>
-              <span className="card-meta">{t.wishCount(wishesOf(s, s.me!).length)}</span>
+              <span className="card-meta">
+                {t.wishCount(wishesOf(s, s.me!).length)}
+              </span>
             </span>
             <Icon name="chevron" />
           </Link>
         </li>
         {others.map((pid) => (
           <li key={pid}>
-            <Link to={`/groups/${group.id}/people/${pid}`} className="card card-link">
+            <Link
+              to={`/groups/${group.id}/people/${pid}`}
+              className="card card-link"
+            >
               {s.people[pid] && <Avatar person={s.people[pid]} />}
               <span className="card-body">
                 <span className="card-title">{s.people[pid]?.name}</span>
-                <span className="card-meta">{t.wishCount(wishesOf(s, pid).length)}</span>
+                <span className="card-meta">
+                  {t.wishCount(wishesOf(s, pid).length)}
+                </span>
               </span>
               <Icon name="chevron" />
             </Link>
@@ -177,12 +205,16 @@ export function GroupDetail({ id }: { id: string }) {
             no={t.keep}
             onYes={() => {
               leaveGroup(group.id);
-              go('/groups');
+              go("/groups");
             }}
             onNo={() => setLeaving(false)}
           />
         ) : (
-          <button type="button" className="btn btn-quiet btn-danger" onClick={() => setLeaving(true)}>
+          <button
+            type="button"
+            className="btn btn-quiet btn-danger"
+            onClick={() => setLeaving(true)}
+          >
             {t.leaveGroup}
           </button>
         )}
@@ -191,7 +223,13 @@ export function GroupDetail({ id }: { id: string }) {
   );
 }
 
-export function PersonWishes({ groupId, personId }: { groupId: string; personId: string }) {
+export function PersonWishes({
+  groupId,
+  personId,
+}: {
+  groupId: string;
+  personId: string;
+}) {
   const t = useT();
   const s = useStore();
   const group = s.groups.find((g) => g.id === groupId);
@@ -231,11 +269,18 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
             const giver = claimFor(s, w, meId);
             const mine = giver?.id === meId;
             return (
-              <li key={w.id} className={`card${giver && !mine ? ' card-taken' : ''}${mine ? ' card-mine' : ''}`}>
+              <li
+                key={w.id}
+                className={`card${giver && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
+              >
                 <WishBody wish={w} />
                 {!giver && (
                   <div className="row">
-                    <button type="button" className="btn btn-primary" onClick={() => claim(w.id)}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => claim(w.id)}
+                    >
                       <Icon name="gift" /> {t.claim}
                     </button>
                   </div>
@@ -245,14 +290,19 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
                     <span className="status status-mine">
                       <Icon name="check" /> {t.youGive}
                     </span>
-                    <button type="button" className="btn btn-quiet" onClick={() => unclaim(w.id)}>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => unclaim(w.id)}
+                    >
                       {t.undo}
                     </button>
                   </div>
                 )}
                 {giver && !mine && (
                   <span className="status">
-                    <Avatar person={giver} size="sm" /> {t.otherGives(giver.name)}
+                    <Avatar person={giver} size="sm" />{" "}
+                    {t.otherGives(giver.name)}
                   </span>
                 )}
               </li>

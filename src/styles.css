@@ -878,3 +878,14 @@ h1 + .note,
 .content > .page {
   width: 100%;
 }
+
+/* Call to action inside an empty state */
+.empty-state .empty {
+  margin-bottom: 1.25rem;
+}
+.empty-state .inline-add {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}

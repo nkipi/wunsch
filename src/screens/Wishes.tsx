@@ -1,7 +1,14 @@
-import { useId, useState, type FormEvent } from 'react';
-import { addWish, removeWish, updateWish, useStore, wishesOf, type Wish } from '../store';
-import { BackLink, Confirm, Icon, go, useT } from '../ui';
-import { Art } from '../art';
+import { useId, useState, type FormEvent } from "react";
+import {
+  addWish,
+  removeWish,
+  updateWish,
+  useStore,
+  wishesOf,
+  type Wish,
+} from "../store";
+import { BackLink, Confirm, Icon, go, useT } from "../ui";
+import { Art } from "../art";
 
 export function safeHref(link: string): string | null {
   const v = link.trim();
@@ -9,7 +16,7 @@ export function safeHref(link: string): string | null {
   const withScheme = /^https?:\/\//i.test(v) ? v : `https://${v}`;
   try {
     const u = new URL(withScheme);
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
   } catch {
     return null;
   }
@@ -23,7 +30,12 @@ export function WishBody({ wish }: { wish: Wish }) {
       <h3 className="card-title">{wish.title}</h3>
       {wish.details && <p className="card-text">{wish.details}</p>}
       {href && (
-        <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">
+        <a
+          className="text-link"
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {t.openLink} <Icon name="link" />
         </a>
       )}
@@ -31,7 +43,7 @@ export function WishBody({ wish }: { wish: Wish }) {
   );
 }
 
-type WishFields = Pick<Wish, 'title' | 'details' | 'link'>;
+type WishFields = Pick<Wish, "title" | "details" | "link">;
 
 /** Shared by "add a wish" and "edit wish": name and details are required, the link is optional. */
 function WishForm({
@@ -47,9 +59,9 @@ function WishForm({
 }) {
   const t = useT();
   const id = useId();
-  const [title, setTitle] = useState(initial?.title ?? '');
-  const [details, setDetails] = useState(initial?.details ?? '');
-  const [link, setLink] = useState(initial?.link ?? '');
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [details, setDetails] = useState(initial?.details ?? "");
+  const [link, setLink] = useState(initial?.link ?? "");
   const [errors, setErrors] = useState({ title: false, details: false });
 
   function submit(e: FormEvent) {
@@ -57,10 +69,16 @@ function WishForm({
     const next = { title: !title.trim(), details: !details.trim() };
     setErrors(next);
     if (next.title || next.details) {
-      document.getElementById(next.title ? `${id}-title` : `${id}-details`)?.focus();
+      document
+        .getElementById(next.title ? `${id}-title` : `${id}-details`)
+        ?.focus();
       return;
     }
-    onSubmit({ title: title.trim(), details: details.trim(), link: link.trim() });
+    onSubmit({
+      title: title.trim(),
+      details: details.trim(),
+      link: link.trim(),
+    });
   }
 
   return (
@@ -143,60 +161,75 @@ export function MyWishes() {
     <main className="page">
       <h1>{t.myWishes}</h1>
 
-      <button type="button" className="btn btn-primary page-action" onClick={() => go('/wishes/new')}>
-        <Icon name="plus" /> {t.newWish}
-      </button>
-
       {list.length === 0 ? (
+        // Empty: the call to action lives inside the empty state.
         <div className="empty-state">
           <Art name="personList" />
           <p className="empty">{t.noWishes}</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => go("/wishes/new")}
+          >
+            <Icon name="plus" /> {t.newWish}
+          </button>
         </div>
       ) : (
-        <ul className="cards">
-          {list.map((w) => (
-            <li key={w.id} className="card">
-              <div className="card-split">
-                <div className="card-body">
-                  <WishBody wish={w} />
+        <>
+          <button
+            type="button"
+            className="btn btn-primary page-action"
+            onClick={() => go("/wishes/new")}
+          >
+            <Icon name="plus" /> {t.newWish}
+          </button>
+          <ul className="cards">
+            {list.map((w) => (
+              <li key={w.id} className="card">
+                <div className="card-split">
+                  <div className="card-body">
+                    <WishBody wish={w} />
+                  </div>
+                  <div className="icon-actions">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`${t.edit}: ${w.title}`}
+                      title={t.edit}
+                      onClick={() => go(`/wishes/${w.id}`)}
+                    >
+                      <Icon name="pencil" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-danger"
+                      aria-label={`${t.remove}: ${w.title}`}
+                      title={t.remove}
+                      aria-expanded={confirming === w.id}
+                      onClick={() =>
+                        setConfirming(confirming === w.id ? null : w.id)
+                      }
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  </div>
                 </div>
-                <div className="icon-actions">
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`${t.edit}: ${w.title}`}
-                    title={t.edit}
-                    onClick={() => go(`/wishes/${w.id}`)}
-                  >
-                    <Icon name="pencil" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn-danger"
-                    aria-label={`${t.remove}: ${w.title}`}
-                    title={t.remove}
-                    aria-expanded={confirming === w.id}
-                    onClick={() => setConfirming(confirming === w.id ? null : w.id)}
-                  >
-                    <Icon name="trash" />
-                  </button>
-                </div>
-              </div>
-              {confirming === w.id && (
-                <Confirm
-                  text={t.removeConfirm}
-                  yes={t.yesRemove}
-                  no={t.keep}
-                  onYes={() => {
-                    removeWish(w.id);
-                    setConfirming(null);
-                  }}
-                  onNo={() => setConfirming(null)}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+                {confirming === w.id && (
+                  <Confirm
+                    text={t.removeConfirm}
+                    yes={t.yesRemove}
+                    no={t.keep}
+                    onYes={() => {
+                      removeWish(w.id);
+                      setConfirming(null);
+                    }}
+                    onNo={() => setConfirming(null)}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <p className="note">
@@ -217,7 +250,7 @@ export function NewWish() {
         submitIcon="plus"
         onSubmit={(fields) => {
           addWish(fields);
-          go('/wishes');
+          go("/wishes");
         }}
       />
     </main>
@@ -247,7 +280,7 @@ export function EditWish({ id }: { id: string }) {
         submitLabel={t.save}
         onSubmit={(fields) => {
           updateWish(id, fields);
-          go('/wishes');
+          go("/wishes");
         }}
       />
     </main>
