@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { resetAll, setLang, setName, switchPerson, useStore } from '../store';
-import { Avatar, Confirm, go, useT } from '../ui';
+import { Avatar, Confirm, Icon, go, useT } from '../ui';
 
 export function Profile() {
   const t = useT();
@@ -59,13 +59,24 @@ export function Profile() {
         <h2 className="section-title" id="lang-title">
           {t.language}
         </h2>
-        <div className="segmented" role="group" aria-labelledby="lang-title">
-          <button type="button" aria-pressed={s.lang === 'de'} onClick={() => setLang('de')}>
-            Deutsch
-          </button>
-          <button type="button" aria-pressed={s.lang === 'en'} onClick={() => setLang('en')}>
-            English
-          </button>
+        <div className="segmented" role="radiogroup" aria-labelledby="lang-title">
+          {(
+            [
+              ['de', 'Deutsch'],
+              ['en', 'English'],
+            ] as const
+          ).map(([code, label]) => (
+            <button
+              key={code}
+              type="button"
+              role="radio"
+              aria-checked={s.lang === code}
+              onClick={() => setLang(code)}
+            >
+              {s.lang === code && <Icon name="check" />}
+              {label}
+            </button>
+          ))}
         </div>
       </section>
 
