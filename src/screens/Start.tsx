@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { groupByCode, joinGroup, setName, useStore } from '../store';
+import { joinGroup, setName, useInvite } from '../store';
 import { Art } from '../art';
 import { Icon, go, useT } from '../ui';
 
@@ -20,23 +20,28 @@ export function Welcome() {
 /** First step for everyone. With an invite code it joins that group right after. */
 export function NameStep({ inviteCode }: { inviteCode?: string }) {
   const t = useT();
-  const s = useStore();
   const [name, setValue] = useState('');
   const [error, setError] = useState(false);
-  const invite = inviteCode ? groupByCode(s, inviteCode) : null;
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const invite = useInvite(inviteCode);
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (!name.trim()) {
       setError(true);
       return;
     }
-    setName(name);
-    if (invite) {
-      joinGroup(invite.code);
-      go(`/groups/${invite.id}`);
-    } else {
-      go('/wishes');
+    setBusy(true);
+    setFailed(false);
+    try {
+      await setName(name);
+      const groupId = invite ? await joinGroup(invite.code) : null;
+      go(groupId ? `/groups/${groupId}` : '/wishes');
+    } catch {
+      setFailed(true);
+      setBusy(false);
     }
   }
 
@@ -67,7 +72,12 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
             {t.nameMissing}
           </p>
         )}
-        <button type="submit" className="btn btn-primary btn-block">
+        {failed && (
+          <p className="error" role="alert">
+            {t.saveFailed}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {t.continue} <Icon name="arrowRight" />
         </button>
       </form>

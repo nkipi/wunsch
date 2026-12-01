@@ -1,0 +1,45 @@
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
+
+export default defineSchema({
+  /**
+   * One row per person. There are no passwords: each device keeps a long random
+   * `token` in localStorage and sends it with every call. The token is never
+   * returned to anyone but its owner.
+   */
+  people: defineTable({
+    name: v.string(),
+    color: v.string(),
+    token: v.string(),
+    demo: v.optional(v.boolean()),
+  }).index('by_token', ['token']),
+
+  wishes: defineTable({
+    ownerId: v.id('people'),
+    title: v.string(),
+    details: v.string(),
+    link: v.string(),
+  }).index('by_owner', ['ownerId']),
+
+  groups: defineTable({
+    name: v.string(),
+    code: v.string(),
+    color: v.string(),
+  }).index('by_code', ['code']),
+
+  memberships: defineTable({
+    groupId: v.id('groups'),
+    personId: v.id('people'),
+  })
+    .index('by_group', ['groupId'])
+    .index('by_person', ['personId'])
+    .index('by_group_person', ['groupId', 'personId']),
+
+  /** At most one claim per wish. Never sent to the wish's owner. */
+  claims: defineTable({
+    wishId: v.id('wishes'),
+    giverId: v.id('people'),
+  })
+    .index('by_wish', ['wishId'])
+    .index('by_giver', ['giverId']),
+});

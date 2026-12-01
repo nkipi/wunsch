@@ -27,8 +27,7 @@ export function GroupList() {
       button={t.create}
       missing={t.groupMissing}
       onAdd={(name) => {
-        const id = createGroup(name);
-        if (id) go(`/groups/${id}`);
+        createGroup(name).then((id) => id && go(`/groups/${id}`));
       }}
     />
   );
@@ -205,8 +204,8 @@ export function GroupDetail({ id }: { id: string }) {
             yes={t.yesLeave}
             no={t.keep}
             onYes={() => {
-              leaveGroup(group.id);
               go("/groups");
+              leaveGroup(group.id);
             }}
             onNo={() => setLeaving(false)}
           />

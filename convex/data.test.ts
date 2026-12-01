@@ -1,0 +1,108 @@
+/// <reference types="vite/client" />
+import { convexTest } from 'convex-test';
+import { describe, expect, test } from 'vitest';
+import { api } from './_generated/api';
+import schema from './schema';
+
+const modules = import.meta.glob('./**/*.ts');
+const tok = (n: string) => n.padEnd(40, 'x');
+
+async function setup() {
+  const t = convexTest(schema, modules);
+  const anna = await t.mutation(api.data.setName, { token: tok('anna'), name: 'Anna' });
+  const ben = await t.mutation(api.data.setName, { token: tok('ben'), name: 'Ben' });
+  const carl = await t.mutation(api.data.setName, { token: tok('carl'), name: 'Carl' });
+  const groupId = await t.mutation(api.data.createGroup, { token: tok('anna'), name: 'Family' });
+  const snap = await t.query(api.data.snapshot, { token: tok('anna') });
+  const code = snap!.groups[0].code;
+  await t.mutation(api.data.joinGroup, { token: tok('ben'), code });
+  const wishId = await t.mutation(api.data.addWish, { token: tok('anna'), title: 'Book', details: '', link: '' });
+  return { t, anna, ben, carl, groupId, code, wishId };
+}
+
+describe('Wunsch data rules', () => {
+  test('the owner never receives claims on their own wishes', async () => {
+    const { t, ben, wishId } = await setup();
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+
+    const benView = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(benView!.claims[wishId]).toBe(ben);
+
+    const annaView = await t.query(api.data.snapshot, { token: tok('anna') });
+    expect(annaView!.wishes.map((w) => w.id)).toContain(wishId);
+    expect(annaView!.claims).toEqual({});
+  });
+
+  test('people outside the group see nothing and cannot claim', async () => {
+    const { t, wishId } = await setup();
+    const carlView = await t.query(api.data.snapshot, { token: tok('carl') });
+    expect(carlView!.groups).toEqual([]);
+    expect(carlView!.wishes).toEqual([]);
+    await t.mutation(api.data.claim, { token: tok('carl'), wishId });
+    const benView = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(benView!.claims).toEqual({});
+  });
+
+  test('owners cannot claim their own wish, and a wish can only be claimed once', async () => {
+    const { t, ben, wishId, code } = await setup();
+    await t.mutation(api.data.claim, { token: tok('anna'), wishId });
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.claim, { token: tok('carl'), wishId });
+    const carlView = await t.query(api.data.snapshot, { token: tok('carl') });
+    expect(carlView!.claims[wishId]).toBe(ben);
+    // Only the giver can undo it.
+    await t.mutation(api.data.unclaim, { token: tok('carl'), wishId });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBe(ben);
+  });
+
+  test('only the owner can edit or remove a wish', async () => {
+    const { t, wishId } = await setup();
+    await t.mutation(api.data.updateWish, { token: tok('ben'), id: wishId, title: 'Hacked', details: '', link: '' });
+    await t.mutation(api.data.removeWish, { token: tok('ben'), id: wishId });
+    const view = await t.query(api.data.snapshot, { token: tok('anna') });
+    expect(view!.wishes).toHaveLength(1);
+    expect(view!.wishes[0].title).toBe('Book');
+  });
+
+  test('tokens are never sent to anyone', async () => {
+    const { t } = await setup();
+    const view = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(JSON.stringify(view)).not.toContain('xxxx');
+  });
+
+  test('a token from another device signs in as the same person', async () => {
+    const { t, anna } = await setup();
+    expect(await t.query(api.data.checkToken, { token: tok('anna') })).toBe(anna);
+    expect(await t.query(api.data.checkToken, { token: tok('nobody') })).toBeNull();
+  });
+
+  test('invite codes reveal only the group name', async () => {
+    const { t, code } = await setup();
+    const invite = await t.query(api.data.inviteByCode, { code });
+    expect(Object.keys(invite!).sort()).toEqual(['code', 'id', 'name']);
+    expect(await t.query(api.data.inviteByCode, { code: 'nope' })).toBeNull();
+  });
+
+  test('leaving the last member deletes the group; deleting an account cleans up', async () => {
+    const { t, groupId, wishId } = await setup();
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.deleteAccount, { token: tok('anna') });
+    const benView = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(benView!.wishes).toEqual([]);
+    expect(benView!.claims).toEqual({});
+    await t.mutation(api.data.leaveGroup, { token: tok('ben'), groupId: groupId as never });
+    expect((await t.query(api.data.snapshot, { token: tok('ben') }))!.groups).toEqual([]);
+    expect(await t.query(api.data.snapshot, { token: tok('anna') })).toBeNull();
+  });
+
+  test('demo data gives the new person a group with Helga and Paul', async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
+    const demo = await t.mutation(api.data.seedDemo, { token: tok('me'), helgaToken: tok('h'), paulToken: tok('p'), lang: 'de' });
+    const view = await t.query(api.data.snapshot, { token: tok('me') });
+    expect(view!.groups[0].memberIds).toHaveLength(3);
+    expect(Object.values(view!.claims)).toEqual([demo.paul]);
+    expect(await t.query(api.data.checkToken, { token: tok('h') })).toBe(demo.helga);
+  });
+});

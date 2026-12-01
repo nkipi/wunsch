@@ -1,0 +1,376 @@
+/*
+ * All reads and writes for Wunsch. Every function takes the caller's device
+ * `token` and works out who they are from it, so a person can only ever see
+ * and change what they are allowed to.
+ *
+ * The important rule, "the owner of a wish never learns who is giving it",
+ * is enforced here: `snapshot` leaves out every claim on the caller's own
+ * wishes, so that information never leaves the server.
+ */
+import { v } from 'convex/values';
+import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import type { Doc, Id } from './_generated/dataModel';
+import { PALETTE } from '../src/palette';
+
+type Ctx = QueryCtx | MutationCtx;
+
+const randomColor = () => PALETTE[Math.floor(Math.random() * PALETTE.length)];
+
+const clean = (s: string, max: number) => s.trim().slice(0, max);
+
+function inviteCode() {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
+async function personByToken(ctx: Ctx, token: string) {
+  if (token.length < 20) return null;
+  return await ctx.db
+    .query('people')
+    .withIndex('by_token', (q) => q.eq('token', token))
+    .unique();
+}
+
+async function requireMe(ctx: Ctx, token: string) {
+  const me = await personByToken(ctx, token);
+  if (!me) throw new Error('Unknown device token');
+  return me;
+}
+
+async function groupIdsOf(ctx: Ctx, personId: Id<'people'>) {
+  const rows = await ctx.db
+    .query('memberships')
+    .withIndex('by_person', (q) => q.eq('personId', personId))
+    .collect();
+  return rows.map((m) => m.groupId);
+}
+
+async function isMember(ctx: Ctx, groupId: Id<'groups'>, personId: Id<'people'>) {
+  const row = await ctx.db
+    .query('memberships')
+    .withIndex('by_group_person', (q) => q.eq('groupId', groupId).eq('personId', personId))
+    .unique();
+  return row !== null;
+}
+
+async function sharesGroup(ctx: Ctx, a: Id<'people'>, b: Id<'people'>) {
+  if (a === b) return true;
+  for (const g of await groupIdsOf(ctx, a)) {
+    if (await isMember(ctx, g, b)) return true;
+  }
+  return false;
+}
+
+async function deleteGroupIfEmpty(ctx: MutationCtx, groupId: Id<'groups'>) {
+  const anyone = await ctx.db
+    .query('memberships')
+    .withIndex('by_group', (q) => q.eq('groupId', groupId))
+    .first();
+  if (!anyone) await ctx.db.delete(groupId);
+}
+
+async function deleteClaimsOn(ctx: MutationCtx, wishId: Id<'wishes'>) {
+  const rows = await ctx.db
+    .query('claims')
+    .withIndex('by_wish', (q) => q.eq('wishId', wishId))
+    .collect();
+  for (const c of rows) await ctx.db.delete(c._id);
+}
+
+// ---------- reads ----------
+
+const publicPerson = (p: Doc<'people'>) => ({
+  id: p._id as string,
+  name: p.name,
+  color: p.color,
+  demo: p.demo,
+});
+
+/**
+ * Everything the caller may see: themselves, their groups, the people in
+ * those groups, those people's wishes, and the claims on other people's wishes.
+ */
+export const snapshot = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const me = await personByToken(ctx, token);
+    if (!me) return null;
+
+    const people: Record<string, ReturnType<typeof publicPerson>> = { [me._id]: publicPerson(me) };
+    const groups = [];
+    for (const groupId of await groupIdsOf(ctx, me._id)) {
+      const g = await ctx.db.get(groupId);
+      if (!g) continue;
+      const members = await ctx.db
+        .query('memberships')
+        .withIndex('by_group', (q) => q.eq('groupId', groupId))
+        .collect();
+      for (const m of members) {
+        if (people[m.personId]) continue;
+        const p = await ctx.db.get(m.personId);
+        if (p) people[p._id] = publicPerson(p);
+      }
+      groups.push({
+        id: g._id as string,
+        name: g.name,
+        code: g.code,
+        color: g.color,
+        memberIds: members.map((m) => m.personId as string),
+      });
+    }
+
+    const wishes = [];
+    const claims: Record<string, string> = {};
+    for (const personId of Object.keys(people) as Id<'people'>[]) {
+      const rows = await ctx.db
+        .query('wishes')
+        .withIndex('by_owner', (q) => q.eq('ownerId', personId))
+        .collect();
+      for (const w of rows) {
+        wishes.push({
+          id: w._id as string,
+          ownerId: w.ownerId as string,
+          title: w.title,
+          details: w.details,
+          link: w.link,
+          createdAt: w._creationTime,
+        });
+        // The secret: claims on my own wishes are never sent to me.
+        if (w.ownerId === me._id) continue;
+        const c = await ctx.db
+          .query('claims')
+          .withIndex('by_wish', (q) => q.eq('wishId', w._id))
+          .first();
+        if (!c) continue;
+        if (!people[c.giverId]) {
+          // The giver may have left the group since; still show the wish as taken.
+          const giver = await ctx.db.get(c.giverId);
+          if (giver) people[giver._id] = publicPerson(giver);
+        }
+        claims[w._id] = c.giverId;
+      }
+    }
+
+    return { me: me._id as string, people, wishes, groups, claims };
+  },
+});
+
+/** Shown before joining, so only the group's name is revealed. */
+export const inviteByCode = query({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    const g = await ctx.db
+      .query('groups')
+      .withIndex('by_code', (q) => q.eq('code', code))
+      .unique();
+    return g ? { id: g._id as string, name: g.name, code: g.code } : null;
+  },
+});
+
+/** Used when opening a "use on another device" link. */
+export const checkToken = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => ((await personByToken(ctx, token))?._id as string | undefined) ?? null,
+});
+
+// ---------- people ----------
+
+/** Creates the person for this device token, or renames them if they exist. */
+export const setName = mutation({
+  args: { token: v.string(), name: v.string() },
+  handler: async (ctx, { token, name }) => {
+    if (token.length < 20) throw new Error('Token too short');
+    const n = clean(name, 60);
+    if (!n) throw new Error('Name missing');
+    const me = await personByToken(ctx, token);
+    if (me) {
+      await ctx.db.patch(me._id, { name: n });
+      return me._id;
+    }
+    return await ctx.db.insert('people', { name: n, token, color: randomColor() });
+  },
+});
+
+/** Removes a person and everything that belongs to them. */
+export const deleteAccount = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const me = await personByToken(ctx, token);
+    if (!me) return;
+    for (const w of await ctx.db
+      .query('wishes')
+      .withIndex('by_owner', (q) => q.eq('ownerId', me._id))
+      .collect()) {
+      await deleteClaimsOn(ctx, w._id);
+      await ctx.db.delete(w._id);
+    }
+    for (const c of await ctx.db
+      .query('claims')
+      .withIndex('by_giver', (q) => q.eq('giverId', me._id))
+      .collect()) {
+      await ctx.db.delete(c._id);
+    }
+    for (const m of await ctx.db
+      .query('memberships')
+      .withIndex('by_person', (q) => q.eq('personId', me._id))
+      .collect()) {
+      await ctx.db.delete(m._id);
+      await deleteGroupIfEmpty(ctx, m.groupId);
+    }
+    await ctx.db.delete(me._id);
+  },
+});
+
+// ---------- wishes ----------
+
+const wishFields = { title: v.string(), details: v.string(), link: v.string() };
+const cleanWish = (f: { title: string; details: string; link: string }) => ({
+  title: clean(f.title, 200),
+  details: clean(f.details, 2000),
+  link: clean(f.link, 2000),
+});
+
+export const addWish = mutation({
+  args: { token: v.string(), ...wishFields },
+  handler: async (ctx, { token, ...fields }) => {
+    const me = await requireMe(ctx, token);
+    const f = cleanWish(fields);
+    if (!f.title) throw new Error('Title missing');
+    return await ctx.db.insert('wishes', { ownerId: me._id, ...f });
+  },
+});
+
+export const updateWish = mutation({
+  args: { token: v.string(), id: v.id('wishes'), ...wishFields },
+  handler: async (ctx, { token, id, ...fields }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id) return;
+    const f = cleanWish(fields);
+    if (!f.title) throw new Error('Title missing');
+    await ctx.db.patch(id, f);
+  },
+});
+
+export const removeWish = mutation({
+  args: { token: v.string(), id: v.id('wishes') },
+  handler: async (ctx, { token, id }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id) return;
+    await deleteClaimsOn(ctx, id);
+    await ctx.db.delete(id);
+  },
+});
+
+// ---------- groups ----------
+
+export const createGroup = mutation({
+  args: { token: v.string(), name: v.string() },
+  handler: async (ctx, { token, name }) => {
+    const me = await requireMe(ctx, token);
+    const n = clean(name, 80);
+    if (!n) throw new Error('Name missing');
+    const groupId = await ctx.db.insert('groups', { name: n, code: inviteCode(), color: randomColor() });
+    await ctx.db.insert('memberships', { groupId, personId: me._id });
+    return groupId as string;
+  },
+});
+
+export const joinGroup = mutation({
+  args: { token: v.string(), code: v.string() },
+  handler: async (ctx, { token, code }) => {
+    const me = await requireMe(ctx, token);
+    const g = await ctx.db
+      .query('groups')
+      .withIndex('by_code', (q) => q.eq('code', code))
+      .unique();
+    if (!g) return null;
+    if (!(await isMember(ctx, g._id, me._id))) {
+      await ctx.db.insert('memberships', { groupId: g._id, personId: me._id });
+    }
+    return g._id as string;
+  },
+});
+
+export const leaveGroup = mutation({
+  args: { token: v.string(), groupId: v.id('groups') },
+  handler: async (ctx, { token, groupId }) => {
+    const me = await requireMe(ctx, token);
+    const row = await ctx.db
+      .query('memberships')
+      .withIndex('by_group_person', (q) => q.eq('groupId', groupId).eq('personId', me._id))
+      .unique();
+    if (!row) return;
+    await ctx.db.delete(row._id);
+    await deleteGroupIfEmpty(ctx, groupId);
+  },
+});
+
+// ---------- claims ----------
+
+export const claim = mutation({
+  args: { token: v.string(), wishId: v.id('wishes') },
+  handler: async (ctx, { token, wishId }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(wishId);
+    if (!w || w.ownerId === me._id) return;
+    if (!(await sharesGroup(ctx, me._id, w.ownerId))) return;
+    const taken = await ctx.db
+      .query('claims')
+      .withIndex('by_wish', (q) => q.eq('wishId', wishId))
+      .first();
+    if (taken) return;
+    await ctx.db.insert('claims', { wishId, giverId: me._id });
+  },
+});
+
+export const unclaim = mutation({
+  args: { token: v.string(), wishId: v.id('wishes') },
+  handler: async (ctx, { token, wishId }) => {
+    const me = await requireMe(ctx, token);
+    const c = await ctx.db
+      .query('claims')
+      .withIndex('by_wish', (q) => q.eq('wishId', wishId))
+      .first();
+    if (c && c.giverId === me._id) await ctx.db.delete(c._id);
+  },
+});
+
+// ---------- prototype helpers ----------
+
+/**
+ * Creates two demo people (Helga and Paul) and a demo group with the caller,
+ * so there is something to try right away. The caller's device gets the demo
+ * people's tokens too, so "View as" in Profile can switch to them.
+ */
+export const seedDemo = mutation({
+  args: { token: v.string(), helgaToken: v.string(), paulToken: v.string(), lang: v.string() },
+  handler: async (ctx, { token, helgaToken, paulToken, lang }) => {
+    const me = await requireMe(ctx, token);
+    if (helgaToken.length < 20 || paulToken.length < 20) throw new Error('Token too short');
+    const de = lang === 'de';
+    const helga = await ctx.db.insert('people', { name: 'Helga', color: '#86B8EB', token: helgaToken, demo: true });
+    const paul = await ctx.db.insert('people', { name: 'Paul', color: '#8CC38A', token: paulToken, demo: true });
+    const mk = (ownerId: Id<'people'>, title: string, details: string) =>
+      ctx.db.insert('wishes', { ownerId, title, details, link: '' });
+
+    const gloves = await mk(helga, de ? 'Gartenhandschuhe' : 'Gardening gloves', de ? 'Größe M, gerne grün' : 'Size M, green if possible');
+    await mk(helga, de ? 'Kochbuch mit italienischen Rezepten' : 'Italian cookbook', de ? 'Gern mit vielen Bildern, gebunden' : 'Hardcover, with lots of photos');
+    await mk(helga, de ? 'Wärmflasche mit Strickbezug' : 'Hot water bottle with knitted cover', de ? 'Bezug in Rot oder Grau' : 'Cover in red or grey');
+    await mk(paul, de ? 'Kopfhörer' : 'Headphones', de ? 'Kabellos, schwarz' : 'Wireless, black');
+    await mk(paul, de ? 'Kinogutschein' : 'Cinema voucher', de ? 'Für das Kino in der Altstadt' : 'For the old town cinema');
+
+    const groupId = await ctx.db.insert('groups', {
+      name: de ? 'Demo-Familie' : 'Demo family',
+      code: inviteCode(),
+      color: '#F08A6C',
+    });
+    for (const personId of [me._id, helga, paul]) {
+      await ctx.db.insert('memberships', { groupId, personId });
+    }
+    // Paul already promised Helga's gloves, so the claimed state is visible right away.
+    await ctx.db.insert('claims', { wishId: gloves, giverId: paul });
+    return { helga: helga as string, paul: paul as string };
+  },
+});

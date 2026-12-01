@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { groupByCode, joinGroup, useStore } from './store';
+import { joinGroup, signInWithToken, useInvite, useStore } from './store';
 import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish } from './screens/Wishes';
@@ -17,15 +17,11 @@ export function Redirect({ to }: { to: string }) {
 
 function JoinExisting({ code }: { code: string }) {
   const t = useT();
-  const s = useStore();
-  const group = groupByCode(s, code);
+  const invite = useInvite(code);
   useEffect(() => {
-    if (group) {
-      joinGroup(code);
-      go(`/groups/${group.id}`);
-    }
-  }, [code, group]);
-  if (group) return null;
+    if (invite) joinGroup(code).then((id) => id && go(`/groups/${id}`));
+  }, [code, invite]);
+  if (invite !== null) return null;
   return (
     <main className="page">
       <p className="empty">{t.joinNotFound}</p>
@@ -54,6 +50,21 @@ function Nav({ active }: { active: string }) {
   );
 }
 
+/** Opened from a "use on another device" link: sign this device in, then go home. */
+function DeviceSignIn({ token }: { token: string }) {
+  const t = useT();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    signInWithToken(token).then((ok) => (ok ? go('/wishes') : setFailed(true)));
+  }, [token]);
+  if (!failed) return null;
+  return (
+    <main className="page">
+      <p className="empty">{t.deviceLinkInvalid}</p>
+    </main>
+  );
+}
+
 export default function App() {
   const s = useStore();
   const t = useT();
@@ -71,7 +82,14 @@ export default function App() {
   let screen: React.ReactNode;
   let showNav = signedIn;
 
-  if (!signedIn) {
+  if (!s.ready) {
+    // Waiting for the first answer from the server.
+    showNav = false;
+    screen = null;
+  } else if (section === 'device' && a) {
+    showNav = false;
+    screen = <DeviceSignIn key={a} token={a} />;
+  } else if (!signedIn) {
     showNav = false;
     if (section === 'join' && a) screen = <NameStep inviteCode={a} />;
     else if (section === 'name') screen = <NameStep />;
@@ -101,7 +119,7 @@ export default function App() {
       <header className="topbar">
         <Logo />
         {/* Language choice up front only before setup; afterwards it lives in Profile. */}
-        {!signedIn && <LangSwitch />}
+        {s.ready && !signedIn && <LangSwitch />}
       </header>
       <div className={showNav ? 'content with-nav' : 'content'}>{screen}</div>
       {showNav && <Nav active={section ?? ''} />}

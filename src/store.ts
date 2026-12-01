@@ -1,14 +1,22 @@
 /*
- * Prototype data layer. Everything lives in this browser's localStorage.
+ * Data layer. People, wishes, groups and claims live in Convex (see `convex/`),
+ * so the same person can use Wunsch on several devices.
  *
- * The screens only talk to the functions exported here, so this file can later
- * be swapped for a Supabase-backed version. In that version the "owner never
- * sees claims" rule must be enforced by the database (row level security),
- * not by `claimFor` below, which only filters what the UI shows.
+ * There are no passwords. Each device keeps a long random token in
+ * localStorage and sends it with every call; the server works out who you are
+ * from it. "Use on another device" in Profile shows a link that carries the
+ * token, so opening it on a phone signs that phone in as the same person.
+ *
+ * The screens only talk to the functions exported here. The "owner never sees
+ * claims" rule is enforced on the server (`convex/data.ts`): claims on your own
+ * wishes are never sent to your device. `claimFor` below only shapes the UI.
  */
 import { useSyncExternalStore } from 'react';
+import { ConvexReactClient, useQuery } from 'convex/react';
+import { api } from '../convex/_generated/api';
+import type { Id } from '../convex/_generated/dataModel';
 import { detectLang, type Lang } from './i18n';
-import { colorFor, randomColor } from './palette';
+import { colorFor } from './palette';
 
 export type Person = { id: string; name: string; color?: string; demo?: boolean };
 export type Wish = {
@@ -21,67 +29,106 @@ export type Wish = {
 };
 export type Group = { id: string; name: string; code: string; memberIds: string[]; color?: string };
 
-type State = {
+export type State = {
+  /** False while the first answer from the server is still on its way. */
+  ready: boolean;
   me: string | null;
   lang: Lang;
   people: Record<string, Person>;
   wishes: Wish[];
   groups: Group[];
-  /** wishId -> personId of the giver */
+  /** wishId -> personId of the giver. Never includes claims on my own wishes. */
   claims: Record<string, string>;
 };
 
-const KEY = 'wunsch:v1';
+// ---------- the Convex connection ----------
 
-const fresh = (): State => ({
-  me: null,
-  lang: detectLang(),
-  people: {},
-  wishes: [],
-  groups: [],
-  claims: {},
-});
+const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
+if (!url) {
+  throw new Error('VITE_CONVEX_URL is not set. Run `npx convex dev` once, or add it to your hosting settings.');
+}
+export const convex = new ConvexReactClient(url);
 
-function load(): State {
+// ---------- what this device remembers ----------
+
+type Local = {
+  lang: Lang;
+  /** Token of the person using this device right now. */
+  token: string | null;
+  /** personId -> token for everyone who has been signed in on this device (demo people too). */
+  accounts: Record<string, string>;
+};
+
+const KEY = 'wunsch:device:v1';
+
+function loadLocal(): Local {
+  const fresh: Local = { lang: detectLang(), token: null, accounts: {} };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) return { ...fresh, ...JSON.parse(raw) };
   } catch {
     /* storage unavailable: start fresh */
   }
-  return fresh();
+  return fresh;
 }
 
-let state: State = load();
+let local: Local = loadLocal();
 const listeners = new Set<() => void>();
 
-function commit(next: State) {
-  state = next;
+function commitLocal(next: Local) {
+  local = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(local));
   } catch {
     /* ignore */
   }
-  document.documentElement.lang = state.lang;
+  document.documentElement.lang = local.lang;
   listeners.forEach((l) => l());
 }
 
-document.documentElement.lang = state.lang;
+document.documentElement.lang = local.lang;
 
-export function useStore(): State {
+function useLocal(): Local {
   return useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
-    () => state,
+    () => local,
   );
 }
 
-const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-const code = () => {
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+/** 32 random bytes, hex. Long enough that nobody can guess it. */
+function newToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const EMPTY: Pick<State, 'people' | 'wishes' | 'groups' | 'claims'> = {
+  people: {},
+  wishes: [],
+  groups: [],
+  claims: {},
+};
+
+export function useStore(): State {
+  const l = useLocal();
+  const data = useQuery(api.data.snapshot, l.token ? { token: l.token } : 'skip');
+  if (!l.token) return { ready: true, me: null, lang: l.lang, ...EMPTY };
+  if (data === undefined) return { ready: false, me: null, lang: l.lang, ...EMPTY };
+  if (data === null) return { ready: true, me: null, lang: l.lang, ...EMPTY };
+  return { ready: true, lang: l.lang, ...data };
+}
+
+/** The group behind an invite code: undefined while loading, null if the code is unknown. */
+export function useInvite(code: string | undefined) {
+  return useQuery(api.data.inviteByCode, code ? { code } : 'skip');
+}
+
+const token = () => {
+  if (!local.token) throw new Error('Not signed in');
+  return local.token;
 };
 
 // ---------- reads ----------
@@ -104,143 +151,100 @@ export function claimFor(s: State, wish: Wish, viewerId: string): Person | null 
   return giver ? s.people[giver] ?? null : null;
 }
 
-export const groupByCode = (s: State, c: string) => s.groups.find((g) => g.code === c) ?? null;
-
 /** Can `viewerId` see `ownerId`'s list? Only if they share a group. */
 export const sharesGroup = (s: State, viewerId: string, ownerId: string) =>
   s.groups.some((g) => g.memberIds.includes(viewerId) && g.memberIds.includes(ownerId));
 
+/** Link that signs another device in as the current person. */
+export function deviceLink(): string | null {
+  return local.token ? `${location.origin}${location.pathname}#/device/${local.token}` : null;
+}
+
 // ---------- writes ----------
 
 export function setLang(lang: Lang) {
-  commit({ ...state, lang });
+  commitLocal({ ...local, lang });
 }
 
-/** Creates the user on first call, renames afterwards. */
-export function setName(name: string) {
-  const clean = name.trim();
-  if (state.me) {
-    const p = state.people[state.me];
-    commit({ ...state, people: { ...state.people, [p.id]: { ...p, name: clean } } });
+/** Creates the person on first call (with demo data), renames afterwards. */
+export async function setName(name: string) {
+  if (local.token) {
+    await convex.mutation(api.data.setName, { token: local.token, name });
     return;
   }
-  const id = uid();
-  const next: State = { ...state, me: id, people: { ...state.people, [id]: { id, name: clean, color: randomColor() } } };
-  commit(seedDemo(next, id));
-}
-
-export function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>) {
-  if (!state.me) return;
-  const w: Wish = {
-    id: uid(),
-    ownerId: state.me,
-    title: fields.title.trim(),
-    details: fields.details.trim(),
-    link: fields.link.trim(),
-    createdAt: Date.now(),
-  };
-  commit({ ...state, wishes: [...state.wishes, w] });
-}
-
-export function updateWish(id: string, patch: Pick<Wish, 'title' | 'details' | 'link'>) {
-  commit({
-    ...state,
-    wishes: state.wishes.map((w) => (w.id === id && w.ownerId === state.me ? { ...w, ...patch } : w)),
-  });
-}
-
-export function removeWish(id: string) {
-  const claims = { ...state.claims };
-  delete claims[id];
-  commit({ ...state, wishes: state.wishes.filter((w) => !(w.id === id && w.ownerId === state.me)), claims });
-}
-
-export function createGroup(name: string): string | null {
-  if (!state.me) return null;
-  const g: Group = { id: uid(), name: name.trim(), code: code(), memberIds: [state.me], color: randomColor() };
-  commit({ ...state, groups: [...state.groups, g] });
-  return g.id;
-}
-
-export function joinGroup(c: string): Group | null {
-  const g = groupByCode(state, c);
-  if (!g || !state.me) return g;
-  if (!g.memberIds.includes(state.me)) {
-    commit({
-      ...state,
-      groups: state.groups.map((x) => (x.id === g.id ? { ...x, memberIds: [...x.memberIds, state.me!] } : x)),
-    });
+  const t = newToken();
+  const id = await convex.mutation(api.data.setName, { token: t, name });
+  const accounts: Record<string, string> = { ...local.accounts, [id]: t };
+  if (__SHOW_PROTOTYPE_TOOLS__) {
+    const helgaToken = newToken();
+    const paulToken = newToken();
+    const demo = await convex.mutation(api.data.seedDemo, { token: t, helgaToken, paulToken, lang: local.lang });
+    accounts[demo.helga] = helgaToken;
+    accounts[demo.paul] = paulToken;
   }
-  return g;
+  commitLocal({ ...local, token: t, accounts });
 }
 
-export function leaveGroup(groupId: string) {
-  commit({
-    ...state,
-    groups: state.groups
-      .map((g) => (g.id === groupId ? { ...g, memberIds: g.memberIds.filter((m) => m !== state.me) } : g))
-      .filter((g) => g.memberIds.length > 0),
-  });
+/** Signs this device in with a token from a "use on another device" link. */
+export async function signInWithToken(t: string): Promise<boolean> {
+  const id = await convex.query(api.data.checkToken, { token: t });
+  if (!id) return false;
+  commitLocal({ ...local, token: t, accounts: { ...local.accounts, [id]: t } });
+  return true;
 }
 
-export function claim(wishId: string) {
-  const w = state.wishes.find((x) => x.id === wishId);
-  if (!w || !state.me || w.ownerId === state.me || state.claims[wishId]) return;
-  commit({ ...state, claims: { ...state.claims, [wishId]: state.me } });
+export async function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>) {
+  await convex.mutation(api.data.addWish, { token: token(), ...fields });
 }
 
-export function unclaim(wishId: string) {
-  if (state.claims[wishId] !== state.me) return;
-  const claims = { ...state.claims };
-  delete claims[wishId];
-  commit({ ...state, claims });
+export async function updateWish(id: string, fields: Pick<Wish, 'title' | 'details' | 'link'>) {
+  await convex.mutation(api.data.updateWish, { token: token(), id: id as Id<'wishes'>, ...fields });
+}
+
+export async function removeWish(id: string) {
+  await convex.mutation(api.data.removeWish, { token: token(), id: id as Id<'wishes'> });
+}
+
+export async function createGroup(name: string): Promise<string | null> {
+  if (!local.token) return null;
+  return await convex.mutation(api.data.createGroup, { token: local.token, name });
+}
+
+/** Returns the group id, or null if the code is unknown. */
+export async function joinGroup(code: string): Promise<string | null> {
+  return await convex.mutation(api.data.joinGroup, { token: token(), code });
+}
+
+export async function leaveGroup(groupId: string) {
+  await convex.mutation(api.data.leaveGroup, { token: token(), groupId: groupId as Id<'groups'> });
+}
+
+export async function claim(wishId: string) {
+  await convex.mutation(api.data.claim, { token: token(), wishId: wishId as Id<'wishes'> });
+}
+
+export async function unclaim(wishId: string) {
+  await convex.mutation(api.data.unclaim, { token: token(), wishId: wishId as Id<'wishes'> });
 }
 
 // ---------- prototype helpers ----------
 
+/** People this device can switch to: everyone it has a token for. */
+export function useSwitchable(s: State): Person[] {
+  const l = useLocal();
+  return Object.values(s.people).filter((p) => p.id === s.me || l.accounts[p.id]);
+}
+
+/** Switch this device to another person it has a token for. */
 export function switchPerson(id: string) {
-  if (state.people[id]) commit({ ...state, me: id });
+  const t = local.accounts[id];
+  if (t) commitLocal({ ...local, token: t });
 }
 
-export function resetAll() {
-  commit({ ...fresh(), lang: state.lang });
-}
-
-function seedDemo(s: State, meId: string): State {
-  const de = s.lang === 'de';
-  const helga: Person = { id: uid(), name: 'Helga', color: '#86B8EB', demo: true };
-  const paul: Person = { id: uid(), name: 'Paul', color: '#8CC38A', demo: true };
-  const t = Date.now();
-  const mk = (ownerId: string, title: string, details = '', link = '', i = 0): Wish => ({
-    id: uid(),
-    ownerId,
-    title,
-    details,
-    link,
-    createdAt: t + i,
-  });
-  const hw = [
-    mk(helga.id, de ? 'Gartenhandschuhe' : 'Gardening gloves', de ? 'Größe M, gerne grün' : 'Size M, green if possible', '', 1),
-    mk(helga.id, de ? 'Kochbuch mit italienischen Rezepten' : 'Italian cookbook', de ? 'Gern mit vielen Bildern, gebunden' : 'Hardcover, with lots of photos', '', 2),
-    mk(helga.id, de ? 'Wärmflasche mit Strickbezug' : 'Hot water bottle with knitted cover', de ? 'Bezug in Rot oder Grau' : 'Cover in red or grey', '', 3),
-  ];
-  const pw = [
-    mk(paul.id, de ? 'Kopfhörer' : 'Headphones', de ? 'Kabellos, schwarz' : 'Wireless, black', '', 4),
-    mk(paul.id, de ? 'Kinogutschein' : 'Cinema voucher', de ? 'Für das Kino in der Altstadt' : 'For the old town cinema', '', 5),
-  ];
-  const group: Group = {
-    id: uid(),
-    name: de ? 'Demo-Familie' : 'Demo family',
-    code: code(),
-    memberIds: [meId, helga.id, paul.id],
-    color: '#F08A6C',
-  };
-  return {
-    ...s,
-    people: { ...s.people, [helga.id]: helga, [paul.id]: paul },
-    wishes: [...s.wishes, ...hw, ...pw],
-    groups: [...s.groups, group],
-    // Paul already promised Helga's gloves, so the claimed state is visible right away.
-    claims: { ...s.claims, [hw[0].id]: paul.id },
-  };
+/** Deletes every person this device has a token for, then forgets them. */
+export async function resetAll() {
+  const tokens = new Set(Object.values(local.accounts));
+  if (local.token) tokens.add(local.token);
+  for (const t of tokens) await convex.mutation(api.data.deleteAccount, { token: t });
+  commitLocal({ lang: local.lang, token: null, accounts: {} });
 }
