@@ -213,7 +213,7 @@ a {
   color: var(--stone);
   text-decoration: underline;
   text-underline-offset: 4px;
-  padding: 0 0.75rem;
+  padding: 0;
 }
 .btn-quiet:hover {
   color: var(--ink);
@@ -260,13 +260,12 @@ select.input {
 }
 .label {
   font-weight: 500;
-  padding-left: 0.2rem;
 }
 
 .error {
   color: #a3261f;
   font-weight: 500;
-  margin: 0.5rem 0 0 0.2rem;
+  margin: 0.5rem 0 0;
 }
 
 .inline-add {
@@ -369,7 +368,7 @@ select.input {
   border-bottom: 1px solid var(--ash);
 }
 .card {
-  padding: var(--gap) 0.2rem;
+  padding: var(--gap) 0;
 }
 .card-title {
   display: block;
@@ -554,4 +553,47 @@ h1 + .note {
 }
 .art-left {
   margin: 0 0 1rem;
+}
+
+/* ---------- settings sections (profile) ---------- */
+
+/* One rhythm: 48px between sections, 8px label to control, 16px control to button. */
+.section {
+  margin-top: var(--section);
+}
+.section-title {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0 0 0.6rem;
+}
+.section-text {
+  color: var(--stone);
+  margin: -0.2rem 0 1rem;
+}
+.section .field {
+  gap: 0.6rem;
+}
+.section .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.section.proto {
+  border-top: 1px dashed var(--edge);
+  padding-top: var(--section);
+}
+.stack > .status-row {
+  margin-top: 0;
+}
+.field > .section-title {
+  margin-bottom: 0;
+}
+.tabbar {
+  padding-left: max(8px, calc((100% - 680px) / 2));
+  padding-right: max(8px, calc((100% - 680px) / 2));
 }

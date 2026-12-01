@@ -24,10 +24,11 @@ export function Profile() {
   return (
     <main className="page narrow">
       <h1>{t.profileTitle}</h1>
+      <p className="lead">{t.deviceNote}</p>
 
-      <form onSubmit={submit} noValidate className="stack">
+      <form onSubmit={submit} noValidate className="section">
         <label className="field">
-          <span className="label">{t.yourName}</span>
+          <span className="section-title">{t.yourName}</span>
           <input
             className="input"
             placeholder={t.namePlaceholder}
@@ -41,7 +42,7 @@ export function Profile() {
           />
           {error && <span className="error">{t.nameMissing}</span>}
         </label>
-        <div className="status-row">
+        <div className="actions">
           <button type="submit" className="btn btn-primary">
             {t.save}
           </button>
@@ -51,21 +52,25 @@ export function Profile() {
         </div>
       </form>
 
-      <h2 id="lang-title">{t.language}</h2>
-      <div className="segmented" role="group" aria-labelledby="lang-title">
-        <button type="button" aria-pressed={s.lang === 'de'} onClick={() => setLang('de')}>
-          Deutsch
-        </button>
-        <button type="button" aria-pressed={s.lang === 'en'} onClick={() => setLang('en')}>
-          English
-        </button>
-      </div>
+      <section className="section" aria-labelledby="lang-title">
+        <h2 className="section-title" id="lang-title">
+          {t.language}
+        </h2>
+        <div className="segmented" role="group" aria-labelledby="lang-title">
+          <button type="button" aria-pressed={s.lang === 'de'} onClick={() => setLang('de')}>
+            Deutsch
+          </button>
+          <button type="button" aria-pressed={s.lang === 'en'} onClick={() => setLang('en')}>
+            English
+          </button>
+        </div>
+      </section>
 
-      <p className="note">{t.deviceNote}</p>
-
-      <section className="panel proto" aria-labelledby="proto-title">
-        <h2 id="proto-title">{t.protoTitle}</h2>
-        <p>{t.protoText}</p>
+      <section className="section proto" aria-labelledby="proto-title">
+        <h2 className="section-title" id="proto-title">
+          {t.protoTitle}
+        </h2>
+        <p className="section-text">{t.protoText}</p>
         <label className="field">
           <span className="label">{t.viewAs}</span>
           <select
@@ -83,22 +88,24 @@ export function Profile() {
             ))}
           </select>
         </label>
-        {resetting ? (
-          <Confirm
-            text={t.resetConfirm}
-            yes={t.yesReset}
-            no={t.keep}
-            onYes={() => {
-              resetAll();
-              go('/');
-            }}
-            onNo={() => setResetting(false)}
-          />
-        ) : (
-          <button type="button" className="btn btn-quiet" onClick={() => setResetting(true)}>
-            {t.resetData}
-          </button>
-        )}
+        <div className="actions">
+          {resetting ? (
+            <Confirm
+              text={t.resetConfirm}
+              yes={t.yesReset}
+              no={t.keep}
+              onYes={() => {
+                resetAll();
+                go('/');
+              }}
+              onNo={() => setResetting(false)}
+            />
+          ) : (
+            <button type="button" className="btn btn-quiet" onClick={() => setResetting(true)}>
+              {t.resetData}
+            </button>
+          )}
+        </div>
       </section>
     </main>
   );
