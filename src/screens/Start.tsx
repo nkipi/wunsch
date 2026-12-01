@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { joinGroup, setName, useInvite } from '../store';
+import { joinGroup, setName, useInvite, useStore } from '../store';
 import { Art } from '../art';
 import { Icon, go, useT } from '../ui';
 
 export function Welcome() {
   const t = useT();
+  const signedIn = !!useStore().me;
   return (
     <main className="page hero">
       <h1 className="display">{t.heroTitle}</h1>
       <p className="lead">{t.heroText}</p>
-      <button type="button" className="btn btn-primary" onClick={() => go('/name')}>
+      <button type="button" className="btn btn-primary" onClick={() => go(signedIn ? '/wishes' : '/name')}>
         {t.getStarted} <Icon name="arrowRight" />
       </button>
       <Art name="friends" className="hero-art" />

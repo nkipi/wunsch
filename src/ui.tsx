@@ -46,11 +46,16 @@ export function BackLink({ to, label }: { to: string; label: string }) {
 
 // ---------- pieces ----------
 
+/** Wordmark; always leads back to the landing page. */
 export function Logo() {
+  const t = useT();
   return (
-    <span className="logo" aria-label="Wunsch">
-      Wunsch<span className="logo-star" aria-hidden="true">✦</span>
-    </span>
+    <Link to="/" className="logo">
+      <span aria-label={t.homeLabel}>Wunsch</span>
+      <span className="logo-star" aria-hidden="true">
+        ✦
+      </span>
+    </Link>
   );
 }
 

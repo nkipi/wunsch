@@ -903,22 +903,22 @@ h1 + .note,
   background: var(--ink);
 }
 
-/* People drawings are busts cut straight across the body. Inside a card they sit in a
-   grey band whose bottom line meets that cut, like on the welcome page's screen edge. */
-.empty-state:has(> .empty-art) {
-  padding-top: 0;
-  overflow: hidden;
+/* Top bar: logo (link home) on the left, language switch on the right, on every page. */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }
-.empty-art {
-  margin: 0 -1rem;
-  padding-top: 1.25rem;
-  background: var(--paper);
-  border-bottom: var(--line);
+.logo {
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
 }
-.empty-art .art {
-  display: block;
-  margin: 0 auto;
+.logo:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.empty-art + .empty {
-  margin-top: 1.25rem;
+/* Leave exactly the bottom bar's height free, so the welcome drawing sits on top of it. */
+.content.with-nav {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }

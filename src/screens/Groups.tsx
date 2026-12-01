@@ -38,9 +38,7 @@ export function GroupList() {
       {groups.length === 0 ? (
         // Empty: the create form lives inside the empty state.
         <div className="empty-state">
-          <div className="empty-art">
-            <Art name="personPointing" />
-          </div>
+          <Art name="womanAfro" />
           <p className="empty">{t.noGroups}</p>
           {createForm}
         </div>

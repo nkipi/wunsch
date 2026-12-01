@@ -5,14 +5,14 @@
  */
 import friends from './assets/illustrations/friends.svg';
 import gift from './assets/illustrations/gift.svg';
-import personList from './assets/illustrations/person-list.svg';
-import personPointing from './assets/illustrations/person-pointing.svg';
+import womanAfro from './assets/illustrations/woman-afro.svg';
+import manBlond from './assets/illustrations/man-blond.svg';
 
 const sources = {
   friends,
   gift,
-  personList,
-  personPointing,
+  womanAfro,
+  manBlond,
 };
 
 export type ArtName = keyof typeof sources;

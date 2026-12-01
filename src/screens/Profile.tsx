@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { deviceLink, resetAll, setLang, setName, switchPerson, useStore, useSwitchable } from '../store';
+import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
 import { Avatar, Confirm, Icon, go, useT } from '../ui';
 
 export function Profile() {
@@ -69,31 +69,6 @@ export function Profile() {
           </span>
         </div>
       </form>
-
-      <section className="section" aria-labelledby="lang-title">
-        <h2 className="section-title" id="lang-title">
-          {t.language}
-        </h2>
-        <div className="segmented" role="radiogroup" aria-labelledby="lang-title">
-          {(
-            [
-              ['de', 'Deutsch'],
-              ['en', 'English'],
-            ] as const
-          ).map(([code, label]) => (
-            <button
-              key={code}
-              type="button"
-              role="radio"
-              aria-checked={s.lang === code}
-              onClick={() => setLang(code)}
-            >
-              {s.lang === code && <Icon name="check" />}
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
 
       <section className="section" aria-labelledby="device-title">
         <h2 className="section-title" id="device-title">

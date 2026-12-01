@@ -94,7 +94,10 @@ export default function App() {
     if (section === 'join' && a) screen = <NameStep inviteCode={a} />;
     else if (section === 'name') screen = <NameStep />;
     else screen = <Welcome />;
-  } else if (!section || section === 'name') {
+  } else if (!section) {
+    // Landing page via the logo; signed-in people keep the bottom navigation.
+    screen = <Welcome />;
+  } else if (section === 'name') {
     screen = <Redirect to="/wishes" />;
   } else if (section === 'join' && a) {
     screen = <JoinExisting code={a} />;
@@ -118,8 +121,7 @@ export default function App() {
     <RouteProvider value={route}>
       <header className="topbar">
         <Logo />
-        {/* Language choice up front only before setup; afterwards it lives in Profile. */}
-        {s.ready && !signedIn && <LangSwitch />}
+        <LangSwitch />
       </header>
       <div className={showNav ? 'content with-nav' : 'content'}>{screen}</div>
       {showNav && <Nav active={section ?? ''} />}
