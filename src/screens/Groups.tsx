@@ -11,6 +11,7 @@ import {
   wishesOf,
 } from '../store';
 import { BackLink, Confirm, Icon, Link, go, useT } from '../ui';
+import { Art } from '../art';
 import { InlineAdd } from './InlineAdd';
 import { WishBody } from './Wishes';
 
@@ -33,7 +34,10 @@ export function GroupList() {
         }}
       />
       {groups.length === 0 ? (
-        <p className="empty">{t.noGroups}</p>
+        <div className="empty-state">
+          <Art name="personPointing" />
+          <p className="empty">{t.noGroups}</p>
+        </div>
       ) : (
         <ul className="cards">
           {groups.map((g) => (
@@ -200,7 +204,10 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
       </p>
 
       {list.length === 0 ? (
-        <p className="empty">{t.memberNoWishes(person.name)}</p>
+        <div className="empty-state">
+          <Art name="gift" className="art art-sm" />
+          <p className="empty">{t.memberNoWishes(person.name)}</p>
+        </div>
       ) : (
         <ul className="cards">
           {list.map((w) => {

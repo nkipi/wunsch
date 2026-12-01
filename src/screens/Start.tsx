@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { groupByCode, joinGroup, setName, useStore } from '../store';
+import { Art } from '../art';
 import { Icon, go, useT } from '../ui';
 
 export function Welcome() {
@@ -11,6 +12,7 @@ export function Welcome() {
       <button type="button" className="btn btn-primary" onClick={() => go('/name')}>
         {t.getStarted} <Icon name="arrowRight" />
       </button>
+      <Art name="friends" className="hero-art" />
     </main>
   );
 }
@@ -40,6 +42,7 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
 
   return (
     <main className="page narrow">
+      <Art name="personCoffee" className="art art-sm art-left" />
       {invite && <p className="invite-banner">{t.invitedTo(invite.name)}</p>}
       <form onSubmit={submit} noValidate>
         <h1 id="name-title">{t.nameTitle}</h1>

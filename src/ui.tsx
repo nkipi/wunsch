@@ -74,7 +74,7 @@ export function Confirm({
     <div className="confirm" role="alert">
       <p>{text}</p>
       <div className="row">
-        <button type="button" className="btn btn-danger" onClick={onYes}>
+        <button type="button" className="btn btn-primary" onClick={onYes}>
           {yes}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onNo}>

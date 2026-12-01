@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { addWish, removeWish, updateWish, useStore, wishesOf, type Wish } from '../store';
 import { BackLink, Confirm, Icon, Link, go, useT } from '../ui';
+import { Art } from '../art';
 import { InlineAdd } from './InlineAdd';
 
 export function safeHref(link: string): string | null {
@@ -49,7 +50,10 @@ export function MyWishes() {
       />
 
       {list.length === 0 ? (
-        <p className="empty">{t.noWishes}</p>
+        <div className="empty-state">
+          <Art name="personList" />
+          <p className="empty">{t.noWishes}</p>
+        </div>
       ) : (
         <ul className="cards">
           {list.map((w) => (
