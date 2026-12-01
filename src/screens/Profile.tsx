@@ -80,47 +80,49 @@ export function Profile() {
         </div>
       </section>
 
-      <section className="section proto" aria-labelledby="proto-title">
-        <h2 className="section-title" id="proto-title">
-          {t.protoTitle}
-        </h2>
-        <p className="section-text">{t.protoText}</p>
-        <label className="field">
-          <span className="label">{t.viewAs}</span>
-          <select
-            className="input"
-            value={s.me!}
-            onChange={(e) => {
-              switchPerson(e.target.value);
-              go('/wishes');
-            }}
-          >
-            {Object.values(s.people).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="actions">
-          {resetting ? (
-            <Confirm
-              text={t.resetConfirm}
-              yes={t.yesReset}
-              no={t.keep}
-              onYes={() => {
-                resetAll();
-                go('/');
+      {__SHOW_PROTOTYPE_TOOLS__ && (
+        <section className="section proto" aria-labelledby="proto-title">
+          <h2 className="section-title" id="proto-title">
+            {t.protoTitle}
+          </h2>
+          <p className="section-text">{t.protoText}</p>
+          <label className="field">
+            <span className="label">{t.viewAs}</span>
+            <select
+              className="input"
+              value={s.me!}
+              onChange={(e) => {
+                switchPerson(e.target.value);
+                go('/wishes');
               }}
-              onNo={() => setResetting(false)}
-            />
-          ) : (
-            <button type="button" className="btn btn-quiet btn-danger" onClick={() => setResetting(true)}>
-              {t.resetData}
-            </button>
-          )}
-        </div>
-      </section>
+            >
+              {Object.values(s.people).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="actions">
+            {resetting ? (
+              <Confirm
+                text={t.resetConfirm}
+                yes={t.yesReset}
+                no={t.keep}
+                onYes={() => {
+                  resetAll();
+                  go('/');
+                }}
+                onNo={() => setResetting(false)}
+              />
+            ) : (
+              <button type="button" className="btn btn-quiet btn-danger" onClick={() => setResetting(true)}>
+                {t.resetData}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
