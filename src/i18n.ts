@@ -5,6 +5,7 @@ const en = {
   heroTitle: 'Gift wishes, without the guesswork.',
   heroText: 'Keep your birthday and Christmas wishes in one place and share them with your family or friends.',
   getStarted: 'Get started',
+  homeLabel: 'Wunsch, home',
 
   // Name
   nameTitle: "What's your name?",
@@ -106,6 +107,7 @@ const de: Dict = {
   heroTitle: 'Geschenkwünsche, ohne Rätselraten.',
   heroText: 'Sammle deine Geburtstags- und Weihnachtswünsche an einem Ort und teile sie mit Familie und Freunden.',
   getStarted: 'Los geht’s',
+  homeLabel: 'Wunsch, Startseite',
 
   nameTitle: 'Wie heißt du?',
   nameHint: 'Diesen Namen sehen deine Familie und Freunde.',

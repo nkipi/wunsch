@@ -902,3 +902,23 @@ h1 + .note,
 .segmented button[aria-checked='true']:hover {
   background: var(--ink);
 }
+
+/* Top bar: logo (link home) on the left, language switch on the right, on every page. */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.logo {
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.logo:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Leave exactly the bottom bar's height free, so the welcome drawing sits on top of it. */
+.content.with-nav {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
