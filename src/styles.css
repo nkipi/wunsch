@@ -28,6 +28,7 @@
   --gap: 16px;
   --section: 44px;
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Gochi Hand', 'Comic Sans MS', 'Marker Felt', cursive;
 
   color-scheme: light;
 }
@@ -125,16 +126,19 @@ a {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  gap: 0.4rem;
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
 }
 .logo-star {
   display: inline-grid;
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
+  font-family: var(--font);
   font-size: 0.8rem;
   letter-spacing: 0;
   background: var(--gold);
