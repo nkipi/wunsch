@@ -786,15 +786,9 @@ h1 + .note,
 
 /* ---------- wish cards with icon actions on the right ---------- */
 
-.form-card {
-  margin: 1.25rem 0 1.75rem;
-  padding: 1.1rem 1.2rem 1.25rem;
-  background: var(--card);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-.form-card .btn-block {
-  margin-top: 0.25rem;
+/* Main action under a page title (e.g. "+ New wish"). */
+.page-action {
+  margin: 0.25rem 0 1.75rem;
 }
 
 .card-split {

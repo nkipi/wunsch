@@ -39,13 +39,11 @@ function WishForm({
   submitLabel,
   submitIcon,
   onSubmit,
-  resetAfterSubmit = false,
 }: {
   initial?: WishFields;
   submitLabel: string;
   submitIcon?: string;
   onSubmit: (fields: WishFields) => void;
-  resetAfterSubmit?: boolean;
 }) {
   const t = useT();
   const id = useId();
@@ -63,11 +61,6 @@ function WishForm({
       return;
     }
     onSubmit({ title: title.trim(), details: details.trim(), link: link.trim() });
-    if (resetAfterSubmit) {
-      setTitle('');
-      setDetails('');
-      setLink('');
-    }
   }
 
   return (
@@ -150,12 +143,9 @@ export function MyWishes() {
     <main className="page">
       <h1>{t.myWishes}</h1>
 
-      <section className="form-card" aria-labelledby="new-wish-title">
-        <h2 className="section-title" id="new-wish-title">
-          {t.newWish}
-        </h2>
-        <WishForm submitLabel={t.add} submitIcon="plus" onSubmit={addWish} resetAfterSubmit />
-      </section>
+      <button type="button" className="btn btn-primary page-action" onClick={() => go('/wishes/new')}>
+        <Icon name="plus" /> {t.newWish}
+      </button>
 
       {list.length === 0 ? (
         <div className="empty-state">
@@ -212,6 +202,24 @@ export function MyWishes() {
       <p className="note">
         <Icon name="eyeOff" /> {t.secretNote}
       </p>
+    </main>
+  );
+}
+
+export function NewWish() {
+  const t = useT();
+  return (
+    <main className="page">
+      <BackLink to="/wishes" label={t.myWishes} />
+      <h1>{t.newWish}</h1>
+      <WishForm
+        submitLabel={t.add}
+        submitIcon="plus"
+        onSubmit={(fields) => {
+          addWish(fields);
+          go('/wishes');
+        }}
+      />
     </main>
   );
 }

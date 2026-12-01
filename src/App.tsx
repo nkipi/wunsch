@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { groupByCode, joinGroup, useStore } from './store';
 import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
-import { EditWish, MyWishes } from './screens/Wishes';
+import { EditWish, MyWishes, NewWish } from './screens/Wishes';
 import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
 import { Profile } from './screens/Profile';
 
@@ -81,7 +81,7 @@ export default function App() {
   } else if (section === 'join' && a) {
     screen = <JoinExisting code={a} />;
   } else if (section === 'wishes') {
-    screen = a ? <EditWish key={a} id={a} /> : <MyWishes />;
+    screen = a === 'new' ? <NewWish /> : a ? <EditWish key={a} id={a} /> : <MyWishes />;
   } else if (section === 'groups') {
     if (a && b === 'people' && c) {
       screen = c === s.me ? <Redirect to="/wishes" /> : <PersonWishes groupId={a} personId={c} />;
