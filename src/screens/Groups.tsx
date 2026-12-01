@@ -158,7 +158,6 @@ export function GroupDetail({ id }: { id: string }) {
         {group.name}
       </h1>
 
-      {others.length === 0 && invite}
 
       <h2>{t.membersTitle}</h2>
       <ul className="cards">
@@ -195,7 +194,7 @@ export function GroupDetail({ id }: { id: string }) {
         ))}
       </ul>
       {others.length === 0 && <p className="empty">{t.onlyYou}</p>}
-      {others.length > 0 && invite}
+      {invite}
 
       <div className="footer-actions">
         {leaving ? (
