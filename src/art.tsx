@@ -1,6 +1,6 @@
 /*
  * Hand-drawn illustrations.
- * People: Open Peeps by Pablo Stanley (CC0), recoloured to ink, white and marigold.
+ * People: Open Peeps by Pablo Stanley (CC0), recoloured to ink, marigold and a range of skin tones.
  * Gift: drawn with Rough.js (MIT). See CREDITS.md.
  */
 import friends from './assets/illustrations/friends.svg';
