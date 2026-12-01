@@ -251,9 +251,20 @@ a {
 }
 
 .group-title {
-  /* Same colour band as on the group's card. */
-  border-left: 12px solid var(--stripe, var(--gold));
-  padding-left: 0.9rem;
+  /* Same outlined colour band as on the group's card. */
+  position: relative;
+  padding-left: 30px;
+}
+.group-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.08em;
+  bottom: 0.08em;
+  width: 16px;
+  background: var(--stripe, var(--gold));
+  border: var(--line);
+  border-radius: 3px;
 }
 
 /* ---------- controls ---------- */
@@ -506,15 +517,20 @@ select.input {
   height: 28px;
 }
 .card-stripe {
-  /* Colour band drawn inside the black border so it never covers the outline. */
-  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), var(--shadow);
+  /* Outlined colour band inside the card border, like the group page title. */
+  position: relative;
   padding-left: 2rem;
 }
-.card-stripe:hover {
-  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), 5px 5px 0 var(--ink);
-}
-.card-stripe:active {
-  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), 0 0 0 var(--ink);
+.card-stripe::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: var(--stripe, var(--gold));
+  border-right: var(--line);
+  border-radius: 4px 0 0 4px;
 }
 
 .card-taken {
