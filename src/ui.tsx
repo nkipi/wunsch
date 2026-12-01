@@ -1,6 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { dictionaries, type Dict } from './i18n';
-import { setLang, useStore } from './store';
+import { initials } from './palette';
+import { personColor, setLang, useStore, type Person } from './store';
 
 export function useT(): Dict {
   return dictionaries[useStore().lang];
@@ -17,9 +18,19 @@ export function go(path: string) {
   window.scrollTo(0, 0);
 }
 
-export function Link({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+export function Link({
+  to,
+  className,
+  style,
+  children,
+}: {
+  to: string;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
   return (
-    <a href={`#${to}`} className={className} onClick={() => window.scrollTo(0, 0)}>
+    <a href={`#${to}`} className={className} style={style} onClick={() => window.scrollTo(0, 0)}>
       {children}
     </a>
   );
@@ -151,5 +162,14 @@ export function Icon({ name }: { name: keyof typeof paths | string }) {
     >
       {paths[name]}
     </svg>
+  );
+}
+
+/** Coloured square with the first two letters of the name. Decorative: the name is always shown next to it. */
+export function Avatar({ person, size = 'md' }: { person: Person; size?: 'sm' | 'md' | 'lg' }) {
+  return (
+    <span className={`avatar avatar-${size}`} style={{ background: personColor(person) }} aria-hidden="true">
+      {initials(person.name)}
+    </span>
   );
 }

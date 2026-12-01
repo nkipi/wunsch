@@ -8,8 +8,9 @@
  */
 import { useSyncExternalStore } from 'react';
 import { detectLang, type Lang } from './i18n';
+import { colorFor, randomColor } from './palette';
 
-export type Person = { id: string; name: string; demo?: boolean };
+export type Person = { id: string; name: string; color?: string; demo?: boolean };
 export type Wish = {
   id: string;
   ownerId: string;
@@ -18,7 +19,7 @@ export type Wish = {
   link: string;
   createdAt: number;
 };
-export type Group = { id: string; name: string; code: string; memberIds: string[] };
+export type Group = { id: string; name: string; code: string; memberIds: string[]; color?: string };
 
 type State = {
   me: string | null;
@@ -87,6 +88,9 @@ const code = () => {
 
 export const me = (s: State) => (s.me ? s.people[s.me] : null);
 
+export const personColor = (p: Person) => p.color ?? colorFor(p.id);
+export const groupColor = (g: Group) => g.color ?? colorFor(g.id);
+
 export const wishesOf = (s: State, ownerId: string) =>
   s.wishes.filter((w) => w.ownerId === ownerId).sort((a, b) => a.createdAt - b.createdAt);
 
@@ -121,7 +125,7 @@ export function setName(name: string) {
     return;
   }
   const id = uid();
-  const next: State = { ...state, me: id, people: { ...state.people, [id]: { id, name: clean } } };
+  const next: State = { ...state, me: id, people: { ...state.people, [id]: { id, name: clean, color: randomColor() } } };
   commit(seedDemo(next, id));
 }
 
@@ -153,7 +157,7 @@ export function removeWish(id: string) {
 
 export function createGroup(name: string): string | null {
   if (!state.me) return null;
-  const g: Group = { id: uid(), name: name.trim(), code: code(), memberIds: [state.me] };
+  const g: Group = { id: uid(), name: name.trim(), code: code(), memberIds: [state.me], color: randomColor() };
   commit({ ...state, groups: [...state.groups, g] });
   return g.id;
 }
@@ -204,8 +208,8 @@ export function resetAll() {
 
 function seedDemo(s: State, meId: string): State {
   const de = s.lang === 'de';
-  const helga: Person = { id: uid(), name: 'Helga', demo: true };
-  const paul: Person = { id: uid(), name: 'Paul', demo: true };
+  const helga: Person = { id: uid(), name: 'Helga', color: '#86B8EB', demo: true };
+  const paul: Person = { id: uid(), name: 'Paul', color: '#8CC38A', demo: true };
   const t = Date.now();
   const mk = (ownerId: string, title: string, details = '', link = '', i = 0): Wish => ({
     id: uid(),
@@ -229,6 +233,7 @@ function seedDemo(s: State, meId: string): State {
     name: de ? 'Demo-Familie' : 'Demo family',
     code: code(),
     memberIds: [meId, helga.id, paul.id],
+    color: '#F08A6C',
   };
   return {
     ...s,

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { resetAll, setLang, setName, switchPerson, useStore } from '../store';
-import { Confirm, go, useT } from '../ui';
+import { Avatar, Confirm, go, useT } from '../ui';
 
 export function Profile() {
   const t = useT();
@@ -23,7 +23,10 @@ export function Profile() {
 
   return (
     <main className="page narrow">
-      <h1>{t.profileTitle}</h1>
+      <div className="person-head">
+        <Avatar person={current} size="lg" />
+        <h1>{t.profileTitle}</h1>
+      </div>
       <p className="lead">{t.deviceNote}</p>
 
       <form onSubmit={submit} noValidate className="section">

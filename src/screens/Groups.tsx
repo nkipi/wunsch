@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   claim,
   claimFor,
   createGroup,
+  groupColor,
   groupsOf,
   leaveGroup,
   sharesGroup,
@@ -10,7 +11,7 @@ import {
   useStore,
   wishesOf,
 } from '../store';
-import { BackLink, Confirm, Icon, Link, go, useT } from '../ui';
+import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from '../ui';
 import { Art } from '../art';
 import { InlineAdd } from './InlineAdd';
 import { WishBody } from './Wishes';
@@ -42,10 +43,19 @@ export function GroupList() {
         <ul className="cards">
           {groups.map((g) => (
             <li key={g.id}>
-              <Link to={`/groups/${g.id}`} className="card card-link">
-                <span>
+              <Link
+                to={`/groups/${g.id}`}
+                className="card card-link card-stripe"
+                style={{ '--stripe': groupColor(g) } as CSSProperties}
+              >
+                <span className="card-body">
                   <span className="card-title">{g.name}</span>
                   <span className="card-meta">{t.people(g.memberIds.length)}</span>
+                  <span className="avatar-row">
+                    {g.memberIds.slice(0, 6).map((m) =>
+                      s.people[m] ? <Avatar key={m} person={s.people[m]} size="sm" /> : null,
+                    )}
+                  </span>
                 </span>
                 <Icon name="chevron" />
               </Link>
@@ -123,7 +133,9 @@ export function GroupDetail({ id }: { id: string }) {
   return (
     <main className="page">
       <BackLink to="/groups" label={t.groupsTitle} />
-      <h1>{group.name}</h1>
+      <h1 className="group-title" style={{ '--stripe': groupColor(group) } as CSSProperties}>
+        {group.name}
+      </h1>
 
       {others.length === 0 && invite}
 
@@ -131,7 +143,8 @@ export function GroupDetail({ id }: { id: string }) {
       <ul className="cards">
         <li>
           <Link to="/wishes" className="card card-link">
-            <span>
+            <Avatar person={s.people[s.me!]} />
+            <span className="card-body">
               <span className="card-title">
                 {s.people[s.me!].name} <span className="tag">{t.you}</span>
               </span>
@@ -143,7 +156,8 @@ export function GroupDetail({ id }: { id: string }) {
         {others.map((pid) => (
           <li key={pid}>
             <Link to={`/groups/${group.id}/people/${pid}`} className="card card-link">
-              <span>
+              {s.people[pid] && <Avatar person={s.people[pid]} />}
+              <span className="card-body">
                 <span className="card-title">{s.people[pid]?.name}</span>
                 <span className="card-meta">{t.wishCount(wishesOf(s, pid).length)}</span>
               </span>
@@ -198,7 +212,10 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
   return (
     <main className="page">
       <BackLink to={`/groups/${group.id}`} label={group.name} />
-      <h1>{t.wishesOf(person.name)}</h1>
+      <div className="person-head">
+        <Avatar person={person} size="lg" />
+        <h1>{t.wishesOf(person.name)}</h1>
+      </div>
       <p className="note">
         <Icon name="lock" /> {t.claimNote(person.name)}
       </p>
@@ -233,7 +250,11 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
                     </button>
                   </div>
                 )}
-                {giver && !mine && <span className="status">{t.otherGives(giver.name)}</span>}
+                {giver && !mine && (
+                  <span className="status">
+                    <Avatar person={giver} size="sm" /> {t.otherGives(giver.name)}
+                  </span>
+                )}
               </li>
             );
           })}
