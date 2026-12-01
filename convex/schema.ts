@@ -12,7 +12,11 @@ export default defineSchema({
     color: v.string(),
     token: v.string(),
     demo: v.optional(v.boolean()),
-  }).index('by_token', ['token']),
+    /** Short code for the "use on another device" link. Works like the token, so it is just as secret. */
+    linkCode: v.optional(v.string()),
+  })
+    .index('by_token', ['token'])
+    .index('by_link_code', ['linkCode']),
 
   wishes: defineTable({
     ownerId: v.id('people'),

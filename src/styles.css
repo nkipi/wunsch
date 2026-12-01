@@ -922,3 +922,16 @@ h1 + .note,
 .content.with-nav {
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
+
+.qr {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin: 0 auto 0.75rem;
+  border-radius: var(--radius);
+}
+.qr-hint {
+  text-align: center;
+  margin: 0 0 1rem;
+}

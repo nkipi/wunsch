@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { joinGroup, signInWithToken, useInvite, useStore } from './store';
+import { joinGroup, signInWithLinkCode, signInWithToken, useInvite, useStore } from './store';
 import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish } from './screens/Wishes';
@@ -51,12 +51,13 @@ function Nav({ active }: { active: string }) {
 }
 
 /** Opened from a "use on another device" link: sign this device in, then go home. */
-function DeviceSignIn({ token }: { token: string }) {
+function DeviceSignIn({ code, token }: { code?: string; token?: string }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    signInWithToken(token).then((ok) => (ok ? go('/wishes') : setFailed(true)));
-  }, [token]);
+    const signIn = code ? signInWithLinkCode(code) : signInWithToken(token ?? '');
+    signIn.then((ok) => (ok ? go('/wishes') : setFailed(true))).catch(() => setFailed(true));
+  }, [code, token]);
   if (!failed) return null;
   return (
     <main className="page">
@@ -86,6 +87,9 @@ export default function App() {
     // Waiting for the first answer from the server.
     showNav = false;
     screen = null;
+  } else if (section === 'd' && a) {
+    showNav = false;
+    screen = <DeviceSignIn key={a} code={a} />;
   } else if (section === 'device' && a) {
     showNav = false;
     screen = <DeviceSignIn key={a} token={a} />;

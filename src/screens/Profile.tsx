@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
 import { Avatar, Confirm, Icon, go, useT } from '../ui';
+import { QrCode } from '../qr';
 
 export function Profile() {
   const t = useT();
@@ -11,9 +12,21 @@ export function Profile() {
   const [saved, setSaved] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [showLink, setShowLink] = useState(false);
+  const [link, setLink] = useState<string | null>(null);
+  const [linkFailed, setLinkFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const switchable = useSwitchable(s);
-  const link = deviceLink();
+
+  async function revealLink() {
+    setLinkFailed(false);
+    const l = link ?? (await deviceLink().catch(() => null));
+    if (!l) {
+      setLinkFailed(true);
+      return;
+    }
+    setLink(l);
+    setShowLink(true);
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -77,6 +90,8 @@ export function Profile() {
         <p className="section-text">{t.deviceText}</p>
         {showLink && link ? (
           <div className="panel">
+            <QrCode text={link} label={t.qrLabel} />
+            <p className="qr-hint">{t.qrHint}</p>
             <p className="invite-url" id="device-url">
               {link}
             </p>
@@ -96,9 +111,16 @@ export function Profile() {
             </span>
           </div>
         ) : (
-          <button type="button" className="btn btn-secondary" onClick={() => setShowLink(true)}>
-            <Icon name="link" /> {t.showDeviceLink}
-          </button>
+          <>
+            <button type="button" className="btn btn-secondary" onClick={revealLink}>
+              <Icon name="link" /> {t.showDeviceLink}
+            </button>
+            {linkFailed && (
+              <p className="error" role="alert">
+                {t.saveFailed}
+              </p>
+            )}
+          </>
         )}
       </section>
 

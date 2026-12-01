@@ -173,7 +173,43 @@ export const checkToken = query({
   handler: async (ctx, { token }) => ((await personByToken(ctx, token))?._id as string | undefined) ?? null,
 });
 
+/** Opened from a short "use on another device" link: hands the device the person's token. */
+export const tokenForLinkCode = query({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    if (!LINK_CODE.test(code)) return null;
+    const p = await ctx.db
+      .query('people')
+      .withIndex('by_link_code', (q) => q.eq('linkCode', code))
+      .unique();
+    return p ? { id: p._id as string, token: p.token } : null;
+  },
+});
+
 // ---------- people ----------
+
+/** 12 characters from an alphabet without look-alikes: about 59 bits, far too many to guess. */
+const LINK_CODE = /^[abcdefghjkmnpqrstuvwxyz23456789]{12}$/;
+
+/**
+ * Returns the caller's link code, saving `code` first if they have none yet.
+ * The device makes the code with a secure random generator.
+ */
+export const linkCode = mutation({
+  args: { token: v.string(), code: v.string() },
+  handler: async (ctx, { token, code }) => {
+    const me = await requireMe(ctx, token);
+    if (me.linkCode) return me.linkCode;
+    if (!LINK_CODE.test(code)) throw new Error('Bad link code');
+    const taken = await ctx.db
+      .query('people')
+      .withIndex('by_link_code', (q) => q.eq('linkCode', code))
+      .first();
+    if (taken) throw new Error('Link code taken');
+    await ctx.db.patch(me._id, { linkCode: code });
+    return code;
+  },
+});
 
 /** Creates the person for this device token, or renames them if they exist. */
 export const setName = mutation({

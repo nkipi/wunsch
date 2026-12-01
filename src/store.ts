@@ -155,9 +155,27 @@ export function claimFor(s: State, wish: Wish, viewerId: string): Person | null 
 export const sharesGroup = (s: State, viewerId: string, ownerId: string) =>
   s.groups.some((g) => g.memberIds.includes(viewerId) && g.memberIds.includes(ownerId));
 
-/** Link that signs another device in as the current person. */
-export function deviceLink(): string | null {
-  return local.token ? `${location.origin}${location.pathname}#/device/${local.token}` : null;
+const LINK_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+function newLinkCode(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  // 248 is the largest multiple of 31 below 256; this tiny bias is irrelevant here.
+  return Array.from(bytes, (b) => LINK_ALPHABET[b % LINK_ALPHABET.length]).join('');
+}
+
+/** Short link that signs another device in as the current person. */
+export async function deviceLink(): Promise<string | null> {
+  if (!local.token) return null;
+  let code: string | null = null;
+  for (let i = 0; i < 3 && !code; i++) {
+    try {
+      code = await convex.mutation(api.data.linkCode, { token: local.token, code: newLinkCode() });
+    } catch {
+      /* code already taken (practically never): try another */
+    }
+  }
+  return code ? `${location.origin}${location.pathname}#/d/${code}` : null;
 }
 
 // ---------- writes ----------
@@ -186,6 +204,15 @@ export async function setName(name: string) {
 }
 
 /** Signs this device in with a token from a "use on another device" link. */
+export async function signInWithLinkCode(code: string): Promise<boolean> {
+  const clean = code.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const found = await convex.query(api.data.tokenForLinkCode, { code: clean });
+  if (!found) return false;
+  commitLocal({ ...local, token: found.token, accounts: { ...local.accounts, [found.id]: found.token } });
+  return true;
+}
+
+/** Older long links carry the token itself. */
 export async function signInWithToken(t: string): Promise<boolean> {
   const id = await convex.query(api.data.checkToken, { token: t });
   if (!id) return false;

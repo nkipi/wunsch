@@ -105,4 +105,20 @@ describe('Wunsch data rules', () => {
     expect(Object.values(view!.claims)).toEqual([demo.paul]);
     expect(await t.query(api.data.checkToken, { token: tok('h') })).toBe(demo.helga);
   });
+
+  test('short link codes sign in as the same person, and stay the same', async () => {
+    const { t, anna } = await setup();
+    const code = await t.mutation(api.data.linkCode, { token: tok('anna'), code: 'abcdefghjkmn' });
+    expect(code).toBe('abcdefghjkmn');
+    // Asking again keeps the first code.
+    expect(await t.mutation(api.data.linkCode, { token: tok('anna'), code: 'pqrstuvwxyz2' })).toBe(code);
+    expect(await t.query(api.data.tokenForLinkCode, { code })).toEqual({ id: anna, token: tok('anna') });
+    expect(await t.query(api.data.tokenForLinkCode, { code: 'pqrstuvwxyz2' })).toBeNull();
+    // Taken codes and badly formed codes are refused.
+    await expect(t.mutation(api.data.linkCode, { token: tok('ben'), code })).rejects.toThrow();
+    await expect(t.mutation(api.data.linkCode, { token: tok('ben'), code: 'short' })).rejects.toThrow();
+    // Link codes are never shown to other people.
+    const view = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(JSON.stringify(view)).not.toContain(code);
+  });
 });
