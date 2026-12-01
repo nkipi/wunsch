@@ -1,8 +1,13 @@
 /*
  * Look: warm-grey paper, thick black ink outlines, small corners and a crayon
- * palette. Rule of thumb for older users: anything you can press has a hard
- * black shadow and moves when pressed; things you can only read have a border
- * but no shadow.
+ * palette.
+ *
+ * Three states, never mixed up (clear for older users, not colour-only):
+ *   ACTION    yellow fill + hard black shadow, moves when pressed  -> "tap to do something"
+ *   SELECTED  black fill + white text, flat, plus a tick/bold       -> "this is where you are / what's chosen"
+ *   NEUTRAL   white or no fill, flat, black text                     -> other options, read-only content
+ * Yellow is reserved for actions. Pressable cards (open a person/group) get
+ * the shadow too but stay white.
  */
 :root {
   --paper: #e5e7eb; /* page canvas */
@@ -446,17 +451,17 @@ select.input {
   border-left: var(--line);
 }
 .lang-switch button[aria-pressed='true'] {
-  background: var(--gold);
+  background: var(--ink);
+  color: var(--card);
 }
 
-/* One joined control: the selected half is yellow with a tick; only the whole control has a shadow. */
+/* One joined control: the selected half is black with a tick (SELECTED state); flat, no shadow. */
 .segmented {
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   min-width: min(100%, 340px);
   border: var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
   background: var(--card);
   overflow: hidden;
 }
@@ -480,7 +485,8 @@ select.input {
   background: #f4f4f2;
 }
 .segmented button[aria-checked='true'] {
-  background: var(--gold);
+  background: var(--ink);
+  color: var(--card);
 }
 .segmented button:focus-visible {
   outline-offset: -5px;
@@ -571,7 +577,7 @@ select.input {
   color: var(--stone);
 }
 .card-mine {
-  background: #fbf3d6;
+  background: #eaf4e9;
 }
 
 .tag {
@@ -580,7 +586,8 @@ select.input {
   padding: 0.1rem 0.5rem;
   border: var(--line);
   border-radius: 4px;
-  background: var(--gold);
+  background: var(--ink);
+  color: var(--card);
   font-size: 0.8rem;
   font-weight: 700;
   vertical-align: middle;
@@ -751,8 +758,10 @@ h1 + .note,
   height: 26px;
 }
 .tab-inner[aria-current='page'] {
-  background: var(--gold);
+  background: var(--ink);
   border-color: var(--ink);
+  color: var(--card);
+  font-weight: 700;
 }
 
 .avatar-row {
@@ -888,4 +897,8 @@ h1 + .note,
   padding: 0;
   border: 0;
   text-align: left;
+}
+
+.segmented button[aria-checked='true']:hover {
+  background: var(--ink);
 }
