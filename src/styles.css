@@ -50,9 +50,10 @@ h2,
 .display {
   font-weight: 600;
   margin: 0 0 0.5em;
-  /* Long German compounds (Geschenkwünsche) must break instead of overflowing. */
-  hyphens: auto;
+  /* Never hyphenate. A word only breaks if it alone is wider than the screen. */
+  hyphens: manual;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 /* Names and wish titles never get hyphens; they only break if one word is wider than the card. */
 .card-title,
@@ -71,7 +72,9 @@ h2 {
   margin-top: var(--section);
 }
 .display {
-  font-size: clamp(2.3rem, 9vw, 4.6rem);
+  /* Sized from the column width so the longest German word ("Geschenkwünsche,",
+     about 8.9em wide in Inter) always fits on one line without hyphens. */
+  font-size: min(4.6rem, calc(100cqi / 9.2));
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
@@ -145,6 +148,7 @@ a {
 }
 
 .hero {
+  container-type: inline-size;
   text-align: center;
   padding-top: 2.5rem;
 }
