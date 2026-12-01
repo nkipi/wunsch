@@ -129,14 +129,14 @@ export function setName(name: string) {
   commit(seedDemo(next, id));
 }
 
-export function addWish(title: string) {
+export function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>) {
   if (!state.me) return;
   const w: Wish = {
     id: uid(),
     ownerId: state.me,
-    title: title.trim(),
-    details: '',
-    link: '',
+    title: fields.title.trim(),
+    details: fields.details.trim(),
+    link: fields.link.trim(),
     createdAt: Date.now(),
   };
   commit({ ...state, wishes: [...state.wishes, w] });
@@ -221,12 +221,12 @@ function seedDemo(s: State, meId: string): State {
   });
   const hw = [
     mk(helga.id, de ? 'Gartenhandschuhe' : 'Gardening gloves', de ? 'Größe M, gerne grün' : 'Size M, green if possible', '', 1),
-    mk(helga.id, de ? 'Kochbuch mit italienischen Rezepten' : 'Italian cookbook', '', '', 2),
-    mk(helga.id, de ? 'Wärmflasche mit Strickbezug' : 'Hot water bottle with knitted cover', '', '', 3),
+    mk(helga.id, de ? 'Kochbuch mit italienischen Rezepten' : 'Italian cookbook', de ? 'Gern mit vielen Bildern, gebunden' : 'Hardcover, with lots of photos', '', 2),
+    mk(helga.id, de ? 'Wärmflasche mit Strickbezug' : 'Hot water bottle with knitted cover', de ? 'Bezug in Rot oder Grau' : 'Cover in red or grey', '', 3),
   ];
   const pw = [
     mk(paul.id, de ? 'Kopfhörer' : 'Headphones', de ? 'Kabellos, schwarz' : 'Wireless, black', '', 4),
-    mk(paul.id, de ? 'Kinogutschein' : 'Cinema voucher', '', '', 5),
+    mk(paul.id, de ? 'Kinogutschein' : 'Cinema voucher', de ? 'Für das Kino in der Altstadt' : 'For the old town cinema', '', 5),
   ];
   const group: Group = {
     id: uid(),

@@ -57,7 +57,7 @@ h2,
 /* Names and wish titles never get hyphens; they only break if one word is wider than the card. */
 .card-title,
 .section-title {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 h1 {
   font-size: clamp(2rem, 7.5vw, 2.8rem);
@@ -397,6 +397,7 @@ select.input {
 }
 
 .text-link {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -765,5 +766,77 @@ h1 + .note,
 @media (prefers-reduced-motion: reduce) {
   .logo-star {
     animation: none;
+  }
+}
+
+/* ---------- wish cards with icon actions on the right ---------- */
+
+.form-card {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1.1rem 1.2rem 1.25rem;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+.form-card .btn-block {
+  margin-top: 0.25rem;
+}
+
+.card-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.icon-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms;
+}
+.icon-btn .icon {
+  width: 24px;
+  height: 24px;
+}
+.icon-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.icon-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+/* Delete: red icon, no border or fill, like the other destructive actions. */
+.icon-btn-danger {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--danger);
+}
+.icon-btn-danger:hover,
+.icon-btn-danger:active,
+.icon-btn-danger[aria-expanded='true'] {
+  transform: none;
+  box-shadow: none;
+  background: #fde4dc;
+}
+
+@media (max-width: 480px) {
+  .icon-actions {
+    flex-direction: column;
+  }
+  .card-split {
+    gap: 0.75rem;
   }
 }

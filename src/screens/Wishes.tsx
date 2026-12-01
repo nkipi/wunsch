@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { addWish, removeWish, updateWish, useStore, wishesOf, type Wish } from '../store';
 import { BackLink, Confirm, Icon, go, useT } from '../ui';
 import { Art } from '../art';
-import { InlineAdd } from './InlineAdd';
 
 export function safeHref(link: string): string | null {
   const v = link.trim();
@@ -32,6 +31,115 @@ export function WishBody({ wish }: { wish: Wish }) {
   );
 }
 
+type WishFields = Pick<Wish, 'title' | 'details' | 'link'>;
+
+/** Shared by "add a wish" and "edit wish": name and details are required, the link is optional. */
+function WishForm({
+  initial,
+  submitLabel,
+  submitIcon,
+  onSubmit,
+  resetAfterSubmit = false,
+}: {
+  initial?: WishFields;
+  submitLabel: string;
+  submitIcon?: string;
+  onSubmit: (fields: WishFields) => void;
+  resetAfterSubmit?: boolean;
+}) {
+  const t = useT();
+  const id = useId();
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [details, setDetails] = useState(initial?.details ?? '');
+  const [link, setLink] = useState(initial?.link ?? '');
+  const [errors, setErrors] = useState({ title: false, details: false });
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const next = { title: !title.trim(), details: !details.trim() };
+    setErrors(next);
+    if (next.title || next.details) {
+      document.getElementById(next.title ? `${id}-title` : `${id}-details`)?.focus();
+      return;
+    }
+    onSubmit({ title: title.trim(), details: details.trim(), link: link.trim() });
+    if (resetAfterSubmit) {
+      setTitle('');
+      setDetails('');
+      setLink('');
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="stack">
+      <div className="field">
+        <label className="label" htmlFor={`${id}-title`}>
+          {t.wishLabel}
+        </label>
+        <input
+          id={`${id}-title`}
+          className="input"
+          placeholder={t.wishNamePlaceholder}
+          aria-invalid={errors.title}
+          aria-describedby={errors.title ? `${id}-title-error` : undefined}
+          required
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setErrors((x) => ({ ...x, title: false }));
+          }}
+        />
+        {errors.title && (
+          <span className="error" id={`${id}-title-error`}>
+            {t.wishMissing}
+          </span>
+        )}
+      </div>
+      <div className="field">
+        <label className="label" htmlFor={`${id}-details`}>
+          {t.detailsLabel}
+        </label>
+        <textarea
+          id={`${id}-details`}
+          className="input"
+          rows={3}
+          placeholder={t.detailsPlaceholder}
+          aria-invalid={errors.details}
+          aria-describedby={errors.details ? `${id}-details-error` : undefined}
+          required
+          value={details}
+          onChange={(e) => {
+            setDetails(e.target.value);
+            setErrors((x) => ({ ...x, details: false }));
+          }}
+        />
+        {errors.details && (
+          <span className="error" id={`${id}-details-error`}>
+            {t.detailsMissing}
+          </span>
+        )}
+      </div>
+      <div className="field">
+        <label className="label" htmlFor={`${id}-link`}>
+          {t.linkLabel}
+        </label>
+        <input
+          id={`${id}-link`}
+          className="input"
+          type="url"
+          inputMode="url"
+          placeholder={t.linkPlaceholder}
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
+      </div>
+      <button type="submit" className="btn btn-primary btn-block">
+        {submitIcon && <Icon name={submitIcon} />} {submitLabel}
+      </button>
+    </form>
+  );
+}
+
 export function MyWishes() {
   const t = useT();
   const s = useStore();
@@ -41,13 +149,13 @@ export function MyWishes() {
   return (
     <main className="page">
       <h1>{t.myWishes}</h1>
-      <InlineAdd
-        label={t.wishLabel}
-        placeholder={t.wishPlaceholder}
-        button={t.add}
-        missing={t.wishMissing}
-        onAdd={addWish}
-      />
+
+      <section className="form-card" aria-labelledby="new-wish-title">
+        <h2 className="section-title" id="new-wish-title">
+          {t.newWish}
+        </h2>
+        <WishForm submitLabel={t.add} submitIcon="plus" onSubmit={addWish} resetAfterSubmit />
+      </section>
 
       {list.length === 0 ? (
         <div className="empty-state">
@@ -58,8 +166,33 @@ export function MyWishes() {
         <ul className="cards">
           {list.map((w) => (
             <li key={w.id} className="card">
-              <WishBody wish={w} />
-              {confirming === w.id ? (
+              <div className="card-split">
+                <div className="card-body">
+                  <WishBody wish={w} />
+                </div>
+                <div className="icon-actions">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`${t.edit}: ${w.title}`}
+                    title={t.edit}
+                    onClick={() => go(`/wishes/${w.id}`)}
+                  >
+                    <Icon name="pencil" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-danger"
+                    aria-label={`${t.remove}: ${w.title}`}
+                    title={t.remove}
+                    aria-expanded={confirming === w.id}
+                    onClick={() => setConfirming(confirming === w.id ? null : w.id)}
+                  >
+                    <Icon name="trash" />
+                  </button>
+                </div>
+              </div>
+              {confirming === w.id && (
                 <Confirm
                   text={t.removeConfirm}
                   yes={t.yesRemove}
@@ -70,15 +203,6 @@ export function MyWishes() {
                   }}
                   onNo={() => setConfirming(null)}
                 />
-              ) : (
-                <div className="row">
-                  <button type="button" className="btn btn-secondary" onClick={() => go(`/wishes/${w.id}`)}>
-                    {t.edit}
-                  </button>
-                  <button type="button" className="btn btn-quiet btn-danger" onClick={() => setConfirming(w.id)}>
-                    {t.remove}
-                  </button>
-                </div>
               )}
             </li>
           ))}
@@ -96,10 +220,6 @@ export function EditWish({ id }: { id: string }) {
   const t = useT();
   const s = useStore();
   const wish = s.wishes.find((w) => w.id === id && w.ownerId === s.me);
-  const [title, setTitle] = useState(wish?.title ?? '');
-  const [details, setDetails] = useState(wish?.details ?? '');
-  const [link, setLink] = useState(wish?.link ?? '');
-  const [error, setError] = useState(false);
 
   if (!wish) {
     return (
@@ -110,60 +230,18 @@ export function EditWish({ id }: { id: string }) {
     );
   }
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!title.trim()) {
-      setError(true);
-      return;
-    }
-    updateWish(id, { title: title.trim(), details: details.trim(), link: link.trim() });
-    go('/wishes');
-  }
-
   return (
     <main className="page">
       <BackLink to="/wishes" label={t.myWishes} />
       <h1>{t.editWish}</h1>
-      <form onSubmit={submit} noValidate className="stack">
-        <label className="field">
-          <span className="label">{t.wishLabel}</span>
-          <input
-            className="input"
-            placeholder={t.wishNamePlaceholder}
-            aria-invalid={error}
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setError(false);
-            }}
-          />
-          {error && <span className="error">{t.wishMissing}</span>}
-        </label>
-        <label className="field">
-          <span className="label">{t.detailsLabel}</span>
-          <textarea
-            className="input"
-            rows={3}
-            placeholder={t.detailsPlaceholder}
-            value={details}
-            onChange={(e) => setDetails(e.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span className="label">{t.linkLabel}</span>
-          <input
-            className="input"
-            type="url"
-            inputMode="url"
-            placeholder={t.linkPlaceholder}
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary btn-block">
-          {t.save}
-        </button>
-      </form>
+      <WishForm
+        initial={wish}
+        submitLabel={t.save}
+        onSubmit={(fields) => {
+          updateWish(id, fields);
+          go('/wishes');
+        }}
+      />
     </main>
   );
 }
