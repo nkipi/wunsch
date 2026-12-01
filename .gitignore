@@ -3,3 +3,11 @@ dist/
 .env
 .env.local
 *.tsbuildinfo
+
+# Convex AI helper files (added by `npx convex dev`)
+.agents/
+.claude/skills/
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+convex/_generated/ai/
