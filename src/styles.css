@@ -902,23 +902,3 @@ h1 + .note,
 .segmented button[aria-checked='true']:hover {
   background: var(--ink);
 }
-
-/* People drawings are busts cut straight across the body. Inside a card they sit in a
-   grey band whose bottom line meets that cut, like on the welcome page's screen edge. */
-.empty-state:has(> .empty-art) {
-  padding-top: 0;
-  overflow: hidden;
-}
-.empty-art {
-  margin: 0 -1rem;
-  padding-top: 1.25rem;
-  background: var(--paper);
-  border-bottom: var(--line);
-}
-.empty-art .art {
-  display: block;
-  margin: 0 auto;
-}
-.empty-art + .empty {
-  margin-top: 1.25rem;
-}
