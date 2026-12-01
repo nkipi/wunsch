@@ -1,0 +1,198 @@
+export type Lang = 'de' | 'en';
+
+const en = {
+  // Welcome
+  heroTitle: 'Gift wishes, without the guesswork.',
+  heroText: 'Keep your birthday and Christmas wishes in one place and share them with your family or friends.',
+  getStarted: 'Get started',
+
+  // Name
+  nameTitle: "What's your name?",
+  nameHint: 'Family and friends will see this name.',
+  namePlaceholder: 'Enter your name',
+  nameMissing: 'Please enter your name.',
+  continue: 'Continue',
+  invitedTo: (group: string) => `You're invited to “${group}”.`,
+
+  // Navigation
+  navWishes: 'Wishes',
+  navGroups: 'Groups',
+  navProfile: 'Profile',
+
+  // Wishes
+  myWishes: 'My wishes',
+  wishPlaceholder: 'Enter a wish',
+  wishMissing: 'Please enter a wish.',
+  add: 'Add',
+  noWishes: 'Add the first thing you would love to receive.',
+  secretNote: 'When someone gives you a gift from this list, you will not see it. The surprise stays safe.',
+  edit: 'Edit',
+  remove: 'Remove',
+  removeConfirm: 'Remove this wish?',
+  yesRemove: 'Yes, remove',
+  keep: 'Keep',
+  addDetails: 'Add details or a shop link',
+  openLink: 'Open shop link',
+
+  // Edit wish
+  editWish: 'Edit wish',
+  back: 'Back',
+  wishLabel: 'Wish',
+  wishNamePlaceholder: 'Enter wish name',
+  detailsLabel: 'Details (optional)',
+  detailsPlaceholder: 'Enter colour, size or anything helpful',
+  linkLabel: 'Shop link (optional)',
+  linkPlaceholder: 'Paste a shop link',
+  save: 'Save',
+
+  // Groups
+  groupsTitle: 'Groups',
+  groupPlaceholder: 'Enter group name',
+  groupMissing: 'Please enter a group name.',
+  create: 'Create',
+  noGroups: 'Create a group, then send the link to your family or friends.',
+  people: (n: number) => (n === 1 ? '1 person' : `${n} people`),
+
+  // Group detail
+  inviteTitle: 'Invite people',
+  inviteText: 'Send this link. Anyone who opens it can join and see the wishes in this group.',
+  copyLink: 'Copy link',
+  shareLink: 'Share link',
+  copied: 'Link copied',
+  membersTitle: 'People in this group',
+  you: 'You',
+  wishCount: (n: number) => (n === 1 ? '1 wish' : `${n} wishes`),
+  onlyYou: 'Only you so far. Send the link above to invite someone.',
+  leaveGroup: 'Leave group',
+  leaveConfirm: 'Leave this group? You can join again with the link.',
+  yesLeave: 'Yes, leave',
+
+  // Member wishes
+  wishesOf: (name: string) => `${name}'s wishes`,
+  memberNoWishes: (name: string) => `${name} hasn't added any wishes yet.`,
+  claim: "I'll give this",
+  youGive: "You're giving this",
+  undo: 'Undo',
+  otherGives: (name: string) => `${name} is giving this`,
+  claimNote: (name: string) => `${name} can't see who gives what.`,
+
+  // Profile
+  profileTitle: 'Profile',
+  yourName: 'Your name',
+  saved: 'Saved',
+  language: 'Language',
+  deviceNote: 'Your wishes are saved on this device. No password needed.',
+
+  // Prototype tools
+  protoTitle: 'Prototype only',
+  protoText: 'Try the app as someone else to check that claims stay secret.',
+  viewAs: 'View as',
+  resetData: 'Reset all data',
+  resetConfirm: 'Delete everything and start again?',
+  yesReset: 'Yes, reset',
+
+  // Join
+  joinNotFound: 'This invite link is not valid. Ask for a new one.',
+  joined: (group: string) => `You joined “${group}”.`,
+
+  notFound: 'Page not found.',
+  demoGroup: 'Demo family',
+};
+
+type Dict = typeof en;
+
+const de: Dict = {
+  heroTitle: 'Geschenkwünsche, ohne Rätselraten.',
+  heroText: 'Sammle deine Geburtstags- und Weihnachtswünsche an einem Ort und teile sie mit Familie und Freunden.',
+  getStarted: 'Los geht’s',
+
+  nameTitle: 'Wie heißt du?',
+  nameHint: 'Diesen Namen sehen deine Familie und Freunde.',
+  namePlaceholder: 'Gib deinen Namen ein',
+  nameMissing: 'Bitte gib deinen Namen ein.',
+  continue: 'Weiter',
+  invitedTo: (group) => `Du bist zu „${group}“ eingeladen.`,
+
+  navWishes: 'Wünsche',
+  navGroups: 'Gruppen',
+  navProfile: 'Profil',
+
+  myWishes: 'Meine Wünsche',
+  wishPlaceholder: 'Gib einen Wunsch ein',
+  wishMissing: 'Bitte gib einen Wunsch ein.',
+  add: 'Hinzufügen',
+  noWishes: 'Füge das Erste hinzu, worüber du dich freuen würdest.',
+  secretNote: 'Wenn jemand dir etwas von dieser Liste schenkt, siehst du es nicht. Die Überraschung bleibt sicher.',
+  edit: 'Bearbeiten',
+  remove: 'Entfernen',
+  removeConfirm: 'Diesen Wunsch entfernen?',
+  yesRemove: 'Ja, entfernen',
+  keep: 'Behalten',
+  addDetails: 'Details oder Shop-Link hinzufügen',
+  openLink: 'Shop-Link öffnen',
+
+  editWish: 'Wunsch bearbeiten',
+  back: 'Zurück',
+  wishLabel: 'Wunsch',
+  wishNamePlaceholder: 'Gib den Wunsch ein',
+  detailsLabel: 'Details (optional)',
+  detailsPlaceholder: 'Gib Farbe, Größe oder Hilfreiches ein',
+  linkLabel: 'Shop-Link (optional)',
+  linkPlaceholder: 'Füge einen Shop-Link ein',
+  save: 'Speichern',
+
+  groupsTitle: 'Gruppen',
+  groupPlaceholder: 'Gib einen Gruppennamen ein',
+  groupMissing: 'Bitte gib einen Gruppennamen ein.',
+  create: 'Erstellen',
+  noGroups: 'Erstelle eine Gruppe und schicke den Link an Familie oder Freunde.',
+  people: (n) => (n === 1 ? '1 Person' : `${n} Personen`),
+
+  inviteTitle: 'Leute einladen',
+  inviteText: 'Schicke diesen Link. Wer ihn öffnet, kann beitreten und die Wünsche in dieser Gruppe sehen.',
+  copyLink: 'Link kopieren',
+  shareLink: 'Link teilen',
+  copied: 'Link kopiert',
+  membersTitle: 'Personen in dieser Gruppe',
+  you: 'Du',
+  wishCount: (n) => (n === 1 ? '1 Wunsch' : `${n} Wünsche`),
+  onlyYou: 'Bisher nur du. Schicke den Link oben, um jemanden einzuladen.',
+  leaveGroup: 'Gruppe verlassen',
+  leaveConfirm: 'Diese Gruppe verlassen? Mit dem Link kannst du wieder beitreten.',
+  yesLeave: 'Ja, verlassen',
+
+  wishesOf: (name) => `Wünsche von ${name}`,
+  memberNoWishes: (name) => `${name} hat noch keine Wünsche hinzugefügt.`,
+  claim: 'Das schenke ich',
+  youGive: 'Das schenkst du',
+  undo: 'Rückgängig',
+  otherGives: (name) => `${name} schenkt das`,
+  claimNote: (name) => `${name} sieht nicht, wer was schenkt.`,
+
+  profileTitle: 'Profil',
+  yourName: 'Dein Name',
+  saved: 'Gespeichert',
+  language: 'Sprache',
+  deviceNote: 'Deine Wünsche sind auf diesem Gerät gespeichert. Kein Passwort nötig.',
+
+  protoTitle: 'Nur im Prototyp',
+  protoText: 'Probiere die App als jemand anderes aus, um zu prüfen, dass Geschenke geheim bleiben.',
+  viewAs: 'Ansehen als',
+  resetData: 'Alle Daten zurücksetzen',
+  resetConfirm: 'Alles löschen und neu anfangen?',
+  yesReset: 'Ja, zurücksetzen',
+
+  joinNotFound: 'Dieser Einladungslink ist ungültig. Bitte frag nach einem neuen.',
+  joined: (group) => `Du bist „${group}“ beigetreten.`,
+
+  notFound: 'Seite nicht gefunden.',
+  demoGroup: 'Demo-Familie',
+};
+
+export const dictionaries: Record<Lang, Dict> = { en, de };
+export type { Dict };
+
+export function detectLang(): Lang {
+  const l = (navigator.language || 'de').toLowerCase();
+  return l.startsWith('de') ? 'de' : 'en';
+}

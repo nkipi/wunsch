@@ -1,0 +1,237 @@
+import { useState } from 'react';
+import {
+  claim,
+  claimFor,
+  createGroup,
+  groupsOf,
+  leaveGroup,
+  sharesGroup,
+  unclaim,
+  useStore,
+  wishesOf,
+} from '../store';
+import { BackLink, Confirm, Icon, Link, go, useT } from '../ui';
+import { InlineAdd } from './InlineAdd';
+import { WishBody } from './Wishes';
+
+export function GroupList() {
+  const t = useT();
+  const s = useStore();
+  const groups = groupsOf(s, s.me!);
+
+  return (
+    <main className="page">
+      <h1>{t.groupsTitle}</h1>
+      <InlineAdd
+        label={t.groupPlaceholder}
+        placeholder={t.groupPlaceholder}
+        button={t.create}
+        missing={t.groupMissing}
+        onAdd={(name) => {
+          const id = createGroup(name);
+          if (id) go(`/groups/${id}`);
+        }}
+      />
+      {groups.length === 0 ? (
+        <p className="empty">{t.noGroups}</p>
+      ) : (
+        <ul className="cards">
+          {groups.map((g) => (
+            <li key={g.id}>
+              <Link to={`/groups/${g.id}`} className="card card-link">
+                <span>
+                  <span className="card-title">{g.name}</span>
+                  <span className="card-meta">{t.people(g.memberIds.length)}</span>
+                </span>
+                <Icon name="chevron" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
+
+function inviteUrl(code: string) {
+  return `${location.origin}${location.pathname}#/join/${code}`;
+}
+
+export function GroupDetail({ id }: { id: string }) {
+  const t = useT();
+  const s = useStore();
+  const group = s.groups.find((g) => g.id === id && g.memberIds.includes(s.me!));
+  const [copied, setCopied] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  if (!group) {
+    return (
+      <main className="page">
+        <BackLink to="/groups" label={t.groupsTitle} />
+        <p className="empty">{t.notFound}</p>
+      </main>
+    );
+  }
+
+  const url = inviteUrl(group.code);
+  const canShare = typeof navigator.share === 'function';
+  const others = group.memberIds.filter((m) => m !== s.me);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      /* fall back to selecting the visible link */
+      const el = document.getElementById('invite-url');
+      if (el) window.getSelection()?.selectAllChildren(el);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 4000);
+  }
+
+  const invite = (
+        <section className="panel" aria-labelledby="invite-title">
+          <h2 id="invite-title">{t.inviteTitle}</h2>
+          <p>{t.inviteText}</p>
+          <p className="invite-url" id="invite-url">
+            {url}
+          </p>
+          <div className="row">
+            <button type="button" className="btn btn-primary" onClick={copy}>
+              <Icon name={copied ? 'check' : 'copy'} /> {copied ? t.copied : t.copyLink}
+            </button>
+            {canShare && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => navigator.share({ title: group.name, url }).catch(() => {})}
+              >
+                <Icon name="share" /> {t.shareLink}
+              </button>
+            )}
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {copied ? t.copied : ''}
+          </span>
+        </section>
+  );
+
+  return (
+    <main className="page">
+      <BackLink to="/groups" label={t.groupsTitle} />
+      <h1>{group.name}</h1>
+
+      {others.length === 0 && invite}
+
+      <h2>{t.membersTitle}</h2>
+      <ul className="cards">
+        <li>
+          <Link to="/wishes" className="card card-link">
+            <span>
+              <span className="card-title">
+                {s.people[s.me!].name} <span className="tag">{t.you}</span>
+              </span>
+              <span className="card-meta">{t.wishCount(wishesOf(s, s.me!).length)}</span>
+            </span>
+            <Icon name="chevron" />
+          </Link>
+        </li>
+        {others.map((pid) => (
+          <li key={pid}>
+            <Link to={`/groups/${group.id}/people/${pid}`} className="card card-link">
+              <span>
+                <span className="card-title">{s.people[pid]?.name}</span>
+                <span className="card-meta">{t.wishCount(wishesOf(s, pid).length)}</span>
+              </span>
+              <Icon name="chevron" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {others.length === 0 && <p className="empty">{t.onlyYou}</p>}
+      {others.length > 0 && invite}
+
+      <div className="footer-actions">
+        {leaving ? (
+          <Confirm
+            text={t.leaveConfirm}
+            yes={t.yesLeave}
+            no={t.keep}
+            onYes={() => {
+              leaveGroup(group.id);
+              go('/groups');
+            }}
+            onNo={() => setLeaving(false)}
+          />
+        ) : (
+          <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>
+            {t.leaveGroup}
+          </button>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export function PersonWishes({ groupId, personId }: { groupId: string; personId: string }) {
+  const t = useT();
+  const s = useStore();
+  const group = s.groups.find((g) => g.id === groupId);
+  const person = s.people[personId];
+  const meId = s.me!;
+
+  if (!group || !person || !sharesGroup(s, meId, personId)) {
+    return (
+      <main className="page">
+        <BackLink to="/groups" label={t.groupsTitle} />
+        <p className="empty">{t.notFound}</p>
+      </main>
+    );
+  }
+
+  const list = wishesOf(s, personId);
+
+  return (
+    <main className="page">
+      <BackLink to={`/groups/${group.id}`} label={group.name} />
+      <h1>{t.wishesOf(person.name)}</h1>
+      <p className="note">
+        <Icon name="lock" /> {t.claimNote(person.name)}
+      </p>
+
+      {list.length === 0 ? (
+        <p className="empty">{t.memberNoWishes(person.name)}</p>
+      ) : (
+        <ul className="cards">
+          {list.map((w) => {
+            const giver = claimFor(s, w, meId);
+            const mine = giver?.id === meId;
+            return (
+              <li key={w.id} className={`card${giver && !mine ? ' card-taken' : ''}${mine ? ' card-mine' : ''}`}>
+                <WishBody wish={w} />
+                {!giver && (
+                  <div className="row">
+                    <button type="button" className="btn btn-primary" onClick={() => claim(w.id)}>
+                      <Icon name="gift" /> {t.claim}
+                    </button>
+                  </div>
+                )}
+                {mine && (
+                  <div className="status-row">
+                    <span className="status status-mine">
+                      <Icon name="check" /> {t.youGive}
+                    </span>
+                    <button type="button" className="btn btn-quiet" onClick={() => unclaim(w.id)}>
+                      {t.undo}
+                    </button>
+                  </div>
+                )}
+                {giver && !mine && <span className="status">{t.otherGives(giver.name)}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
+  );
+}

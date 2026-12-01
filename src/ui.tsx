@@ -1,0 +1,155 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import { dictionaries, type Dict } from './i18n';
+import { setLang, useStore } from './store';
+
+export function useT(): Dict {
+  return dictionaries[useStore().lang];
+}
+
+// ---------- routing (hash based, so it works on any static host) ----------
+
+const RouteCtx = createContext<string[]>([]);
+export const RouteProvider = RouteCtx.Provider;
+export const useRoute = () => useContext(RouteCtx);
+
+export function go(path: string) {
+  window.location.hash = path;
+  window.scrollTo(0, 0);
+}
+
+export function Link({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+  return (
+    <a href={`#${to}`} className={className} onClick={() => window.scrollTo(0, 0)}>
+      {children}
+    </a>
+  );
+}
+
+export function BackLink({ to, label }: { to: string; label: string }) {
+  return (
+    <Link to={to} className="back">
+      <Icon name="arrowLeft" /> {label}
+    </Link>
+  );
+}
+
+// ---------- pieces ----------
+
+export function Logo() {
+  return (
+    <span className="logo" aria-label="Wunsch">
+      Wunsch<span className="logo-star" aria-hidden="true">✦</span>
+    </span>
+  );
+}
+
+export function LangSwitch() {
+  const { lang } = useStore();
+  return (
+    <div className="lang-switch" role="group" aria-label="Sprache / Language">
+      {(['de', 'en'] as const).map((l) => (
+        <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Confirmation shown in place, next to what it is about, instead of a pop-up. */
+export function Confirm({
+  text,
+  yes,
+  no,
+  onYes,
+  onNo,
+}: {
+  text: string;
+  yes: string;
+  no: string;
+  onYes: () => void;
+  onNo: () => void;
+}) {
+  return (
+    <div className="confirm" role="alert">
+      <p>{text}</p>
+      <div className="row">
+        <button type="button" className="btn btn-danger" onClick={onYes}>
+          {yes}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onNo}>
+          {no}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const paths: Record<string, ReactNode> = {
+  gift: (
+    <>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </>
+  ),
+  arrowLeft: <path d="M19 12H5M12 19l-7-7 7-7" />,
+  arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
+  chevron: <path d="M9 18l6-6-6-6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  link: (
+    <>
+      <path d="M15 3h6v6M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </>
+  ),
+  check: <path d="M20 6 9 17l-5-5" />,
+  copy: (
+    <>
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  share: (
+    <>
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <path d="M16 6l-4-4-4 4M12 2v13" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </>
+  ),
+};
+
+export function Icon({ name }: { name: keyof typeof paths | string }) {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  );
+}

@@ -1,0 +1,105 @@
+import { useState, type FormEvent } from 'react';
+import { resetAll, setLang, setName, switchPerson, useStore } from '../store';
+import { Confirm, go, useT } from '../ui';
+
+export function Profile() {
+  const t = useT();
+  const s = useStore();
+  const current = s.people[s.me!];
+  const [name, setValue] = useState(current.name);
+  const [error, setError] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError(true);
+      return;
+    }
+    setName(name);
+    setSaved(true);
+  }
+
+  return (
+    <main className="page narrow">
+      <h1>{t.profileTitle}</h1>
+
+      <form onSubmit={submit} noValidate className="stack">
+        <label className="field">
+          <span className="label">{t.yourName}</span>
+          <input
+            className="input"
+            placeholder={t.namePlaceholder}
+            aria-invalid={error}
+            value={name}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setError(false);
+              setSaved(false);
+            }}
+          />
+          {error && <span className="error">{t.nameMissing}</span>}
+        </label>
+        <div className="status-row">
+          <button type="submit" className="btn btn-primary">
+            {t.save}
+          </button>
+          <span className="saved" aria-live="polite">
+            {saved ? `✓ ${t.saved}` : ''}
+          </span>
+        </div>
+      </form>
+
+      <h2 id="lang-title">{t.language}</h2>
+      <div className="segmented" role="group" aria-labelledby="lang-title">
+        <button type="button" aria-pressed={s.lang === 'de'} onClick={() => setLang('de')}>
+          Deutsch
+        </button>
+        <button type="button" aria-pressed={s.lang === 'en'} onClick={() => setLang('en')}>
+          English
+        </button>
+      </div>
+
+      <p className="note">{t.deviceNote}</p>
+
+      <section className="panel proto" aria-labelledby="proto-title">
+        <h2 id="proto-title">{t.protoTitle}</h2>
+        <p>{t.protoText}</p>
+        <label className="field">
+          <span className="label">{t.viewAs}</span>
+          <select
+            className="input"
+            value={s.me!}
+            onChange={(e) => {
+              switchPerson(e.target.value);
+              go('/wishes');
+            }}
+          >
+            {Object.values(s.people).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {resetting ? (
+          <Confirm
+            text={t.resetConfirm}
+            yes={t.yesReset}
+            no={t.keep}
+            onYes={() => {
+              resetAll();
+              go('/');
+            }}
+            onNo={() => setResetting(false)}
+          />
+        ) : (
+          <button type="button" className="btn btn-quiet" onClick={() => setResetting(true)}>
+            {t.resetData}
+          </button>
+        )}
+      </section>
+    </main>
+  );
+}

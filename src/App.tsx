@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react';
+import { groupByCode, joinGroup, useStore } from './store';
+import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
+import { NameStep, Welcome } from './screens/Start';
+import { EditWish, MyWishes } from './screens/Wishes';
+import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
+import { Profile } from './screens/Profile';
+
+function parseHash(): string[] {
+  return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+}
+
+export function Redirect({ to }: { to: string }) {
+  useEffect(() => go(to), [to]);
+  return null;
+}
+
+function JoinExisting({ code }: { code: string }) {
+  const t = useT();
+  const s = useStore();
+  const group = groupByCode(s, code);
+  useEffect(() => {
+    if (group) {
+      joinGroup(code);
+      go(`/groups/${group.id}`);
+    }
+  }, [code, group]);
+  if (group) return null;
+  return (
+    <main className="page">
+      <p className="empty">{t.joinNotFound}</p>
+    </main>
+  );
+}
+
+function Nav({ active }: { active: string }) {
+  const t = useT();
+  const items = [
+    { key: 'wishes', icon: 'gift', label: t.navWishes },
+    { key: 'groups', icon: 'users', label: t.navGroups },
+    { key: 'profile', icon: 'user', label: t.navProfile },
+  ];
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {items.map((i) => (
+        <Link key={i.key} to={`/${i.key}`} className="tab">
+          <span aria-current={active === i.key ? 'page' : undefined} className="tab-inner">
+            <Icon name={i.icon} />
+            {i.label}
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export default function App() {
+  const s = useStore();
+  const t = useT();
+  const [route, setRoute] = useState(parseHash);
+
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const [section, a, b, c] = route;
+  const signedIn = !!s.me && !!s.people[s.me];
+
+  let screen: React.ReactNode;
+  let showNav = signedIn;
+
+  if (!signedIn) {
+    showNav = false;
+    if (section === 'join' && a) screen = <NameStep inviteCode={a} />;
+    else if (section === 'name') screen = <NameStep />;
+    else screen = <Welcome />;
+  } else if (!section || section === 'name') {
+    screen = <Redirect to="/wishes" />;
+  } else if (section === 'join' && a) {
+    screen = <JoinExisting code={a} />;
+  } else if (section === 'wishes') {
+    screen = a ? <EditWish key={a} id={a} /> : <MyWishes />;
+  } else if (section === 'groups') {
+    if (a && b === 'people' && c) {
+      screen = c === s.me ? <Redirect to="/wishes" /> : <PersonWishes groupId={a} personId={c} />;
+    } else screen = a ? <GroupDetail key={a} id={a} /> : <GroupList />;
+  } else if (section === 'profile') {
+    screen = <Profile key={s.me} />;
+  } else {
+    screen = (
+      <main className="page">
+        <p className="empty">{t.notFound}</p>
+      </main>
+    );
+  }
+
+  return (
+    <RouteProvider value={route}>
+      <header className="topbar">
+        <Logo />
+        {/* Language choice up front only before setup; afterwards it lives in Profile. */}
+        {!signedIn && <LangSwitch />}
+      </header>
+      <div className={showNav ? 'content with-nav' : 'content'}>{screen}</div>
+      {showNav && <Nav active={section ?? ''} />}
+    </RouteProvider>
+  );
+}
