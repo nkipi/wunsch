@@ -104,7 +104,7 @@ export function Profile() {
               onNo={() => setResetting(false)}
             />
           ) : (
-            <button type="button" className="btn btn-quiet" onClick={() => setResetting(true)}>
+            <button type="button" className="btn btn-quiet btn-danger" onClick={() => setResetting(true)}>
               {t.resetData}
             </button>
           )}

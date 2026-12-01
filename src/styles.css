@@ -251,12 +251,9 @@ a {
 }
 
 .group-title {
-  display: block;
-  width: fit-content;
-  padding: 0.1em 0.35em 0.15em;
-  background: var(--stripe, var(--gold));
-  border: var(--line);
-  border-radius: var(--radius);
+  /* Same colour band as on the group's card. */
+  border-left: 12px solid var(--stripe, var(--gold));
+  padding-left: 0.9rem;
 }
 
 /* ---------- controls ---------- */
@@ -509,7 +506,15 @@ select.input {
   height: 28px;
 }
 .card-stripe {
-  border-left: 14px solid var(--stripe, var(--gold));
+  /* Colour band drawn inside the black border so it never covers the outline. */
+  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), var(--shadow);
+  padding-left: 2rem;
+}
+.card-stripe:hover {
+  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), 5px 5px 0 var(--ink);
+}
+.card-stripe:active {
+  box-shadow: inset 12px 0 0 var(--stripe, var(--gold)), 0 0 0 var(--ink);
 }
 
 .card-taken {
@@ -722,4 +727,27 @@ h1 + .note,
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+}
+
+/* Destructive text buttons: red, still no border or fill. */
+.btn-quiet.btn-danger {
+  color: var(--danger);
+}
+.btn-quiet.btn-danger:hover {
+  color: #8a1c16;
+}
+
+/* Logo badge drifts slowly through every hue. */
+.logo-star {
+  animation: logo-hue 40s linear infinite;
+}
+@keyframes logo-hue {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-star {
+    animation: none;
+  }
 }

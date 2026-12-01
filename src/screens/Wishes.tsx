@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { addWish, removeWish, updateWish, useStore, wishesOf, type Wish } from '../store';
-import { BackLink, Confirm, Icon, Link, go, useT } from '../ui';
+import { BackLink, Confirm, Icon, go, useT } from '../ui';
 import { Art } from '../art';
 import { InlineAdd } from './InlineAdd';
 
@@ -59,11 +59,6 @@ export function MyWishes() {
           {list.map((w) => (
             <li key={w.id} className="card">
               <WishBody wish={w} />
-              {!w.details && !w.link && (
-                <Link to={`/wishes/${w.id}`} className="text-link">
-                  <Icon name="plus" /> {t.addDetails}
-                </Link>
-              )}
               {confirming === w.id ? (
                 <Confirm
                   text={t.removeConfirm}
@@ -80,7 +75,7 @@ export function MyWishes() {
                   <button type="button" className="btn btn-secondary" onClick={() => go(`/wishes/${w.id}`)}>
                     {t.edit}
                   </button>
-                  <button type="button" className="btn btn-quiet" onClick={() => setConfirming(w.id)}>
+                  <button type="button" className="btn btn-quiet btn-danger" onClick={() => setConfirming(w.id)}>
                     {t.remove}
                   </button>
                 </div>
@@ -91,7 +86,7 @@ export function MyWishes() {
       )}
 
       <p className="note">
-        <Icon name="lock" /> {t.secretNote}
+        <Icon name="eyeOff" /> {t.secretNote}
       </p>
     </main>
   );

@@ -182,7 +182,7 @@ export function GroupDetail({ id }: { id: string }) {
             onNo={() => setLeaving(false)}
           />
         ) : (
-          <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>
+          <button type="button" className="btn btn-quiet btn-danger" onClick={() => setLeaving(true)}>
             {t.leaveGroup}
           </button>
         )}
@@ -217,7 +217,7 @@ export function PersonWishes({ groupId, personId }: { groupId: string; personId:
         <h1>{t.wishesOf(person.name)}</h1>
       </div>
       <p className="note">
-        <Icon name="lock" /> {t.claimNote(person.name)}
+        <Icon name="eyeOff" /> {t.claimNote(person.name)}
       </p>
 
       {list.length === 0 ? (

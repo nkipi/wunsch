@@ -20,7 +20,7 @@ const en = {
   navProfile: 'Profile',
 
   // Wishes
-  myWishes: 'My wishes',
+  myWishes: 'Wishes',
   wishPlaceholder: 'Enter a wish',
   wishMissing: 'Please enter a wish.',
   add: 'Add',
@@ -31,7 +31,6 @@ const en = {
   removeConfirm: 'Remove this wish?',
   yesRemove: 'Yes, remove',
   keep: 'Keep',
-  addDetails: 'Add details or a shop link',
   openLink: 'Open shop link',
 
   // Edit wish
@@ -117,7 +116,7 @@ const de: Dict = {
   navGroups: 'Gruppen',
   navProfile: 'Profil',
 
-  myWishes: 'Meine Wünsche',
+  myWishes: 'Wünsche',
   wishPlaceholder: 'Gib einen Wunsch ein',
   wishMissing: 'Bitte gib einen Wunsch ein.',
   add: 'Hinzufügen',
@@ -128,7 +127,6 @@ const de: Dict = {
   removeConfirm: 'Diesen Wunsch entfernen?',
   yesRemove: 'Ja, entfernen',
   keep: 'Behalten',
-  addDetails: 'Details oder Shop-Link hinzufügen',
   openLink: 'Shop-Link öffnen',
 
   editWish: 'Wunsch bearbeiten',
