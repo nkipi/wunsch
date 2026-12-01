@@ -41,7 +41,7 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
   }
 
   return (
-    <main className="page narrow">
+    <main className="page">
       <Art name="personCoffee" className="art art-sm art-left" />
       {invite && <p className="invite-banner">{t.invitedTo(invite.name)}</p>}
       <form onSubmit={submit} noValidate>

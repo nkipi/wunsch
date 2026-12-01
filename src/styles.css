@@ -50,6 +50,14 @@ h2,
 .display {
   font-weight: 600;
   margin: 0 0 0.5em;
+  /* Long German compounds (Geschenkwünsche) must break instead of overflowing. */
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* Names and wish titles never get hyphens; they only break if one word is wider than the card. */
+.card-title,
+.section-title {
+  overflow-wrap: anywhere;
 }
 h1 {
   font-size: clamp(2rem, 7.5vw, 2.8rem);
@@ -63,7 +71,7 @@ h2 {
   margin-top: var(--section);
 }
 .display {
-  font-size: clamp(2.7rem, 12vw, 5rem);
+  font-size: clamp(2.3rem, 9vw, 4.6rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
@@ -134,9 +142,6 @@ a {
   max-width: 680px;
   margin: 0 auto;
   padding: 1.75rem 1rem 3rem;
-}
-.page.narrow {
-  max-width: 560px;
 }
 
 .hero {
@@ -710,4 +715,11 @@ h1 + .note,
   width: 34px;
   height: 34px;
   font-size: 0.85rem;
+}
+
+/* With the language switch (before sign-in): logo left, switch right. */
+.topbar:has(.lang-switch) {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }

@@ -126,7 +126,7 @@ export function EditWish({ id }: { id: string }) {
   }
 
   return (
-    <main className="page narrow">
+    <main className="page">
       <BackLink to="/wishes" label={t.myWishes} />
       <h1>{t.editWish}</h1>
       <form onSubmit={submit} noValidate className="stack">

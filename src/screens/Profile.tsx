@@ -22,7 +22,7 @@ export function Profile() {
   }
 
   return (
-    <main className="page narrow">
+    <main className="page">
       <div className="person-head">
         <Avatar person={current} size="lg" />
         <h1>{t.profileTitle}</h1>
