@@ -1,5 +1,5 @@
 /*
- * Look: warm-grey paper, thick black ink outlines, small corners and a crayon
+ * Look: light warm-grey paper, thick black ink outlines, small corners and a crayon
  * palette.
  *
  * Three states, never mixed up (clear for older users, not colour-only):
@@ -10,10 +10,10 @@
  * the shadow too but stay white.
  */
 :root {
-  --paper: #e5e7eb; /* page canvas */
+  --paper: var(--neutral-50); /* page canvas */
   --card: #ffffff;
   --ink: #000000;
-  --stone: #4f4e4b; /* helper text */
+  --stone: var(--neutral-700); /* helper text */
   /* Colour shades come from colors.css (generated, see src/colorScale.ts). */
   --danger: var(--red-600); /* error text, delete icons and buttons */
   --danger-strong: var(--red-700); /* hover */
@@ -339,7 +339,7 @@ a {
   border-radius: var(--radius);
 }
 .input::placeholder {
-  color: #6b6a67;
+  color: var(--neutral-600);
 }
 .input:focus {
   outline: none;
@@ -471,7 +471,7 @@ select.input {
   border-left: var(--line);
 }
 .segmented button:hover {
-  background: #f4f4f2;
+  background: var(--neutral-100);
 }
 .segmented button[aria-checked='true'] {
   background: var(--ink);
@@ -546,7 +546,7 @@ select.input {
 }
 
 .card-taken {
-  background: #f1f1ef;
+  background: var(--neutral-100);
   border-style: dashed;
 }
 .card-taken .card-title,

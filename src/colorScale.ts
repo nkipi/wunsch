@@ -55,6 +55,12 @@ export const STATUS_FAMILIES: Family[] = [
 ];
 
 /**
+ * Neutrals: a warm grey with just a touch of colour, for the page, quiet
+ * surfaces and helper text. Info is shown in black and these greys.
+ */
+export const NEUTRAL_FAMILIES: Family[] = [{ name: 'neutral', hue: 85, chroma: 0.008, base: 50 }];
+
+/**
  * Person and group hues: from turquoise to rose pink, so they stay clear of the
  * status colours. Spaced by equal visible difference, not equal angles, and
  * soft (chroma 0.095) so none look neon.
@@ -132,6 +138,7 @@ export function colorsCss(): string {
     ':root {',
   ];
   for (const [title, fams] of [
+    ['Neutrals', NEUTRAL_FAMILIES],
     ['Status colours (reserved)', STATUS_FAMILIES],
     ['Person and group colours', PERSON_FAMILIES],
   ] as const) {
