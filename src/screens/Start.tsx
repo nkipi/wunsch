@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { joinGroup, setName, useInvite, useStore } from '../store';
 import { Art } from '../art';
 import { Icon, go, useT } from '../ui';
@@ -48,7 +48,11 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
 
   return (
     <main className="page">
-      {invite && <p className="invite-banner">{t.invitedTo(invite.name)}</p>}
+      {invite && (
+        <p className="invite-banner" style={{ "--group": invite.color } as CSSProperties}>
+          {t.invitedTo(invite.name)}
+        </p>
+      )}
       <form onSubmit={submit} noValidate>
         <h1 id="name-title">{t.nameTitle}</h1>
         <p className="lead" id="name-hint">

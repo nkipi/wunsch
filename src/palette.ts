@@ -79,6 +79,16 @@ export function groupColorFor(id: string): string {
 }
 
 /**
+ * The pale tint that goes with a person colour (same hue as in GROUP_PALETTE),
+ * used for areas that mean "this is yours", like a wish you are giving.
+ * Colours from older palettes get a mix with white instead.
+ */
+export function tintOf(color: string): string {
+  const i = hueOf(color);
+  return i >= 0 ? GROUP_PALETTE[i] : `color-mix(in oklab, ${color} 30%, white)`;
+}
+
+/**
  * Picks one of the 18 hues that is not in `taken`, and as far as possible from
  * the taken ones. Among equally good hues it prefers the ones used least in
  * `avoid`, then picks at random. Only when every hue is taken does it allow a

@@ -563,7 +563,8 @@ select.input {
   color: var(--stone);
 }
 .card-mine {
-  background: #eaf4e9;
+  /* Your own colour: pale tint for the card, full colour for the status. */
+  background: var(--me-tint, #eaf4e9);
 }
 
 .tag {
@@ -599,7 +600,7 @@ select.input {
 }
 .status-mine {
   color: var(--ink);
-  background: var(--sage);
+  background: var(--me, var(--sage));
   border: var(--line);
   border-radius: var(--radius);
   padding: 0.5rem 0.9rem;
@@ -651,7 +652,8 @@ h1 + .note,
 
 .invite-banner {
   display: inline-block;
-  background: var(--sky);
+  /* The group's own pale tint, the same as its card and title. */
+  background: var(--group, var(--sky));
   border: var(--line);
   border-radius: var(--radius);
   font-weight: 600;

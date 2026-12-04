@@ -6,6 +6,7 @@ import {
   groupColor,
   groupsOf,
   leaveGroup,
+  personColor,
   sharesGroup,
   unclaim,
   useStore,
@@ -15,6 +16,7 @@ import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from "../ui";
 import { Art } from "../art";
 import { InlineAdd } from "./InlineAdd";
 import { WishBody } from "./Wishes";
+import { tintOf } from "../palette";
 
 export function GroupList() {
   const t = useT();
@@ -244,6 +246,9 @@ export function PersonWishes({
   }
 
   const list = wishesOf(s, personId);
+  // "You're giving this" uses your own colour, so it can't be mistaken for someone else.
+  const myColor = personColor(s.people[meId]);
+  const myColors = { "--me": myColor, "--me-tint": tintOf(myColor) } as CSSProperties;
 
   return (
     <main className="page">
@@ -270,6 +275,7 @@ export function PersonWishes({
               <li
                 key={w.id}
                 className={`card${giver && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
+                style={mine ? myColors : undefined}
               >
                 <WishBody wish={w} />
                 {!giver && (

@@ -215,7 +215,8 @@ export const inviteByCode = query({
       .query('groups')
       .withIndex('by_code', (q) => q.eq('code', code))
       .unique();
-    return g ? { id: g._id as string, name: g.name, code: g.code } : null;
+    // The colour only shows the invite in the group's tint; it reveals nothing else.
+    return g ? { id: g._id as string, name: g.name, code: g.code, color: colorOfGroup(g) } : null;
   },
 });
 

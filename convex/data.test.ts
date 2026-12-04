@@ -78,10 +78,11 @@ describe('Wunsch data rules', () => {
     expect(await t.query(api.data.checkToken, { token: tok('nobody') })).toBeNull();
   });
 
-  test('invite codes reveal only the group name', async () => {
+  test('invite codes reveal only the group name and colour', async () => {
     const { t, code } = await setup();
     const invite = await t.query(api.data.inviteByCode, { code });
-    expect(Object.keys(invite!).sort()).toEqual(['code', 'id', 'name']);
+    expect(Object.keys(invite!).sort()).toEqual(['code', 'color', 'id', 'name']);
+    expect(GROUP_PALETTE).toContain(invite!.color);
     expect(await t.query(api.data.inviteByCode, { code: 'nope' })).toBeNull();
   });
 
