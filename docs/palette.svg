@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="950" height="988" viewBox="0 0 950 988" font-family="Inter, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="1050" viewBox="0 0 950 1050" font-family="Inter, system-ui, sans-serif">
 <style>.sec{font-size:15px;font-weight:700}.name{font-size:13px;font-weight:700}.role{font-size:10px;fill:#4F4D49}.step{font-size:11px;font-weight:700}.hex{font-size:10px;font-family:monospace}</style>
 <rect width="100%" height="100%" fill="#fff"/>
 <text x="8" y="38" class="sec">Neutral</text>
@@ -400,4 +400,32 @@
 <rect x="854" y="918" width="80" height="38" rx="5" fill="#53273C" stroke="#000" stroke-width="1.5"/>
 <text x="894" y="941" class="step" fill="#fff" text-anchor="middle">800</text>
 <text x="894" y="971" class="hex" text-anchor="middle">#53273C</text>
+<text x="138" y="1004" class="name" text-anchor="end">apricot</text>
+<rect x="150" y="980" width="80" height="38" rx="5" fill="#FEF3E9" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="1003" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="1033" class="hex" text-anchor="middle">#FEF3E9</text>
+<rect x="238" y="980" width="80" height="38" rx="5" fill="#FDE7D2" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="1003" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="1033" class="hex" text-anchor="middle">#FDE7D2</text>
+<rect x="326" y="980" width="80" height="38" rx="5" fill="#FCD6B2" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="1003" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="1033" class="hex" text-anchor="middle">#FCD6B2</text>
+<rect x="414" y="980" width="80" height="38" rx="5" fill="#F8C08A" stroke="#000" stroke-width="4"/>
+<text x="454" y="1003" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="1033" class="hex" text-anchor="middle">#F8C08A</text>
+<rect x="502" y="980" width="80" height="38" rx="5" fill="#E2AB75" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="1003" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="1033" class="hex" text-anchor="middle">#E2AB75</text>
+<rect x="590" y="980" width="80" height="38" rx="5" fill="#BA8651" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="1003" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="1033" class="hex" text-anchor="middle">#BA8651</text>
+<rect x="678" y="980" width="80" height="38" rx="5" fill="#835522" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="1003" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="1033" class="hex" text-anchor="middle">#835522</text>
+<rect x="766" y="980" width="80" height="38" rx="5" fill="#6B4316" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="1003" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="1033" class="hex" text-anchor="middle">#6B4316</text>
+<rect x="854" y="980" width="80" height="38" rx="5" fill="#502F07" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="1003" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="1033" class="hex" text-anchor="middle">#502F07</text>
 </svg>

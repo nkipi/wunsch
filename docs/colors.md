@@ -51,7 +51,9 @@ Yellow, green and red mean something, so they are never used for people or group
 
 ## People and groups
 
-Ten hues from turquoise to rose, chosen to stay well away from the status colours.
+Eleven hues: turquoise to rose, plus a soft apricot between the reserved red and
+yellow. Each looks clearly different from the status colours as they are used
+(gold buttons, green success, red errors); a test checks the distance.
 
 - A **person** is shown in step **300** (avatars, "You're giving this").
   The card behind "You're giving this" uses the same hue at **100**.
@@ -74,6 +76,7 @@ Ten hues from turquoise to rose, chosen to stay well away from the status colour
 | **orchid** | `#FBF1FE` | `#F8E3FD` | `#F3D0FC` | **`#E8B9F4`** | `#D2A4DE` | `#AB7FB7` | `#764F81` | `#603E69` | `#482B4F` |
 | **pink** | `#FEF0FA` | `#FDE2F6` | `#FDCDF0` | **`#F5B5E4`** | `#DEA0CF` | `#B77CA8` | `#804C74` | `#683B5E` | `#4E2846` |
 | **rose** | `#FEF1F6` | `#FDE3ED` | `#FDD0E2` | **`#FBB4D3`** | `#E79EBE` | `#BF7A98` | `#874A66` | `#6E3952` | `#53273C` |
+| **apricot** | `#FEF3E9` | `#FDE7D2` | `#FCD6B2` | **`#F8C08A`** | `#E2AB75` | `#BA8651` | `#835522` | `#6B4316` | `#502F07` |
 
 ## Illustrations
 

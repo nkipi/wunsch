@@ -143,4 +143,14 @@
   --rose-700: #6E3952;
   --rose-800: #53273C;
   --rose: var(--rose-300);
+  --apricot-50: #FEF3E9;
+  --apricot-100: #FDE7D2;
+  --apricot-200: #FCD6B2;
+  --apricot-300: #F8C08A;
+  --apricot-400: #E2AB75;
+  --apricot-500: #BA8651;
+  --apricot-600: #835522;
+  --apricot-700: #6B4316;
+  --apricot-800: #502F07;
+  --apricot: var(--apricot-300);
 }

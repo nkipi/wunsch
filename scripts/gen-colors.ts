@@ -132,7 +132,9 @@ ${table(STATUS_FAMILIES)}
 
 ## People and groups
 
-Ten hues from turquoise to rose, chosen to stay well away from the status colours.
+Eleven hues: turquoise to rose, plus a soft apricot between the reserved red and
+yellow. Each looks clearly different from the status colours as they are used
+(gold buttons, green success, red errors); a test checks the distance.
 
 - A **person** is shown in step **300** (avatars, "You're giving this").
   The card behind "You're giving this" uses the same hue at **100**.

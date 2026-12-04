@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { GROUP_PALETTE, PALETTE, groupShade, hueOf, pickColor, pickGroupColor } from './palette';
-import { PERSON_FAMILIES, shade } from './colorScale';
+import { PERSON_FAMILIES, STATUS_FAMILIES, shade } from './colorScale';
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const rgb = (hex: string) => [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -15,6 +15,13 @@ function oklch(hex: string) {
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   return { L, C: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
+}
+
+function dE(x: string, y: string) {
+  const [a, b] = [oklch(x), oklch(y)];
+  const ab = (o: typeof a) => [o.L, o.C * Math.cos((o.h * Math.PI) / 180), o.C * Math.sin((o.h * Math.PI) / 180)];
+  const [p, q] = [ab(a), ab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
 
 const contrastWithBlack = (hex: string) => {
@@ -34,17 +41,30 @@ describe('palette', () => {
     }
   });
 
-  test('no colour is close to a status colour, and black text stays readable', () => {
-    // Reserved for status (see src/styles.css): action yellow, success green, danger red.
+  test('no colour looks like a status colour, and black text stays readable', () => {
+    // Reserved for status, in the shades the app uses them: gold buttons, green
+    // success, red errors and delete. Measured as visible difference (OKLab),
+    // so the apricot between red and yellow is allowed while it looks distinct.
+    const [gold, green, red] = STATUS_FAMILIES;
+    const status = { gold: shade(gold, 300), green: shade(green, 400), red: shade(red, 500), redText: shade(red, 600) };
+    for (const c of PALETTE) {
+      for (const [name, s] of Object.entries(status)) {
+        expect(dE(c, s), `${c} looks too much like ${name} ${s}`).toBeGreaterThan(0.06);
+      }
+    }
+    for (const c of [...PALETTE, ...GROUP_PALETTE]) expect(contrastWithBlack(c), c).toBeGreaterThan(7);
+  });
+
+  test('every hue but apricot keeps well clear of the status hues', () => {
     const status = { yellow: '#ECCA53', green: '#8CC38A', red: '#B3261E' };
-    for (const c of [...PALETTE, ...GROUP_PALETTE]) {
-      const { h } = oklch(c);
+    PERSON_FAMILIES.forEach((f, i) => {
+      if (f.name === 'apricot') return;
+      const { h } = oklch(PALETTE[i]);
       for (const [name, s] of Object.entries(status)) {
         const d = Math.abs(((h - oklch(s).h + 540) % 360) - 180);
-        expect(d, `${c} is too close to the ${name} (hue ${h.toFixed(0)})`).toBeGreaterThan(35);
+        expect(d, `${f.name} is too close to the ${name} (hue ${h.toFixed(0)})`).toBeGreaterThan(35);
       }
-      expect(contrastWithBlack(c), c).toBeGreaterThan(7);
-    }
+    });
   });
 
   test('colours are unique and neighbours can still be told apart', () => {

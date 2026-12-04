@@ -62,9 +62,14 @@ export const STATUS_FAMILIES: Family[] = [
 export const NEUTRAL_FAMILIES: Family[] = [{ name: 'neutral', hue: 85, chroma: 0.008, base: 50 }];
 
 /**
- * Person and group hues: from turquoise to rose pink, so they stay clear of the
- * status colours. Spaced by equal visible difference, not equal angles, and
- * soft (chroma 0.095) so none look neon.
+ * Person and group hues: from turquoise to rose pink, plus a soft apricot
+ * between the reserved red and yellow. Spaced by equal visible difference, not
+ * equal angles, and soft (chroma 0.095) so none look neon. Apricot is closer in
+ * hue to the status colours than the others, but at this lightness and softness
+ * it still looks clearly different from the gold buttons and the red used for
+ * errors (a test checks the distance).
+ *
+ * New hues go at the end: saved colours are matched by their place in this list.
  */
 export const PERSON_FAMILIES: Family[] = [
   { name: 'turquoise', hue: 190, chroma: 0.095, base: 300 },
@@ -77,6 +82,7 @@ export const PERSON_FAMILIES: Family[] = [
   { name: 'orchid', hue: 319, chroma: 0.095, base: 300 },
   { name: 'pink', hue: 336, chroma: 0.095, base: 300 },
   { name: 'rose', hue: 352, chroma: 0.095, base: 300 },
+  { name: 'apricot', hue: 65, chroma: 0.095, base: 300 },
 ];
 
 // ---------- OKLCH -> sRGB ----------
