@@ -28,10 +28,10 @@ const en = {
   noWishes: 'Add the first thing you would love to receive.',
   secretNote: 'When someone gives you a gift from this list, you will not see it. The surprise stays safe.',
   edit: 'Edit',
-  remove: 'Remove',
-  removeConfirm: 'Remove this wish?',
-  yesRemove: 'Yes, remove',
-  keep: 'Keep',
+  delete: 'Delete',
+  deleteConfirm: 'Delete this wish?',
+  yesDelete: 'Yes, delete',
+  noKeep: 'No, keep',
   openLink: 'Open shop link',
 
   // Edit wish
@@ -68,6 +68,7 @@ const en = {
   leaveGroup: 'Leave group',
   leaveConfirm: 'Leave this group? You can join again with the link.',
   yesLeave: 'Yes, leave',
+  noStay: 'No, stay',
 
   // Member wishes
   wishesOf: (name: string) => `${name}'s wishes`,
@@ -86,10 +87,12 @@ const en = {
   deviceNote: 'No password needed. This device remembers you.',
   deviceTitle: 'Use on another device',
   deviceText: 'Open your personal link on your phone, tablet or computer to see your wishes and groups there too.',
-  showDeviceLink: 'Show my link',
   qrHint: 'Point your phone camera at the code, or copy the link below.',
   qrLabel: 'QR code with your personal link',
-  hideLink: 'Hide link',
+  show: 'Show',
+  hide: 'Hide',
+  showSecret: 'Show QR code and link',
+  hideSecret: 'Hide QR code and link',
   deviceWarning: 'Keep this link to yourself. Anyone who opens it can use Wunsch as you.',
   deviceLinkInvalid: 'This link does not work any more. Open Profile on your other device and copy a new one.',
   saveFailed: 'That did not work. Please check your internet connection and try again.',
@@ -101,6 +104,7 @@ const en = {
   resetData: 'Reset all data',
   resetConfirm: 'Delete everything and start again?',
   yesReset: 'Yes, reset',
+  noKeepAll: 'No, keep everything',
 
   // Join
   joinNotFound: 'This invite link is not valid. Ask for a new one.',
@@ -136,10 +140,10 @@ const de: Dict = {
   noWishes: 'Füge das Erste hinzu, worüber du dich freuen würdest.',
   secretNote: 'Wenn jemand dir etwas von dieser Liste schenkt, siehst du es nicht. Die Überraschung bleibt sicher.',
   edit: 'Bearbeiten',
-  remove: 'Entfernen',
-  removeConfirm: 'Diesen Wunsch entfernen?',
-  yesRemove: 'Ja, entfernen',
-  keep: 'Behalten',
+  delete: 'Löschen',
+  deleteConfirm: 'Diesen Wunsch löschen?',
+  yesDelete: 'Ja, löschen',
+  noKeep: 'Nein, behalten',
   openLink: 'Shop-Link öffnen',
 
   editWish: 'Wunsch bearbeiten',
@@ -173,6 +177,7 @@ const de: Dict = {
   leaveGroup: 'Gruppe verlassen',
   leaveConfirm: 'Diese Gruppe verlassen? Mit dem Link kannst du wieder beitreten.',
   yesLeave: 'Ja, verlassen',
+  noStay: 'Nein, bleiben',
 
   wishesOf: (name) => `Wünsche von ${name}`,
   memberNoWishes: (name) => `${name} hat noch keine Wünsche hinzugefügt.`,
@@ -189,10 +194,12 @@ const de: Dict = {
   deviceNote: 'Kein Passwort nötig. Dieses Gerät merkt sich dich.',
   deviceTitle: 'Auf einem anderen Gerät nutzen',
   deviceText: 'Öffne deinen persönlichen Link auf Handy, Tablet oder Computer, um deine Wünsche und Gruppen auch dort zu sehen.',
-  showDeviceLink: 'Meinen Link zeigen',
   qrHint: 'Halte die Handykamera auf den Code oder kopiere den Link darunter.',
   qrLabel: 'QR-Code mit deinem persönlichen Link',
-  hideLink: 'Link ausblenden',
+  show: 'Zeigen',
+  hide: 'Verbergen',
+  showSecret: 'QR-Code und Link zeigen',
+  hideSecret: 'QR-Code und Link verbergen',
   deviceWarning: 'Behalte diesen Link für dich. Wer ihn öffnet, kann Wunsch in deinem Namen nutzen.',
   deviceLinkInvalid: 'Dieser Link funktioniert nicht mehr. Öffne das Profil auf deinem anderen Gerät und kopiere einen neuen.',
   saveFailed: 'Das hat nicht geklappt. Bitte prüfe deine Internetverbindung und versuche es noch einmal.',
@@ -203,6 +210,7 @@ const de: Dict = {
   resetData: 'Alle Daten zurücksetzen',
   resetConfirm: 'Alles löschen und neu anfangen?',
   yesReset: 'Ja, zurücksetzen',
+  noKeepAll: 'Nein, alles behalten',
 
   joinNotFound: 'Dieser Einladungslink ist ungültig. Bitte frag nach einem neuen.',
   joined: (group) => `Du bist „${group}“ beigetreten.`,
@@ -214,7 +222,25 @@ const de: Dict = {
 export const dictionaries: Record<Lang, Dict> = { en, de };
 export type { Dict };
 
-export function detectLang(): Lang {
-  const l = (navigator.language || 'de').toLowerCase();
-  return l.startsWith('de') ? 'de' : 'en';
+/** Used when none of the browser's languages is one we have. */
+export const FALLBACK_LANG: Lang = 'en';
+
+/**
+ * The first language in the browser's list that we support, comparing only
+ * the main part (`de-AT` counts as `de`).
+ */
+export function detectLang(
+  languages: readonly string[] = typeof navigator === 'undefined'
+    ? []
+    : navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language],
+): Lang {
+  for (const l of languages) {
+    const main = (l ?? '').toLowerCase().split('-')[0];
+    if (main === 'de' || main === 'en') return main;
+  }
+  return FALLBACK_LANG;
 }
+
+export const isLang = (l: unknown): l is Lang => l === 'de' || l === 'en';

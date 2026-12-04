@@ -203,7 +203,7 @@ export const snapshot = query({
       }
     }
 
-    return { me: me._id as string, people, wishes, groups, claims };
+    return { me: me._id as string, lang: me.lang ?? null, people, wishes, groups, claims };
   },
 });
 
@@ -264,10 +264,15 @@ export const linkCode = mutation({
   },
 });
 
-/** Creates the person for this device token, or renames them if they exist. */
+const langArg = v.union(v.literal('de'), v.literal('en'));
+
+/**
+ * Creates the person for this device token, or renames them if they exist.
+ * `lang` is the device's language, saved only when the person is created.
+ */
 export const setName = mutation({
-  args: { token: v.string(), name: v.string() },
-  handler: async (ctx, { token, name }) => {
+  args: { token: v.string(), name: v.string(), lang: v.optional(langArg) },
+  handler: async (ctx, { token, name, lang }) => {
     if (token.length < 20) throw new Error('Token too short');
     const n = clean(name, 60);
     if (!n) throw new Error('Name missing');
@@ -276,7 +281,16 @@ export const setName = mutation({
       await ctx.db.patch(me._id, { name: n });
       return me._id;
     }
-    return await ctx.db.insert('people', { name: n, token, color: pickColor() });
+    return await ctx.db.insert('people', { name: n, token, color: pickColor(), lang });
+  },
+});
+
+/** Saves the language chosen in Profile, for all of the person's devices. */
+export const setLang = mutation({
+  args: { token: v.string(), lang: langArg },
+  handler: async (ctx, { token, lang }) => {
+    const me = await requireMe(ctx, token);
+    await ctx.db.patch(me._id, { lang });
   },
 });
 

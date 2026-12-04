@@ -1,7 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
-import { Avatar, Confirm, Icon, go, useT } from '../ui';
+import { Avatar, Confirm, Icon, LangSwitch, LinkActions, go, selectText, useT } from '../ui';
 import { QrCode } from '../qr';
+
+/**
+ * Drawn while the link is hidden. Blurring the real QR code is not enough
+ * (a lightly blurred code can still be scanned), so the real one is only
+ * drawn once the person presses Show.
+ */
+const HIDDEN_CODE = 'wunsch-hidden-'.repeat(4);
+const hiddenUrl = () => `${location.origin}${location.pathname}#/d/••••••••••••`;
 
 export function Profile() {
   const t = useT();
@@ -11,22 +19,26 @@ export function Profile() {
   const [error, setError] = useState(false);
   const [saved, setSaved] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [showLink, setShowLink] = useState(false);
+  const [shown, setShown] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
   const switchable = useSwitchable(s);
 
-  async function revealLink() {
-    setLinkFailed(false);
-    const l = link ?? (await deviceLink().catch(() => null));
-    if (!l) {
-      setLinkFailed(true);
-      return;
-    }
-    setLink(l);
-    setShowLink(true);
-  }
+  // Fetched up front: Copy and Share must run straight from the tap (Safari
+  // refuses both after waiting for the server), and they work while hidden.
+  useEffect(() => {
+    let live = true;
+    deviceLink()
+      .catch(() => null)
+      .then((l) => {
+        if (!live) return;
+        if (l) setLink(l);
+        else setLinkFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -35,18 +47,6 @@ export function Profile() {
       return;
     }
     setName(name).then(() => setSaved(true));
-  }
-
-  async function copyLink() {
-    if (!link) return;
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      const el = document.getElementById('device-url');
-      if (el) window.getSelection()?.selectAllChildren(el);
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 4000);
   }
 
   return (
@@ -83,44 +83,49 @@ export function Profile() {
         </div>
       </form>
 
-      <section className="section" aria-labelledby="device-title">
-        <h2 className="section-title" id="device-title">
-          {t.deviceTitle}
+      <section className="section" aria-labelledby="lang-title">
+        <h2 className="section-title" id="lang-title">
+          {t.language}
         </h2>
-        <p className="section-text">{t.deviceText}</p>
-        {showLink && link ? (
-          <div className="panel">
-            <QrCode text={link} label={t.qrLabel} />
+        <LangSwitch />
+      </section>
+
+      <section className="panel" aria-labelledby="device-title">
+        <h2 id="device-title">{t.deviceTitle}</h2>
+        <p>{t.deviceText}</p>
+        <div className="secret">
+          <button
+            type="button"
+            className="reveal"
+            aria-controls="device-secret"
+            aria-label={shown ? t.hideSecret : t.showSecret}
+            onClick={() => setShown(!shown)}
+          >
+            <Icon name={shown ? 'eyeOff' : 'eye'} /> {shown ? t.hide : t.show}
+          </button>
+          <div id="device-secret" className={shown ? 'secret-body' : 'secret-body is-hidden'} aria-hidden={!shown}>
+            <QrCode text={shown && link ? link : HIDDEN_CODE} label={t.qrLabel} />
             <p className="qr-hint">{t.qrHint}</p>
             <p className="invite-url" id="device-url">
-              {link}
+              {shown && link ? link : hiddenUrl()}
             </p>
-            <p className="note">
-              <Icon name="lock" /> {t.deviceWarning}
-            </p>
-            <div className="row">
-              <button type="button" className="btn btn-primary" onClick={copyLink}>
-                <Icon name={copied ? 'check' : 'copy'} /> {copied ? t.copied : t.copyLink}
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowLink(false)}>
-                {t.hideLink}
-              </button>
-            </div>
-            <span className="sr-only" aria-live="polite">
-              {copied ? t.copied : ''}
-            </span>
           </div>
-        ) : (
-          <>
-            <button type="button" className="btn btn-secondary" onClick={revealLink}>
-              <Icon name="link" /> {t.showDeviceLink}
-            </button>
-            {linkFailed && (
-              <p className="error" role="alert">
-                {t.saveFailed}
-              </p>
-            )}
-          </>
+        </div>
+        <p className="note">
+          <Icon name="lock" /> {t.deviceWarning}
+        </p>
+        <LinkActions
+          url={link}
+          shareTitle={t.deviceTitle}
+          onCopyFailed={() => {
+            setShown(true);
+            requestAnimationFrame(() => selectText('device-url'));
+          }}
+        />
+        {linkFailed && (
+          <p className="error" role="alert">
+            {t.saveFailed}
+          </p>
         )}
       </section>
 
@@ -152,7 +157,7 @@ export function Profile() {
               <Confirm
                 text={t.resetConfirm}
                 yes={t.yesReset}
-                no={t.keep}
+                no={t.noKeepAll}
                 onYes={() => {
                   resetAll().then(() => go('/'));
                 }}
