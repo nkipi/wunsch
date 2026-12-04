@@ -7,14 +7,15 @@
  * the family is change. Chroma is lowered where a screen can't show it.
  *
  * Roles of the steps:
- *   50–200  pale tints: backgrounds, hover areas, group colours (100)
+ *   50–200  pale tints: backgrounds, hover areas, group colours (50)
  *   300     light fill, the same lightness as the main yellow (person colours)
  *   400–500 fuller fills (the base of green and red, which are darker by nature)
  *   600     text and icons on white or paper (at least 4.5:1)
  *   700–800 text on tints, hover/pressed text
  *
  * Run `node scripts/gen-colors.ts` after changing anything here; it rewrites
- * `src/colors.css`, and a test fails if that file is out of date.
+ * `src/colors.css` and the docs (docs/colors.md, docs/palette.svg), and a test
+ * fails if colors.css is out of date.
  */
 
 export const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800] as const;

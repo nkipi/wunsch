@@ -1,0 +1,403 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="988" viewBox="0 0 950 988" font-family="Inter, system-ui, sans-serif">
+<style>.sec{font-size:15px;font-weight:700}.name{font-size:13px;font-weight:700}.role{font-size:10px;fill:#4F4D49}.step{font-size:11px;font-weight:700}.hex{font-size:10px;font-family:monospace}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="8" y="38" class="sec">Neutral</text>
+<text x="138" y="72" class="name" text-anchor="end">neutral</text>
+<text x="138" y="86" class="role" text-anchor="end">page, surfaces, helper text</text>
+<rect x="150" y="48" width="80" height="38" rx="5" fill="#F6F5F3" stroke="#000" stroke-width="4"/>
+<text x="190" y="71" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="101" class="hex" text-anchor="middle">#F6F5F3</text>
+<rect x="238" y="48" width="80" height="38" rx="5" fill="#ECEBE8" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="71" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="101" class="hex" text-anchor="middle">#ECEBE8</text>
+<rect x="326" y="48" width="80" height="38" rx="5" fill="#E0DEDA" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="71" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="101" class="hex" text-anchor="middle">#E0DEDA</text>
+<rect x="414" y="48" width="80" height="38" rx="5" fill="#CFCCC7" stroke="#000" stroke-width="1.5"/>
+<text x="454" y="71" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="101" class="hex" text-anchor="middle">#CFCCC7</text>
+<rect x="502" y="48" width="80" height="38" rx="5" fill="#BAB7B2" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="71" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="101" class="hex" text-anchor="middle">#BAB7B2</text>
+<rect x="590" y="48" width="80" height="38" rx="5" fill="#94928D" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="71" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="101" class="hex" text-anchor="middle">#94928D</text>
+<rect x="678" y="48" width="80" height="38" rx="5" fill="#62605C" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="71" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="101" class="hex" text-anchor="middle">#62605C</text>
+<rect x="766" y="48" width="80" height="38" rx="5" fill="#4F4D49" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="71" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="101" class="hex" text-anchor="middle">#4F4D49</text>
+<rect x="854" y="48" width="80" height="38" rx="5" fill="#393834" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="71" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="101" class="hex" text-anchor="middle">#393834</text>
+<text x="8" y="132" class="sec">Status (reserved)</text>
+<text x="138" y="166" class="name" text-anchor="end">gold</text>
+<text x="138" y="180" class="role" text-anchor="end">main actions</text>
+<rect x="150" y="142" width="80" height="38" rx="5" fill="#FEF5D7" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="165" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="195" class="hex" text-anchor="middle">#FEF5D7</text>
+<rect x="238" y="142" width="80" height="38" rx="5" fill="#FBEBB6" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="165" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="195" class="hex" text-anchor="middle">#FBEBB6</text>
+<rect x="326" y="142" width="80" height="38" rx="5" fill="#F6DD8B" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="165" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="195" class="hex" text-anchor="middle">#F6DD8B</text>
+<rect x="414" y="142" width="80" height="38" rx="5" fill="#ECCA54" stroke="#000" stroke-width="4"/>
+<text x="454" y="165" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="195" class="hex" text-anchor="middle">#ECCA54</text>
+<rect x="502" y="142" width="80" height="38" rx="5" fill="#D6B43B" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="165" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="195" class="hex" text-anchor="middle">#D6B43B</text>
+<rect x="590" y="142" width="80" height="38" rx="5" fill="#AC9023" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="165" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="195" class="hex" text-anchor="middle">#AC9023</text>
+<rect x="678" y="142" width="80" height="38" rx="5" fill="#725F14" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="165" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="195" class="hex" text-anchor="middle">#725F14</text>
+<rect x="766" y="142" width="80" height="38" rx="5" fill="#5C4C0E" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="165" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="195" class="hex" text-anchor="middle">#5C4C0E</text>
+<rect x="854" y="142" width="80" height="38" rx="5" fill="#433707" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="165" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="195" class="hex" text-anchor="middle">#433707</text>
+<text x="138" y="228" class="name" text-anchor="end">green</text>
+<text x="138" y="242" class="role" text-anchor="end">success</text>
+<rect x="150" y="204" width="80" height="38" rx="5" fill="#E6FDE5" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="227" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="257" class="hex" text-anchor="middle">#E6FDE5</text>
+<rect x="238" y="204" width="80" height="38" rx="5" fill="#D1F7D1" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="227" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="257" class="hex" text-anchor="middle">#D1F7D1</text>
+<rect x="326" y="204" width="80" height="38" rx="5" fill="#B6F0B6" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="227" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="257" class="hex" text-anchor="middle">#B6F0B6</text>
+<rect x="414" y="204" width="80" height="38" rx="5" fill="#95E397" stroke="#000" stroke-width="1.5"/>
+<text x="454" y="227" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="257" class="hex" text-anchor="middle">#95E397</text>
+<rect x="502" y="204" width="80" height="38" rx="5" fill="#80CD82" stroke="#000" stroke-width="4"/>
+<text x="542" y="227" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="257" class="hex" text-anchor="middle">#80CD82</text>
+<rect x="590" y="204" width="80" height="38" rx="5" fill="#5AA75E" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="227" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="257" class="hex" text-anchor="middle">#5AA75E</text>
+<rect x="678" y="204" width="80" height="38" rx="5" fill="#297230" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="227" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="257" class="hex" text-anchor="middle">#297230</text>
+<rect x="766" y="204" width="80" height="38" rx="5" fill="#1C5C23" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="227" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="257" class="hex" text-anchor="middle">#1C5C23</text>
+<rect x="854" y="204" width="80" height="38" rx="5" fill="#0B4413" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="227" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="257" class="hex" text-anchor="middle">#0B4413</text>
+<text x="138" y="290" class="name" text-anchor="end">red</text>
+<text x="138" y="304" class="role" text-anchor="end">danger, delete, errors</text>
+<rect x="150" y="266" width="80" height="38" rx="5" fill="#FEF2F0" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="289" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="319" class="hex" text-anchor="middle">#FEF2F0</text>
+<rect x="238" y="266" width="80" height="38" rx="5" fill="#FDE5E1" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="289" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="319" class="hex" text-anchor="middle">#FDE5E1</text>
+<rect x="326" y="266" width="80" height="38" rx="5" fill="#FDD3CC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="289" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="319" class="hex" text-anchor="middle">#FDD3CC</text>
+<rect x="414" y="266" width="80" height="38" rx="5" fill="#FBBAB0" stroke="#000" stroke-width="1.5"/>
+<text x="454" y="289" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="319" class="hex" text-anchor="middle">#FBBAB0</text>
+<rect x="502" y="266" width="80" height="38" rx="5" fill="#FA998B" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="289" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="319" class="hex" text-anchor="middle">#FA998B</text>
+<rect x="590" y="266" width="80" height="38" rx="5" fill="#E36556" stroke="#000" stroke-width="4"/>
+<text x="630" y="289" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="319" class="hex" text-anchor="middle">#E36556</text>
+<rect x="678" y="266" width="80" height="38" rx="5" fill="#A53328" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="289" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="319" class="hex" text-anchor="middle">#A53328</text>
+<rect x="766" y="266" width="80" height="38" rx="5" fill="#88241C" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="289" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="319" class="hex" text-anchor="middle">#88241C</text>
+<rect x="854" y="266" width="80" height="38" rx="5" fill="#68130D" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="289" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="319" class="hex" text-anchor="middle">#68130D</text>
+<text x="8" y="350" class="sec">People and groups</text>
+<text x="138" y="384" class="name" text-anchor="end">turquoise</text>
+<rect x="150" y="360" width="80" height="38" rx="5" fill="#E1FCF9" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="383" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="413" class="hex" text-anchor="middle">#E1FCF9</text>
+<rect x="238" y="360" width="80" height="38" rx="5" fill="#C8F6F2" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="383" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="413" class="hex" text-anchor="middle">#C8F6F2</text>
+<rect x="326" y="360" width="80" height="38" rx="5" fill="#A6EEE8" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="383" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="413" class="hex" text-anchor="middle">#A6EEE8</text>
+<rect x="414" y="360" width="80" height="38" rx="5" fill="#7CE1DA" stroke="#000" stroke-width="4"/>
+<text x="454" y="383" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="413" class="hex" text-anchor="middle">#7CE1DA</text>
+<rect x="502" y="360" width="80" height="38" rx="5" fill="#66CBC5" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="383" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="413" class="hex" text-anchor="middle">#66CBC5</text>
+<rect x="590" y="360" width="80" height="38" rx="5" fill="#3CA59F" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="383" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="413" class="hex" text-anchor="middle">#3CA59F</text>
+<rect x="678" y="360" width="80" height="38" rx="5" fill="#176E6A" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="383" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="413" class="hex" text-anchor="middle">#176E6A</text>
+<rect x="766" y="360" width="80" height="38" rx="5" fill="#115955" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="383" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="413" class="hex" text-anchor="middle">#115955</text>
+<rect x="854" y="360" width="80" height="38" rx="5" fill="#09413E" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="383" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="413" class="hex" text-anchor="middle">#09413E</text>
+<text x="138" y="446" class="name" text-anchor="end">aqua</text>
+<rect x="150" y="422" width="80" height="38" rx="5" fill="#E2FBFE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="445" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="475" class="hex" text-anchor="middle">#E2FBFE</text>
+<rect x="238" y="422" width="80" height="38" rx="5" fill="#C7F5FB" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="445" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="475" class="hex" text-anchor="middle">#C7F5FB</text>
+<rect x="326" y="422" width="80" height="38" rx="5" fill="#A5ECF6" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="445" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="475" class="hex" text-anchor="middle">#A5ECF6</text>
+<rect x="414" y="422" width="80" height="38" rx="5" fill="#7BDEEC" stroke="#000" stroke-width="4"/>
+<text x="454" y="445" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="475" class="hex" text-anchor="middle">#7BDEEC</text>
+<rect x="502" y="422" width="80" height="38" rx="5" fill="#65C9D6" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="445" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="475" class="hex" text-anchor="middle">#65C9D6</text>
+<rect x="590" y="422" width="80" height="38" rx="5" fill="#3BA2B0" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="445" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="475" class="hex" text-anchor="middle">#3BA2B0</text>
+<rect x="678" y="422" width="80" height="38" rx="5" fill="#176D77" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="445" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="475" class="hex" text-anchor="middle">#176D77</text>
+<rect x="766" y="422" width="80" height="38" rx="5" fill="#11575F" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="445" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="475" class="hex" text-anchor="middle">#11575F</text>
+<rect x="854" y="422" width="80" height="38" rx="5" fill="#094046" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="445" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="475" class="hex" text-anchor="middle">#094046</text>
+<text x="138" y="508" class="name" text-anchor="end">sky</text>
+<rect x="150" y="484" width="80" height="38" rx="5" fill="#E9F8FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="507" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="537" class="hex" text-anchor="middle">#E9F8FE</text>
+<rect x="238" y="484" width="80" height="38" rx="5" fill="#D3F1FD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="507" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="537" class="hex" text-anchor="middle">#D3F1FD</text>
+<rect x="326" y="484" width="80" height="38" rx="5" fill="#B4E7FC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="507" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="537" class="hex" text-anchor="middle">#B4E7FC</text>
+<rect x="414" y="484" width="80" height="38" rx="5" fill="#85DAFB" stroke="#000" stroke-width="4"/>
+<text x="454" y="507" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="537" class="hex" text-anchor="middle">#85DAFB</text>
+<rect x="502" y="484" width="80" height="38" rx="5" fill="#6FC4E5" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="507" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="537" class="hex" text-anchor="middle">#6FC4E5</text>
+<rect x="590" y="484" width="80" height="38" rx="5" fill="#479EBE" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="507" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="537" class="hex" text-anchor="middle">#479EBE</text>
+<rect x="678" y="484" width="80" height="38" rx="5" fill="#176A85" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="507" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="537" class="hex" text-anchor="middle">#176A85</text>
+<rect x="766" y="484" width="80" height="38" rx="5" fill="#10556B" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="507" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="537" class="hex" text-anchor="middle">#10556B</text>
+<rect x="854" y="484" width="80" height="38" rx="5" fill="#093E4F" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="507" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="537" class="hex" text-anchor="middle">#093E4F</text>
+<text x="138" y="570" class="name" text-anchor="end">cornflower</text>
+<rect x="150" y="546" width="80" height="38" rx="5" fill="#EDF7FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="569" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="599" class="hex" text-anchor="middle">#EDF7FE</text>
+<rect x="238" y="546" width="80" height="38" rx="5" fill="#DAEEFD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="569" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="599" class="hex" text-anchor="middle">#DAEEFD</text>
+<rect x="326" y="546" width="80" height="38" rx="5" fill="#C1E3FC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="569" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="599" class="hex" text-anchor="middle">#C1E3FC</text>
+<rect x="414" y="546" width="80" height="38" rx="5" fill="#9ED4FB" stroke="#000" stroke-width="4"/>
+<text x="454" y="569" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="599" class="hex" text-anchor="middle">#9ED4FB</text>
+<rect x="502" y="546" width="80" height="38" rx="5" fill="#7DC0EE" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="569" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="599" class="hex" text-anchor="middle">#7DC0EE</text>
+<rect x="590" y="546" width="80" height="38" rx="5" fill="#589AC7" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="569" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="599" class="hex" text-anchor="middle">#589AC7</text>
+<rect x="678" y="546" width="80" height="38" rx="5" fill="#27668E" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="569" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="599" class="hex" text-anchor="middle">#27668E</text>
+<rect x="766" y="546" width="80" height="38" rx="5" fill="#1A5274" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="569" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="599" class="hex" text-anchor="middle">#1A5274</text>
+<rect x="854" y="546" width="80" height="38" rx="5" fill="#0A3C59" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="569" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="599" class="hex" text-anchor="middle">#0A3C59</text>
+<text x="138" y="632" class="name" text-anchor="end">powder</text>
+<rect x="150" y="608" width="80" height="38" rx="5" fill="#F0F5FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="631" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="661" class="hex" text-anchor="middle">#F0F5FE</text>
+<rect x="238" y="608" width="80" height="38" rx="5" fill="#E1ECFD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="631" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="661" class="hex" text-anchor="middle">#E1ECFD</text>
+<rect x="326" y="608" width="80" height="38" rx="5" fill="#CEDFFC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="631" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="661" class="hex" text-anchor="middle">#CEDFFC</text>
+<rect x="414" y="608" width="80" height="38" rx="5" fill="#B3CEFB" stroke="#000" stroke-width="4"/>
+<text x="454" y="631" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="661" class="hex" text-anchor="middle">#B3CEFB</text>
+<rect x="502" y="608" width="80" height="38" rx="5" fill="#95B8F5" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="631" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="661" class="hex" text-anchor="middle">#95B8F5</text>
+<rect x="590" y="608" width="80" height="38" rx="5" fill="#7193CD" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="631" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="661" class="hex" text-anchor="middle">#7193CD</text>
+<rect x="678" y="608" width="80" height="38" rx="5" fill="#436093" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="631" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="661" class="hex" text-anchor="middle">#436093</text>
+<rect x="766" y="608" width="80" height="38" rx="5" fill="#334D79" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="631" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="661" class="hex" text-anchor="middle">#334D79</text>
+<rect x="854" y="608" width="80" height="38" rx="5" fill="#22375D" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="631" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="661" class="hex" text-anchor="middle">#22375D</text>
+<text x="138" y="694" class="name" text-anchor="end">periwinkle</text>
+<rect x="150" y="670" width="80" height="38" rx="5" fill="#F4F4FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="693" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="723" class="hex" text-anchor="middle">#F4F4FE</text>
+<rect x="238" y="670" width="80" height="38" rx="5" fill="#E8E9FD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="693" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="723" class="hex" text-anchor="middle">#E8E9FD</text>
+<rect x="326" y="670" width="80" height="38" rx="5" fill="#DADBFC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="693" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="723" class="hex" text-anchor="middle">#DADBFC</text>
+<rect x="414" y="670" width="80" height="38" rx="5" fill="#C6C7FB" stroke="#000" stroke-width="4"/>
+<text x="454" y="693" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="723" class="hex" text-anchor="middle">#C6C7FB</text>
+<rect x="502" y="670" width="80" height="38" rx="5" fill="#B0AFF3" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="693" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="723" class="hex" text-anchor="middle">#B0AFF3</text>
+<rect x="590" y="670" width="80" height="38" rx="5" fill="#8B8ACB" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="693" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="723" class="hex" text-anchor="middle">#8B8ACB</text>
+<rect x="678" y="670" width="80" height="38" rx="5" fill="#5A5992" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="693" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="723" class="hex" text-anchor="middle">#5A5992</text>
+<rect x="766" y="670" width="80" height="38" rx="5" fill="#484677" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="693" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="723" class="hex" text-anchor="middle">#484677</text>
+<rect x="854" y="670" width="80" height="38" rx="5" fill="#34325B" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="693" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="723" class="hex" text-anchor="middle">#34325B</text>
+<text x="138" y="756" class="name" text-anchor="end">lavender</text>
+<rect x="150" y="732" width="80" height="38" rx="5" fill="#F7F3FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="755" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="785" class="hex" text-anchor="middle">#F7F3FE</text>
+<rect x="238" y="732" width="80" height="38" rx="5" fill="#EFE6FD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="755" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="785" class="hex" text-anchor="middle">#EFE6FD</text>
+<rect x="326" y="732" width="80" height="38" rx="5" fill="#E5D6FC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="755" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="785" class="hex" text-anchor="middle">#E5D6FC</text>
+<rect x="414" y="732" width="80" height="38" rx="5" fill="#D7BFFB" stroke="#000" stroke-width="4"/>
+<text x="454" y="755" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="785" class="hex" text-anchor="middle">#D7BFFB</text>
+<rect x="502" y="732" width="80" height="38" rx="5" fill="#C3A9EA" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="755" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="785" class="hex" text-anchor="middle">#C3A9EA</text>
+<rect x="590" y="732" width="80" height="38" rx="5" fill="#9E84C2" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="755" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="785" class="hex" text-anchor="middle">#9E84C2</text>
+<rect x="678" y="732" width="80" height="38" rx="5" fill="#6B538A" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="755" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="785" class="hex" text-anchor="middle">#6B538A</text>
+<rect x="766" y="732" width="80" height="38" rx="5" fill="#564171" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="755" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="785" class="hex" text-anchor="middle">#564171</text>
+<rect x="854" y="732" width="80" height="38" rx="5" fill="#3F2E56" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="755" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="785" class="hex" text-anchor="middle">#3F2E56</text>
+<text x="138" y="818" class="name" text-anchor="end">orchid</text>
+<rect x="150" y="794" width="80" height="38" rx="5" fill="#FBF1FE" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="817" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="847" class="hex" text-anchor="middle">#FBF1FE</text>
+<rect x="238" y="794" width="80" height="38" rx="5" fill="#F8E3FD" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="817" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="847" class="hex" text-anchor="middle">#F8E3FD</text>
+<rect x="326" y="794" width="80" height="38" rx="5" fill="#F3D0FC" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="817" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="847" class="hex" text-anchor="middle">#F3D0FC</text>
+<rect x="414" y="794" width="80" height="38" rx="5" fill="#E8B9F4" stroke="#000" stroke-width="4"/>
+<text x="454" y="817" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="847" class="hex" text-anchor="middle">#E8B9F4</text>
+<rect x="502" y="794" width="80" height="38" rx="5" fill="#D2A4DE" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="817" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="847" class="hex" text-anchor="middle">#D2A4DE</text>
+<rect x="590" y="794" width="80" height="38" rx="5" fill="#AB7FB7" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="817" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="847" class="hex" text-anchor="middle">#AB7FB7</text>
+<rect x="678" y="794" width="80" height="38" rx="5" fill="#764F81" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="817" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="847" class="hex" text-anchor="middle">#764F81</text>
+<rect x="766" y="794" width="80" height="38" rx="5" fill="#603E69" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="817" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="847" class="hex" text-anchor="middle">#603E69</text>
+<rect x="854" y="794" width="80" height="38" rx="5" fill="#482B4F" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="817" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="847" class="hex" text-anchor="middle">#482B4F</text>
+<text x="138" y="880" class="name" text-anchor="end">pink</text>
+<rect x="150" y="856" width="80" height="38" rx="5" fill="#FEF0FA" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="879" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="909" class="hex" text-anchor="middle">#FEF0FA</text>
+<rect x="238" y="856" width="80" height="38" rx="5" fill="#FDE2F6" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="879" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="909" class="hex" text-anchor="middle">#FDE2F6</text>
+<rect x="326" y="856" width="80" height="38" rx="5" fill="#FDCDF0" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="879" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="909" class="hex" text-anchor="middle">#FDCDF0</text>
+<rect x="414" y="856" width="80" height="38" rx="5" fill="#F5B5E4" stroke="#000" stroke-width="4"/>
+<text x="454" y="879" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="909" class="hex" text-anchor="middle">#F5B5E4</text>
+<rect x="502" y="856" width="80" height="38" rx="5" fill="#DEA0CF" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="879" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="909" class="hex" text-anchor="middle">#DEA0CF</text>
+<rect x="590" y="856" width="80" height="38" rx="5" fill="#B77CA8" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="879" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="909" class="hex" text-anchor="middle">#B77CA8</text>
+<rect x="678" y="856" width="80" height="38" rx="5" fill="#804C74" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="879" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="909" class="hex" text-anchor="middle">#804C74</text>
+<rect x="766" y="856" width="80" height="38" rx="5" fill="#683B5E" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="879" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="909" class="hex" text-anchor="middle">#683B5E</text>
+<rect x="854" y="856" width="80" height="38" rx="5" fill="#4E2846" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="879" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="909" class="hex" text-anchor="middle">#4E2846</text>
+<text x="138" y="942" class="name" text-anchor="end">rose</text>
+<rect x="150" y="918" width="80" height="38" rx="5" fill="#FEF1F6" stroke="#000" stroke-width="1.5"/>
+<text x="190" y="941" class="step" fill="#000" text-anchor="middle">50</text>
+<text x="190" y="971" class="hex" text-anchor="middle">#FEF1F6</text>
+<rect x="238" y="918" width="80" height="38" rx="5" fill="#FDE3ED" stroke="#000" stroke-width="1.5"/>
+<text x="278" y="941" class="step" fill="#000" text-anchor="middle">100</text>
+<text x="278" y="971" class="hex" text-anchor="middle">#FDE3ED</text>
+<rect x="326" y="918" width="80" height="38" rx="5" fill="#FDD0E2" stroke="#000" stroke-width="1.5"/>
+<text x="366" y="941" class="step" fill="#000" text-anchor="middle">200</text>
+<text x="366" y="971" class="hex" text-anchor="middle">#FDD0E2</text>
+<rect x="414" y="918" width="80" height="38" rx="5" fill="#FBB4D3" stroke="#000" stroke-width="4"/>
+<text x="454" y="941" class="step" fill="#000" text-anchor="middle">300</text>
+<text x="454" y="971" class="hex" text-anchor="middle">#FBB4D3</text>
+<rect x="502" y="918" width="80" height="38" rx="5" fill="#E79EBE" stroke="#000" stroke-width="1.5"/>
+<text x="542" y="941" class="step" fill="#000" text-anchor="middle">400</text>
+<text x="542" y="971" class="hex" text-anchor="middle">#E79EBE</text>
+<rect x="590" y="918" width="80" height="38" rx="5" fill="#BF7A98" stroke="#000" stroke-width="1.5"/>
+<text x="630" y="941" class="step" fill="#fff" text-anchor="middle">500</text>
+<text x="630" y="971" class="hex" text-anchor="middle">#BF7A98</text>
+<rect x="678" y="918" width="80" height="38" rx="5" fill="#874A66" stroke="#000" stroke-width="1.5"/>
+<text x="718" y="941" class="step" fill="#fff" text-anchor="middle">600</text>
+<text x="718" y="971" class="hex" text-anchor="middle">#874A66</text>
+<rect x="766" y="918" width="80" height="38" rx="5" fill="#6E3952" stroke="#000" stroke-width="1.5"/>
+<text x="806" y="941" class="step" fill="#fff" text-anchor="middle">700</text>
+<text x="806" y="971" class="hex" text-anchor="middle">#6E3952</text>
+<rect x="854" y="918" width="80" height="38" rx="5" fill="#53273C" stroke="#000" stroke-width="1.5"/>
+<text x="894" y="941" class="step" fill="#fff" text-anchor="middle">800</text>
+<text x="894" y="971" class="hex" text-anchor="middle">#53273C</text>
+</svg>

@@ -149,6 +149,20 @@ describe('colours', () => {
     expect(new Set(colors).size).toBe(colors.length);
   });
 
+  test("one person's groups all get different colours, and none take their own colour", async () => {
+    const t = convexTest(schema, modules);
+    const meId = await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
+    // As many groups as there are hues left once my own hue is out.
+    for (let i = 0; i < PALETTE.length - 1; i++) {
+      await t.mutation(api.data.createGroup, { token: tok('me'), name: `G${i}` });
+    }
+    const view = (await t.query(api.data.snapshot, { token: tok('me') }))!;
+    const hues = view.groups.map((g) => hueOf(g.color));
+    expect(hues).not.toContain(-1);
+    expect(new Set(hues).size).toBe(hues.length);
+    expect(hues).not.toContain(hueOf(view.people[meId].color));
+  });
+
   test('a group as big as the palette has no repeated colours', async () => {
     const t = convexTest(schema, modules);
     await t.mutation(api.data.setName, { token: tok('p0'), name: 'P0' });
