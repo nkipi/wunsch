@@ -14,10 +14,10 @@
   --card: #ffffff;
   --ink: #000000;
   --stone: #4f4e4b; /* helper text */
-  --gold: #ecca53; /* main actions */
-  --sage: #8cc38a;
-  --sky: #86b8eb;
-  --danger: #b3261e;
+  /* Colour shades come from colors.css (generated, see src/colorScale.ts). */
+  --danger: var(--red-600); /* error text, delete icons and buttons */
+  --danger-strong: var(--red-700); /* hover */
+  --danger-tint: var(--red-100); /* hover/pressed background */
   --focus: #1d5fd1;
 
   --line: 2px solid var(--ink);
@@ -582,7 +582,7 @@ select.input {
 }
 .card-mine {
   /* Your own colour: pale tint for the card, full colour for the status. */
-  background: var(--me-tint, #eaf4e9);
+  background: var(--me-tint, var(--green-100));
 }
 
 .tag {
@@ -618,7 +618,7 @@ select.input {
 }
 .status-mine {
   color: var(--ink);
-  background: var(--me, var(--sage));
+  background: var(--me, var(--green));
   border: var(--line);
   border-radius: var(--radius);
   padding: 0.5rem 0.9rem;
@@ -682,7 +682,7 @@ h1 + .note,
 .confirm {
   margin-top: 1rem;
   padding: 1rem;
-  background: #fde4dc;
+  background: var(--danger-tint);
   border: var(--line);
   border-radius: var(--radius);
 }
@@ -794,7 +794,7 @@ h1 + .note,
   color: var(--danger);
 }
 .btn-quiet.btn-danger:hover {
-  color: #8a1c16;
+  color: var(--danger-strong);
 }
 
 /*
@@ -905,7 +905,7 @@ h1 + .note,
 .icon-btn-danger[aria-expanded='true'] {
   transform: none;
   box-shadow: none;
-  background: #fde4dc;
+  background: var(--danger-tint);
 }
 
 @media (max-width: 480px) {
