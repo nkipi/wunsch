@@ -52,8 +52,8 @@ export function GroupList() {
               <li key={g.id}>
                 <Link
                   to={`/groups/${g.id}`}
-                  className="card card-link card-group"
-                  style={{ "--group": groupColor(g) } as CSSProperties}
+                  className="card card-link card-stripe"
+                  style={{ "--stripe": groupColor(g) } as CSSProperties}
                 >
                   <span className="card-body">
                     <span className="card-title">{g.name}</span>
@@ -154,7 +154,7 @@ export function GroupDetail({ id }: { id: string }) {
       <BackLink to="/groups" label={t.groupsTitle} />
       <h1
         className="group-title"
-        style={{ "--group": groupColor(group) } as CSSProperties}
+        style={{ "--stripe": groupColor(group) } as CSSProperties}
       >
         {group.name}
       </h1>
