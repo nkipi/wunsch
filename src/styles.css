@@ -727,6 +727,7 @@ h1 + .note,
 
 .tabbar {
   position: fixed;
+  z-index: 10;
   left: 0;
   right: 0;
   bottom: 0;
@@ -976,6 +977,7 @@ h1 + .note,
 /* QR code and personal link: hidden behind a blur until "Show" is pressed. */
 .secret {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   padding: 3.75rem 1rem 0.25rem;
   background: var(--paper);
