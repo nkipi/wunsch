@@ -62,13 +62,28 @@ export function Logo() {
 /** Each language is named in itself, so people find theirs even when they can't read the current one. */
 const LANG_NAMES = { de: 'Deutsch', en: 'English' } as const;
 
-export function LangSwitch() {
+/**
+ * `compact`: short DE / EN for the top bar (full name kept for screen readers).
+ * Otherwise full names at the same height as text inputs, for forms like Profile.
+ */
+export function LangSwitch({ compact = false }: { compact?: boolean }) {
   const { lang } = useStore();
   return (
-    <div className="lang-switch" role="group" aria-label="Sprache / Language">
+    <div
+      className={compact ? 'lang-switch lang-switch-compact' : 'lang-switch'}
+      role="group"
+      aria-label="Sprache / Language"
+    >
       {(['de', 'en'] as const).map((l) => (
-        <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
-          {LANG_NAMES[l]}
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          aria-pressed={lang === l}
+          aria-label={compact ? LANG_NAMES[l] : undefined}
+          onClick={() => setLang(l)}
+        >
+          {compact ? l.toUpperCase() : LANG_NAMES[l]}
         </button>
       ))}
     </div>

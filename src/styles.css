@@ -437,15 +437,23 @@ select.input {
   border-radius: var(--radius);
   overflow: hidden;
 }
+/* Default (Profile): same height and type size as .input, so it lines up with the name field. */
 .lang-switch button {
   min-width: 52px;
-  min-height: 44px;
-  padding: 0 0.9rem;
+  /* Same vertical padding, line-height and border as .input, so both end up exactly as tall. */
+  min-height: calc(var(--tap) - 4px);
+  padding: 0.75rem 1.2rem;
   border: 0;
   background: var(--card);
-  font: 700 0.95rem var(--font);
+  font: 600 1.1rem/1.4 var(--font);
   color: var(--ink);
   cursor: pointer;
+}
+/* Top bar: the small DE / EN version. */
+.lang-switch-compact button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  font: 700 0.95rem/normal var(--font);
 }
 .lang-switch button + button {
   border-left: var(--line);
@@ -1020,7 +1028,7 @@ h1 + .note,
   }
 }
 
-/* Narrow phones: the full language names ("Deutsch", "English") must fit beside the logo. */
+/* Narrow phones: keep the logo and the DE / EN switch comfortably on one line. */
 @media (max-width: 420px) {
   .topbar {
     padding-inline: 0.75rem;
@@ -1028,9 +1036,5 @@ h1 + .note,
   }
   .topbar .logo {
     font-size: 1.7rem;
-  }
-  .lang-switch button {
-    padding: 0 0.55rem;
-    font-size: 0.85rem;
   }
 }
