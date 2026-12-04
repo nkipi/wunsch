@@ -440,6 +440,7 @@ select.input {
 .lang-switch button {
   min-width: 52px;
   min-height: 44px;
+  padding: 0 0.9rem;
   border: 0;
   background: var(--card);
   font: 700 0.95rem var(--font);
@@ -1006,15 +1007,43 @@ h1 + .note,
   box-shadow: none;
 }
 
+/* Fallback when the browser has no share sheet: one row of plain buttons under Copy / Share. */
+.share-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.share-menu .btn {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
 /* Small phones: every button spans the full width, and buttons side by side stack. */
 @media (max-width: 480px) {
   .btn {
     width: 100%;
   }
   .row,
+  .share-menu,
   .status-row,
   .section .actions {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* Narrow phones: the full language names ("Deutsch", "English") must fit beside the logo. */
+@media (max-width: 420px) {
+  .topbar {
+    padding-inline: 0.75rem;
+    gap: 0.5rem;
+  }
+  .topbar .logo {
+    font-size: 1.7rem;
+  }
+  .lang-switch button {
+    padding: 0 0.55rem;
+    font-size: 0.85rem;
   }
 }
