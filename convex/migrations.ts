@@ -2,6 +2,7 @@
  * One-off data fixes, run by hand from the Convex dashboard or the CLI:
  *
  *   npx convex run migrations:recolorAll
+ *   npx convex run migrations:dropOrphanClaims
  *
  * They are internal, so the app can't call them.
  */
@@ -68,5 +69,34 @@ export const recolorAll = internalMutation({
       }
     }
     return { changedPeople, changedGroups };
+  },
+});
+
+/**
+ * Removes promises whose giver no longer shares any group with the wish's
+ * owner, or whose wish is gone. Before issue #3 was fixed, leaving a group kept
+ * these, so the wishes stayed "taken" for everyone and nobody could free them.
+ * Safe to run more than once.
+ */
+export const dropOrphanClaims = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const groupsOf = new Map<Id<'people'>, Set<Id<'groups'>>>();
+    for (const m of await ctx.db.query('memberships').collect()) {
+      if (!groupsOf.has(m.personId)) groupsOf.set(m.personId, new Set());
+      groupsOf.get(m.personId)!.add(m.groupId);
+    }
+    const share = (a: Id<'people'>, b: Id<'people'>) =>
+      [...(groupsOf.get(a) ?? [])].some((g) => groupsOf.get(b)?.has(g));
+
+    let removed = 0;
+    for (const c of await ctx.db.query('claims').collect()) {
+      const w = await ctx.db.get(c.wishId);
+      if (!w || !share(c.giverId, w.ownerId)) {
+        await ctx.db.delete(c._id);
+        removed++;
+      }
+    }
+    return { removed };
   },
 });
