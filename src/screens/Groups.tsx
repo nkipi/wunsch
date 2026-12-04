@@ -250,16 +250,17 @@ export function PersonWishes({
       ) : (
         <ul className="cards">
           {list.map((w) => {
-            const giver = claimFor(s, w, meId);
+            const taken = claimFor(s, w, meId);
+            const giver = taken?.giver ?? null;
             const mine = giver?.id === meId;
             return (
               <li
                 key={w.id}
-                className={`card${giver && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
+                className={`card${taken && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
                 style={mine ? myColors : undefined}
               >
                 <WishBody wish={w} />
-                {!giver && (
+                {!taken && (
                   <div className="row">
                     <button
                       type="button"
@@ -284,10 +285,16 @@ export function PersonWishes({
                     </button>
                   </div>
                 )}
-                {giver && !mine && (
+                {taken && !mine && (
                   <span className="status">
-                    <Avatar person={giver} size="sm" />{" "}
-                    {t.otherGives(giver.name)}
+                    {giver ? (
+                      <>
+                        <Avatar person={giver} size="sm" />{" "}
+                        {t.otherGives(giver.name)}
+                      </>
+                    ) : (
+                      t.taken
+                    )}
                   </span>
                 )}
               </li>

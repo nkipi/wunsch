@@ -98,6 +98,25 @@ describe('Wunsch data rules', () => {
     expect(await t.query(api.data.snapshot, { token: tok('anna') })).toBeNull();
   });
 
+  test('people who share no group with the giver see the wish as taken, but not by whom', async () => {
+    const { t, carl } = await setup();
+    // Ben is in Family with Anna, and in Friends with Carl. Anna and Carl share no group.
+    const friends = await t.mutation(api.data.createGroup, { token: tok('ben'), name: 'Friends' });
+    const friendsCode = (await t.query(api.data.snapshot, { token: tok('ben') }))!.groups.find((g) => g.id === friends)!.code;
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code: friendsCode });
+    const benWish = await t.mutation(api.data.addWish, { token: tok('ben'), title: 'Scarf', details: '', link: '' });
+    await t.mutation(api.data.claim, { token: tok('carl'), wishId: benWish });
+
+    const annaView = (await t.query(api.data.snapshot, { token: tok('anna') }))!;
+    expect(benWish in annaView.claims).toBe(true);
+    expect(annaView.claims[benWish]).toBeNull();
+    expect(annaView.people[carl]).toBeUndefined();
+    expect(JSON.stringify(annaView)).not.toContain('Carl');
+    // Anna cannot promise it a second time.
+    await t.mutation(api.data.claim, { token: tok('anna'), wishId: benWish });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[benWish]).toBe(carl);
+  });
+
   test('when the giver leaves, their promise goes and the wish is free again', async () => {
     const { t, groupId, wishId, code } = await setup();
     await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
@@ -146,7 +165,8 @@ describe('Wunsch data rules', () => {
         .unique();
       await ctx.db.delete(m!._id);
     });
-    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBe(ben);
+    // Stuck: still taken for Carl, by someone he no longer shares a group with.
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBeNull();
 
     expect(await t.mutation(internal.migrations.dropOrphanClaims, {})).toEqual({ removed: 1 });
     expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims).toEqual({});

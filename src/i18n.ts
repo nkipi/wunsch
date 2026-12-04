@@ -77,6 +77,7 @@ const en = {
   youGive: "You're giving this",
   undo: 'Undo',
   otherGives: (name: string) => `${name} is giving this`,
+  taken: 'Taken',
   claimNote: (name: string) => `${name} can't see who gives what.`,
 
   // Profile
@@ -185,6 +186,7 @@ const de: Dict = {
   youGive: 'Das schenkst du',
   undo: 'Rückgängig',
   otherGives: (name) => `${name} schenkt das`,
+  taken: 'Vergeben',
   claimNote: (name) => `${name} sieht nicht, wer was schenkt.`,
 
   profileTitle: 'Profil',

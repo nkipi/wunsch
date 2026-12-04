@@ -207,7 +207,8 @@ export const snapshot = query({
     }
 
     const wishes = [];
-    const claims: Record<string, string> = {};
+    // wishId -> giver, or null when the giver shares no group with the caller.
+    const claims: Record<string, string | null> = {};
     for (const personId of Object.keys(people) as Id<'people'>[]) {
       const rows = await ctx.db
         .query('wishes')
@@ -229,14 +230,10 @@ export const snapshot = query({
           .withIndex('by_wish', (q) => q.eq('wishId', w._id))
           .first();
         if (!c) continue;
-        if (!people[c.giverId]) {
-          // The giver can be someone the caller doesn't share a group with
-          // (Anna and Ben share a group, Carl only shares one with Ben, and Carl
-          // promised Ben's wish); load them so the wish still shows as taken.
-          const giver = await ctx.db.get(c.giverId);
-          if (giver) people[giver._id] = publicPerson(giver);
-        }
-        claims[w._id] = c.giverId;
+        // The giver can be someone the caller shares no group with (Anna and
+        // Ben share a group, Carl only shares one with Ben, and Carl promised
+        // Ben's wish). Anna then sees the wish as taken, but not by whom.
+        claims[w._id] = people[c.giverId] ? c.giverId : null;
       }
     }
 

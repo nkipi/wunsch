@@ -38,8 +38,12 @@ export type State = {
   people: Record<string, Person>;
   wishes: Wish[];
   groups: Group[];
-  /** wishId -> personId of the giver. Never includes claims on my own wishes. */
-  claims: Record<string, string>;
+  /**
+   * wishId -> personId of the giver, or null when the giver is in none of my
+   * groups (the wish is taken, but I don't learn by whom). Never includes
+   * claims on my own wishes.
+   */
+  claims: Record<string, string | null>;
 };
 
 // ---------- the Convex connection ----------
@@ -156,11 +160,15 @@ export const wishesOf = (s: State, ownerId: string) =>
 export const groupsOf = (s: State, personId: string) =>
   s.groups.filter((g) => g.memberIds.includes(personId));
 
-/** Who is giving this wish, as seen by `viewerId`. The owner always gets null. */
-export function claimFor(s: State, wish: Wish, viewerId: string): Person | null {
-  if (wish.ownerId === viewerId) return null;
-  const giver = s.claims[wish.id];
-  return giver ? s.people[giver] ?? null : null;
+/**
+ * Whether this wish is taken, as seen by `viewerId`, and by whom. `giver` is
+ * null when the giver is in none of the viewer's groups. The owner always gets
+ * null, because claims on their own wishes are never sent to them.
+ */
+export function claimFor(s: State, wish: Wish, viewerId: string): { giver: Person | null } | null {
+  if (wish.ownerId === viewerId || !(wish.id in s.claims)) return null;
+  const giverId = s.claims[wish.id];
+  return { giver: giverId ? s.people[giverId] ?? null : null };
 }
 
 /** Can `viewerId` see `ownerId`'s list? Only if they share a group. */
