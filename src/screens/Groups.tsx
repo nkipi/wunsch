@@ -138,8 +138,6 @@ export function GroupDetail({ id }: { id: string }) {
       <BackLink to="/groups" label={t.groupsTitle} />
       <h1>{group.name}</h1>
 
-
-      <h2>{t.membersTitle}</h2>
       <ul className="cards">
         <li>
           <Link to="/wishes" className="card card-link">
