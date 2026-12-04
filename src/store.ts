@@ -11,11 +11,12 @@
  * claims" rule is enforced on the server (`convex/data.ts`): claims on your own
  * wishes are never sent to your device. `claimFor` below only shapes the UI.
  */
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { ConvexReactClient, useQuery } from 'convex/react';
+import type { OptimisticLocalStore } from 'convex/browser';
 import { api } from '../convex/_generated/api';
 import type { Id } from '../convex/_generated/dataModel';
-import { detectLang, type Lang } from './i18n';
+import { detectLang, isLang, type Lang } from './i18n';
 import { colorFor, groupShade } from './palette';
 
 export type Person = { id: string; name: string; color?: string; demo?: boolean };
@@ -52,6 +53,7 @@ export const convex = new ConvexReactClient(url);
 // ---------- what this device remembers ----------
 
 type Local = {
+  /** Language before sign-in, and a cache of the person's saved language for the next start. */
   lang: Lang;
   /** Token of the person using this device right now. */
   token: string | null;
@@ -65,7 +67,10 @@ function loadLocal(): Local {
   const fresh: Local = { lang: detectLang(), token: null, accounts: {} };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh, ...JSON.parse(raw) };
+    if (raw) {
+      const saved = { ...fresh, ...JSON.parse(raw) };
+      return isLang(saved.lang) ? saved : { ...saved, lang: fresh.lang };
+    }
   } catch {
     /* storage unavailable: start fresh */
   }
@@ -115,10 +120,16 @@ const EMPTY: Pick<State, 'people' | 'wishes' | 'groups' | 'claims'> = {
 export function useStore(): State {
   const l = useLocal();
   const data = useQuery(api.data.snapshot, l.token ? { token: l.token } : 'skip');
+  // Once signed in, the language saved on the person wins over this device's guess.
+  const saved = data?.lang ?? null;
+  useEffect(() => {
+    if (saved && saved !== local.lang) commitLocal({ ...local, lang: saved });
+  }, [saved]);
   if (!l.token) return { ready: true, me: null, lang: l.lang, ...EMPTY };
   if (data === undefined) return { ready: false, me: null, lang: l.lang, ...EMPTY };
   if (data === null) return { ready: true, me: null, lang: l.lang, ...EMPTY };
-  return { ready: true, lang: l.lang, ...data };
+  const { lang, ...rest } = data;
+  return { ready: true, ...rest, lang: lang ?? l.lang };
 }
 
 /** The group behind an invite code: undefined while loading, null if the code is unknown. */
@@ -181,8 +192,24 @@ export async function deviceLink(): Promise<string | null> {
 
 // ---------- writes ----------
 
-export function setLang(lang: Lang) {
+/**
+ * Changes the language on this device and, once signed in, for the person on
+ * every device. Never throws: if saving fails, this device keeps the choice.
+ */
+export async function setLang(lang: Lang) {
   commitLocal({ ...local, lang });
+  const t = local.token;
+  if (!t) return;
+  // Switch at once instead of waiting for the server.
+  const optimisticUpdate = (store: OptimisticLocalStore, args: { lang: Lang }) => {
+    const now = store.getQuery(api.data.snapshot, { token: t });
+    if (now) store.setQuery(api.data.snapshot, { token: t }, { ...now, lang: args.lang });
+  };
+  try {
+    await convex.mutation(api.data.setLang, { token: t, lang }, { optimisticUpdate });
+  } catch {
+    /* older backend or offline: this device keeps the choice */
+  }
 }
 
 /** Creates the person on first call (with demo data), renames afterwards. */
@@ -202,6 +229,8 @@ export async function setName(name: string) {
     accounts[demo.paul] = paulToken;
   }
   commitLocal({ ...local, token: t, accounts });
+  // Save the language separately, so signing up never depends on it working.
+  await setLang(local.lang);
 }
 
 /** Signs this device in with a token from a "use on another device" link. */

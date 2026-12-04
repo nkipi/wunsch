@@ -34,13 +34,9 @@ npm test
 
 ## Deploying on Vercel
 
-1. In the Convex dashboard, create a production deploy key (Settings → Deploy keys).
-2. In Vercel, add it as the environment variable `CONVEX_DEPLOY_KEY` for Production.
-3. Set the Vercel build command to `npx convex deploy --cmd 'npm run build'`.
-   This pushes the backend and passes the production `VITE_CONVEX_URL` to the build.
-
-For preview deployments, either add a preview deploy key the same way or set `VITE_CONVEX_URL`
-to your dev deployment's URL.
+The frontend (Vercel) and the backend (`convex/`, on Convex) must always be updated together,
+for production and for pull request previews. How to set up the deploy keys and the build
+command: [docs/deploying.md](docs/deploying.md).
 
 ## How the data is kept private
 

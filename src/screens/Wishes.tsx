@@ -203,8 +203,8 @@ export function MyWishes() {
                     <button
                       type="button"
                       className="icon-btn icon-btn-danger"
-                      aria-label={`${t.remove}: ${w.title}`}
-                      title={t.remove}
+                      aria-label={`${t.delete}: ${w.title}`}
+                      title={t.delete}
                       aria-expanded={confirming === w.id}
                       onClick={() =>
                         setConfirming(confirming === w.id ? null : w.id)
@@ -216,9 +216,9 @@ export function MyWishes() {
                 </div>
                 {confirming === w.id && (
                   <Confirm
-                    text={t.removeConfirm}
-                    yes={t.yesRemove}
-                    no={t.keep}
+                    text={t.deleteConfirm}
+                    yes={t.yesDelete}
+                    no={t.noKeep}
                     onYes={() => {
                       removeWish(w.id);
                       setConfirming(null);

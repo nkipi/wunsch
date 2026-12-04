@@ -203,7 +203,7 @@ export const snapshot = query({
       }
     }
 
-    return { me: me._id as string, people, wishes, groups, claims };
+    return { me: me._id as string, lang: me.lang ?? null, people, wishes, groups, claims };
   },
 });
 
@@ -264,6 +264,8 @@ export const linkCode = mutation({
   },
 });
 
+const langArg = v.union(v.literal('de'), v.literal('en'));
+
 /** Creates the person for this device token, or renames them if they exist. */
 export const setName = mutation({
   args: { token: v.string(), name: v.string() },
@@ -277,6 +279,15 @@ export const setName = mutation({
       return me._id;
     }
     return await ctx.db.insert('people', { name: n, token, color: pickColor() });
+  },
+});
+
+/** Saves the language chosen in Profile, for all of the person's devices. */
+export const setLang = mutation({
+  args: { token: v.string(), lang: langArg },
+  handler: async (ctx, { token, lang }) => {
+    const me = await requireMe(ctx, token);
+    await ctx.db.patch(me._id, { lang });
   },
 });
 

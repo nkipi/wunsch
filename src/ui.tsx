@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { dictionaries, type Dict } from './i18n';
 import { initials } from './palette';
 import { personColor, setLang, useStore, type Person } from './store';
@@ -59,20 +59,26 @@ export function Logo() {
   );
 }
 
+/** Each language is named in itself, so people find theirs even when they can't read the current one. */
+const LANG_NAMES = { de: 'Deutsch', en: 'English' } as const;
+
 export function LangSwitch() {
   const { lang } = useStore();
   return (
     <div className="lang-switch" role="group" aria-label="Sprache / Language">
       {(['de', 'en'] as const).map((l) => (
-        <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
-          {l.toUpperCase()}
+        <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+          {LANG_NAMES[l]}
         </button>
       ))}
     </div>
   );
 }
 
-/** Confirmation shown in place, next to what it is about, instead of a pop-up. */
+/**
+ * Confirmation for a destructive action, shown in place instead of a pop-up.
+ * "Yes" is red, never the yellow of normal actions; "No" is the plain button.
+ */
 export function Confirm({
   text,
   yes,
@@ -90,7 +96,7 @@ export function Confirm({
     <div className="confirm" role="alert">
       <p>{text}</p>
       <div className="row">
-        <button type="button" className="btn btn-primary" onClick={onYes}>
+        <button type="button" className="btn btn-danger" onClick={onYes}>
           {yes}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onNo}>
@@ -139,10 +145,19 @@ const paths: Record<string, ReactNode> = {
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </>
   ),
+  // Three joined dots (Lucide share-2): reads as "share" on every platform, unlike a box with an arrow.
   share: (
     <>
-      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-      <path d="M16 6l-4-4-4 4M12 2v13" />
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
     </>
   ),
   eyeOff: (
@@ -218,4 +233,78 @@ export function usePageColor(color: string | undefined) {
       if (meta && before) meta.content = before;
     };
   }, [color]);
+}
+
+// ---------- copy and share a link ----------
+
+/** True where the browser can open the system share sheet for a link (phones, Safari on the Mac, Chrome on Windows and macOS). */
+export function canShareLink(url: string): boolean {
+  if (typeof navigator.share !== 'function') return false;
+  try {
+    return navigator.canShare ? navigator.canShare({ url }) : true;
+  } catch {
+    return false;
+  }
+}
+
+/** Selects the text of an element, so it can be copied by hand when the clipboard is not available. */
+export function selectText(id: string) {
+  const el = document.getElementById(id);
+  if (el) window.getSelection()?.selectAllChildren(el);
+}
+
+/**
+ * "Copy link" and, where the device has a share sheet, "Share link".
+ * Used by the invite card and by "Use on another device", so both work the same.
+ */
+export function LinkActions({
+  url,
+  shareTitle,
+  onCopyFailed,
+}: {
+  url: string | null;
+  shareTitle: string;
+  /** Called when the clipboard refuses, so the caller can show and select the link instead. */
+  onCopyFailed: () => void;
+}) {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 4000);
+    return () => clearTimeout(id);
+  }, [copied]);
+
+  async function copy() {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      onCopyFailed();
+    }
+  }
+
+  return (
+    <>
+      <div className="row">
+        <button type="button" className="btn btn-primary" onClick={copy} disabled={!url}>
+          <Icon name={copied ? 'check' : 'copy'} /> {copied ? t.copied : t.copyLink}
+        </button>
+        {url && canShareLink(url) && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigator.share({ title: shareTitle, url }).catch(() => {})}
+          >
+            <Icon name="share" /> {t.shareLink}
+          </button>
+        )}
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {copied ? t.copied : ''}
+      </span>
+    </>
+  );
 }

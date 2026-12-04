@@ -123,10 +123,14 @@ export default function App() {
 
   return (
     <RouteProvider value={route}>
-      <header className="topbar">
-        <Logo />
-        <LangSwitch />
-      </header>
+      {/* Only before sign-in (landing, name and join screens): signed-in screens have the
+          bottom bar instead, and the language switch lives in Profile. */}
+      {s.ready && !showNav && (
+        <header className="topbar">
+          <Logo />
+          <LangSwitch />
+        </header>
+      )}
       <div className={showNav ? 'content with-nav' : 'content'}>{screen}</div>
       {showNav && <Nav active={section ?? ''} />}
     </RouteProvider>

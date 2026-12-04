@@ -12,7 +12,18 @@ import {
   useStore,
   wishesOf,
 } from "../store";
-import { Avatar, BackLink, Confirm, Icon, Link, go, usePageColor, useT } from "../ui";
+import {
+  Avatar,
+  BackLink,
+  Confirm,
+  Icon,
+  Link,
+  LinkActions,
+  go,
+  selectText,
+  usePageColor,
+  useT,
+} from "../ui";
 import { Art } from "../art";
 import { InlineAdd } from "./InlineAdd";
 import { WishBody } from "./Wishes";
@@ -91,7 +102,6 @@ export function GroupDetail({ id }: { id: string }) {
   const group = s.groups.find(
     (g) => g.id === id && g.memberIds.includes(s.me!),
   );
-  const [copied, setCopied] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // The whole group page takes the group's pale colour.
   usePageColor(group ? groupColor(group) : undefined);
@@ -106,20 +116,7 @@ export function GroupDetail({ id }: { id: string }) {
   }
 
   const url = inviteUrl(group.code);
-  const canShare = typeof navigator.share === "function";
   const others = group.memberIds.filter((m) => m !== s.me);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      /* fall back to selecting the visible link */
-      const el = document.getElementById("invite-url");
-      if (el) window.getSelection()?.selectAllChildren(el);
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 4000);
-  }
 
   const invite = (
     <section className="panel" aria-labelledby="invite-title">
@@ -128,26 +125,11 @@ export function GroupDetail({ id }: { id: string }) {
       <p className="invite-url" id="invite-url">
         {url}
       </p>
-      <div className="row">
-        <button type="button" className="btn btn-primary" onClick={copy}>
-          <Icon name={copied ? "check" : "copy"} />{" "}
-          {copied ? t.copied : t.copyLink}
-        </button>
-        {canShare && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              navigator.share({ title: group.name, url }).catch(() => {})
-            }
-          >
-            <Icon name="share" /> {t.shareLink}
-          </button>
-        )}
-      </div>
-      <span className="sr-only" aria-live="polite">
-        {copied ? t.copied : ""}
-      </span>
+      <LinkActions
+        url={url}
+        shareTitle={group.name}
+        onCopyFailed={() => selectText("invite-url")}
+      />
     </section>
   );
 
@@ -199,7 +181,7 @@ export function GroupDetail({ id }: { id: string }) {
           <Confirm
             text={t.leaveConfirm}
             yes={t.yesLeave}
-            no={t.keep}
+            no={t.noStay}
             onYes={() => {
               go("/groups");
               leaveGroup(group.id);

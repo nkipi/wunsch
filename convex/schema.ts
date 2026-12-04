@@ -14,6 +14,8 @@ export default defineSchema({
     demo: v.optional(v.boolean()),
     /** Short code for the "use on another device" link. Works like the token, so it is just as secret. */
     linkCode: v.optional(v.string()),
+    /** Chosen app language, so every device of the person shows the same one. */
+    lang: v.optional(v.union(v.literal('de'), v.literal('en'))),
   })
     .index('by_token', ['token'])
     .index('by_link_code', ['linkCode']),

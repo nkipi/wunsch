@@ -212,6 +212,23 @@ describe('colours', () => {
     expect(hueOf(view!.people[carl].color)).not.toBe(hueOf(groupColor));
   });
 
+  test('the language is saved on the person and read back on every device', async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora' });
+    await t.mutation(api.data.setLang, { token: tok('dora'), lang: 'de' });
+    expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('de');
+
+    // Renaming keeps the saved language; the switch in Profile changes it.
+    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora B.' });
+    expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('de');
+    await t.mutation(api.data.setLang, { token: tok('dora'), lang: 'en' });
+    expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('en');
+
+    // People created before languages were saved have none yet.
+    const { t: t2 } = await setup();
+    expect((await t2.query(api.data.snapshot, { token: tok('anna') }))!.lang).toBeNull();
+  });
+
   test('the migration gives people who share a group different palette colours', async () => {
     const { t, anna, ben, groupId } = await setup();
     await t.run(async (ctx) => {
