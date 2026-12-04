@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { joinGroup, setName, useInvite, useStore } from '../store';
 import { Art } from '../art';
-import { Icon, go, useT } from '../ui';
+import { Icon, go, usePageColor, useT } from '../ui';
+import { groupShade } from '../palette';
 
 export function Welcome() {
   const t = useT();
@@ -26,6 +27,8 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const invite = useInvite(inviteCode);
+  // An invite is shown in the group's pale colour; the chip on top uses a stronger shade to stay readable.
+  usePageColor(invite ? groupShade(invite.color, invite.id) : undefined);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -48,7 +51,11 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
 
   return (
     <main className="page">
-      {invite && <p className="invite-banner">{t.invitedTo(invite.name)}</p>}
+      {invite && (
+        <p className="invite-banner" style={{ "--chip": groupShade(invite.color, invite.id, 300) } as CSSProperties}>
+          {t.invitedTo(invite.name)}
+        </p>
+      )}
       <form onSubmit={submit} noValidate>
         <h1 id="name-title">{t.nameTitle}</h1>
         <p className="lead" id="name-hint">

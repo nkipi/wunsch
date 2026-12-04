@@ -1,4 +1,4 @@
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from 'react';
 import { dictionaries, type Dict } from './i18n';
 import { initials } from './palette';
 import { personColor, setLang, useStore, type Person } from './store';
@@ -199,4 +199,23 @@ export function Avatar({ person, size = 'md' }: { person: Person; size?: 'sm' | 
       {initials(person.name)}
     </span>
   );
+}
+
+/**
+ * Colours the whole page (and the bottom bar) while a screen is shown, e.g. a
+ * group's page in the group's pale colour. Back to the grey paper on leave.
+ */
+export function usePageColor(color: string | undefined) {
+  useEffect(() => {
+    if (!color) return;
+    // The phone's browser bar follows the page colour too.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = meta?.content;
+    document.body.style.setProperty('--page', color);
+    if (meta) meta.content = color;
+    return () => {
+      document.body.style.removeProperty('--page');
+      if (meta && before) meta.content = before;
+    };
+  }, [color]);
 }

@@ -6,15 +6,17 @@ import {
   groupColor,
   groupsOf,
   leaveGroup,
+  personColor,
   sharesGroup,
   unclaim,
   useStore,
   wishesOf,
 } from "../store";
-import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from "../ui";
+import { Avatar, BackLink, Confirm, Icon, Link, go, usePageColor, useT } from "../ui";
 import { Art } from "../art";
 import { InlineAdd } from "./InlineAdd";
 import { WishBody } from "./Wishes";
+import { tintOf } from "../palette";
 
 export function GroupList() {
   const t = useT();
@@ -50,8 +52,8 @@ export function GroupList() {
               <li key={g.id}>
                 <Link
                   to={`/groups/${g.id}`}
-                  className="card card-link card-stripe"
-                  style={{ "--stripe": groupColor(g) } as CSSProperties}
+                  className="card card-link card-group"
+                  style={{ "--group": groupColor(g) } as CSSProperties}
                 >
                   <span className="card-body">
                     <span className="card-title">{g.name}</span>
@@ -91,6 +93,8 @@ export function GroupDetail({ id }: { id: string }) {
   );
   const [copied, setCopied] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // The whole group page takes the group's pale colour.
+  usePageColor(group ? groupColor(group) : undefined);
 
   if (!group) {
     return (
@@ -150,12 +154,7 @@ export function GroupDetail({ id }: { id: string }) {
   return (
     <main className="page">
       <BackLink to="/groups" label={t.groupsTitle} />
-      <h1
-        className="group-title"
-        style={{ "--stripe": groupColor(group) } as CSSProperties}
-      >
-        {group.name}
-      </h1>
+      <h1>{group.name}</h1>
 
 
       <h2>{t.membersTitle}</h2>
@@ -233,6 +232,8 @@ export function PersonWishes({
   const group = s.groups.find((g) => g.id === groupId);
   const person = s.people[personId];
   const meId = s.me!;
+  // Opened from a group, so the page keeps that group's pale colour.
+  usePageColor(group ? groupColor(group) : undefined);
 
   if (!group || !person || !sharesGroup(s, meId, personId)) {
     return (
@@ -244,6 +245,9 @@ export function PersonWishes({
   }
 
   const list = wishesOf(s, personId);
+  // "You're giving this" uses your own colour, so it can't be mistaken for someone else.
+  const myColor = personColor(s.people[meId]);
+  const myColors = { "--me": myColor, "--me-tint": tintOf(myColor) } as CSSProperties;
 
   return (
     <main className="page">
@@ -270,6 +274,7 @@ export function PersonWishes({
               <li
                 key={w.id}
                 className={`card${giver && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
+                style={mine ? myColors : undefined}
               >
                 <WishBody wish={w} />
                 {!giver && (

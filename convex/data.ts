@@ -10,11 +10,9 @@
 import { v } from 'convex/values';
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
-import { PALETTE } from '../src/palette';
+import { PALETTE, colorFor, groupShade, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
 type Ctx = QueryCtx | MutationCtx;
-
-const randomColor = () => PALETTE[Math.floor(Math.random() * PALETTE.length)];
 
 const clean = (s: string, max: number) => s.trim().slice(0, max);
 
@@ -59,6 +57,60 @@ async function sharesGroup(ctx: Ctx, a: Id<'people'>, b: Id<'people'>) {
     if (await isMember(ctx, g, b)) return true;
   }
   return false;
+}
+
+async function memberIdsOf(ctx: Ctx, groupId: Id<'groups'>) {
+  const rows = await ctx.db
+    .query('memberships')
+    .withIndex('by_group', (q) => q.eq('groupId', groupId))
+    .collect();
+  return rows.map((m) => m.personId);
+}
+
+/** The colour a person is shown with; older records without one fall back like the app does. */
+const colorOfPerson = (p: Doc<'people'>) => p.color ?? colorFor(p._id);
+const colorOfGroup = (g: Doc<'groups'>) => groupShade(g.color, g._id);
+
+async function personColors(ctx: Ctx, ids: Id<'people'>[]) {
+  const people = await Promise.all(ids.map((id) => ctx.db.get(id)));
+  return people.flatMap((p) => (p ? [colorOfPerson(p)] : []));
+}
+
+/** Colours of the groups a person is in, so a new group can look different from them. */
+async function groupColorsOf(ctx: Ctx, personId: Id<'people'>) {
+  const groups = await Promise.all((await groupIdsOf(ctx, personId)).map((g) => ctx.db.get(g)));
+  return groups.flatMap((g) => (g ? [colorOfGroup(g)] : []));
+}
+
+/**
+ * Makes sure nobody else in `groupId` has the same colour as `me`, and that
+ * `me` doesn't share the group's hue. If they do (or `me` still has a colour
+ * from an older palette), `me` gets a new colour that is free in this group
+ * and, where possible, in their other groups too. People who were already in
+ * the group keep their colours.
+ */
+async function giveDistinctColor(ctx: MutationCtx, me: Doc<'people'>, groupId: Id<'groups'>) {
+  const group = await ctx.db.get(groupId);
+  const others = (await memberIdsOf(ctx, groupId)).filter((id) => id !== me._id);
+  const people = await personColors(ctx, others);
+  const withGroup = [...people, ...(group ? [colorOfGroup(group)] : [])];
+  // Two people with the same colour is worse than a person sharing the pale
+  // group's hue, so once every hue is used, only the people count.
+  const full = new Set(withGroup.map(hueOf).filter((i) => i >= 0)).size >= PALETTE.length;
+  const taken = full ? people : withGroup;
+  const mine = colorOfPerson(me);
+  if (isPersonColor(mine) && !taken.some((c) => hueOf(c) === hueOf(mine))) return;
+
+  const elsewhere = new Set<Id<'people'>>();
+  const otherGroups: string[] = [];
+  for (const g of await groupIdsOf(ctx, me._id)) {
+    if (g === groupId) continue;
+    const doc = await ctx.db.get(g);
+    if (doc) otherGroups.push(colorOfGroup(doc));
+    for (const id of await memberIdsOf(ctx, g)) if (id !== me._id) elsewhere.add(id);
+  }
+  const avoid = [...(await personColors(ctx, [...elsewhere])), ...otherGroups];
+  await ctx.db.patch(me._id, { color: pickColor(taken, avoid) });
 }
 
 async function deleteGroupIfEmpty(ctx: MutationCtx, groupId: Id<'groups'>) {
@@ -163,7 +215,8 @@ export const inviteByCode = query({
       .query('groups')
       .withIndex('by_code', (q) => q.eq('code', code))
       .unique();
-    return g ? { id: g._id as string, name: g.name, code: g.code } : null;
+    // The colour only shows the invite in the group's tint; it reveals nothing else.
+    return g ? { id: g._id as string, name: g.name, code: g.code, color: colorOfGroup(g) } : null;
   },
 });
 
@@ -223,7 +276,7 @@ export const setName = mutation({
       await ctx.db.patch(me._id, { name: n });
       return me._id;
     }
-    return await ctx.db.insert('people', { name: n, token, color: randomColor() });
+    return await ctx.db.insert('people', { name: n, token, color: pickColor() });
   },
 });
 
@@ -307,7 +360,9 @@ export const createGroup = mutation({
     const me = await requireMe(ctx, token);
     const n = clean(name, 80);
     if (!n) throw new Error('Name missing');
-    const groupId = await ctx.db.insert('groups', { name: n, code: inviteCode(), color: randomColor() });
+    // Different from the person's other groups, and never the person's own hue.
+    const color = pickGroupColor([...(await groupColorsOf(ctx, me._id)), colorOfPerson(me)]);
+    const groupId = await ctx.db.insert('groups', { name: n, code: inviteCode(), color });
     await ctx.db.insert('memberships', { groupId, personId: me._id });
     return groupId as string;
   },
@@ -324,6 +379,7 @@ export const joinGroup = mutation({
     if (!g) return null;
     if (!(await isMember(ctx, g._id, me._id))) {
       await ctx.db.insert('memberships', { groupId: g._id, personId: me._id });
+      await giveDistinctColor(ctx, me, g._id);
     }
     return g._id as string;
   },
@@ -386,8 +442,11 @@ export const seedDemo = mutation({
     const me = await requireMe(ctx, token);
     if (helgaToken.length < 20 || paulToken.length < 20) throw new Error('Token too short');
     const de = lang === 'de';
-    const helga = await ctx.db.insert('people', { name: 'Helga', color: '#86B8EB', token: helgaToken, demo: true });
-    const paul = await ctx.db.insert('people', { name: 'Paul', color: '#8CC38A', token: paulToken, demo: true });
+    const groupColor = pickGroupColor([...(await groupColorsOf(ctx, me._id)), colorOfPerson(me)]);
+    const helgaColor = pickColor([colorOfPerson(me), groupColor]);
+    const paulColor = pickColor([colorOfPerson(me), helgaColor, groupColor]);
+    const helga = await ctx.db.insert('people', { name: 'Helga', color: helgaColor, token: helgaToken, demo: true });
+    const paul = await ctx.db.insert('people', { name: 'Paul', color: paulColor, token: paulToken, demo: true });
     const mk = (ownerId: Id<'people'>, title: string, details: string) =>
       ctx.db.insert('wishes', { ownerId, title, details, link: '' });
 
@@ -400,7 +459,7 @@ export const seedDemo = mutation({
     const groupId = await ctx.db.insert('groups', {
       name: de ? 'Demo-Familie' : 'Demo family',
       code: inviteCode(),
-      color: '#F08A6C',
+      color: groupColor,
     });
     for (const personId of [me._id, helga, paul]) {
       await ctx.db.insert('memberships', { groupId, personId });

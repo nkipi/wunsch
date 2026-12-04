@@ -1,5 +1,5 @@
 /*
- * Look: warm-grey paper, thick black ink outlines, small corners and a crayon
+ * Look: light warm-grey paper, thick black ink outlines, small corners and a crayon
  * palette.
  *
  * Three states, never mixed up (clear for older users, not colour-only):
@@ -10,14 +10,14 @@
  * the shadow too but stay white.
  */
 :root {
-  --paper: #e5e7eb; /* page canvas */
+  --paper: var(--neutral-50); /* page canvas */
   --card: #ffffff;
   --ink: #000000;
-  --stone: #4f4e4b; /* helper text */
-  --gold: #ecca53; /* main actions */
-  --sage: #8cc38a;
-  --sky: #86b8eb;
-  --danger: #b3261e;
+  --stone: var(--neutral-700); /* helper text */
+  /* Colour shades come from colors.css (generated, see src/colorScale.ts). */
+  --danger: var(--red-600); /* error text, delete icons and buttons */
+  --danger-strong: var(--red-700); /* hover */
+  --danger-tint: var(--red-100); /* hover/pressed background */
   --focus: #1d5fd1;
 
   --line: 2px solid var(--ink);
@@ -44,7 +44,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* --page is set while a group's page or an invite is shown (usePageColor). */
+  background: var(--page, var(--paper));
   color: var(--ink);
   font-family: var(--font);
   line-height: 1.45;
@@ -272,22 +273,6 @@ a {
   margin: 0;
 }
 
-.group-title {
-  /* Same outlined colour band as on the group's card. */
-  position: relative;
-  padding-left: 30px;
-}
-.group-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.08em;
-  bottom: 0.08em;
-  width: 16px;
-  background: var(--stripe, var(--gold));
-  border: var(--line);
-  border-radius: 3px;
-}
 
 /* ---------- controls ---------- */
 
@@ -354,7 +339,7 @@ a {
   border-radius: var(--radius);
 }
 .input::placeholder {
-  color: #6b6a67;
+  color: var(--neutral-600);
 }
 .input:focus {
   outline: none;
@@ -486,7 +471,7 @@ select.input {
   border-left: var(--line);
 }
 .segmented button:hover {
-  background: #f4f4f2;
+  background: var(--neutral-100);
 }
 .segmented button[aria-checked='true'] {
   background: var(--ink);
@@ -555,25 +540,13 @@ select.input {
   width: 28px;
   height: 28px;
 }
-.card-stripe {
-  /* Outlined colour band inside the card border, like the group page title. */
-  position: relative;
-  padding-left: 2rem;
-}
-.card-stripe::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: var(--stripe, var(--gold));
-  border-right: var(--line);
-  border-radius: 4px 0 0 4px;
+.card-group {
+  /* A group's card is filled with the group's pale colour (step 50). */
+  background: var(--group, var(--card));
 }
 
 .card-taken {
-  background: #f1f1ef;
+  background: var(--neutral-100);
   border-style: dashed;
 }
 .card-taken .card-title,
@@ -581,7 +554,8 @@ select.input {
   color: var(--stone);
 }
 .card-mine {
-  background: #eaf4e9;
+  /* Your own colour: pale tint for the card, full colour for the status. */
+  background: var(--me-tint, var(--green-100));
 }
 
 .tag {
@@ -617,7 +591,7 @@ select.input {
 }
 .status-mine {
   color: var(--ink);
-  background: var(--sage);
+  background: var(--me, var(--green));
   border: var(--line);
   border-radius: var(--radius);
   padding: 0.5rem 0.9rem;
@@ -669,7 +643,8 @@ h1 + .note,
 
 .invite-banner {
   display: inline-block;
-  background: var(--sky);
+  /* A stronger shade (300) of the group's colour, so the chip stands out on the pale invite page. */
+  background: var(--chip, var(--sky));
   border: var(--line);
   border-radius: var(--radius);
   font-weight: 600;
@@ -680,7 +655,7 @@ h1 + .note,
 .confirm {
   margin-top: 1rem;
   padding: 1rem;
-  background: #fde4dc;
+  background: var(--danger-tint);
   border: var(--line);
   border-radius: var(--radius);
 }
@@ -739,7 +714,7 @@ h1 + .note,
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  background: var(--paper);
+  background: var(--page, var(--paper));
   border-top: var(--line);
   padding: 10px max(10px, calc((100% - 680px) / 2)) calc(10px + env(safe-area-inset-bottom));
 }
@@ -792,16 +767,55 @@ h1 + .note,
   color: var(--danger);
 }
 .btn-quiet.btn-danger:hover {
-  color: #8a1c16;
+  color: var(--danger-strong);
 }
 
-/* Logo badge drifts slowly through every hue. */
+/*
+ * Logo badge drifts slowly through every hue, always as light as the main
+ * yellow. Each stop is the yellow's OKLCH lightness (0.846) with only the hue
+ * changed; chroma is kept soft (at most 0.095, less where a screen can't show
+ * it), so no colour looks neon. Same recipe as the palette in src/palette.ts.
+ */
 .logo-star {
   animation: logo-hue 40s linear infinite;
 }
 @keyframes logo-hue {
-  to {
-    filter: hue-rotate(360deg);
+  0%,
+  100% {
+    background-color: var(--gold);
+  }
+  8.33% {
+    background-color: oklch(0.846 0.095 123);
+  }
+  16.67% {
+    background-color: oklch(0.846 0.095 153);
+  }
+  25% {
+    background-color: oklch(0.846 0.095 183);
+  }
+  33.33% {
+    background-color: oklch(0.846 0.095 213);
+  }
+  41.67% {
+    background-color: oklch(0.846 0.077 243);
+  }
+  50% {
+    background-color: oklch(0.846 0.07 273);
+  }
+  58.33% {
+    background-color: oklch(0.846 0.086 303);
+  }
+  66.67% {
+    background-color: oklch(0.846 0.095 333);
+  }
+  75% {
+    background-color: oklch(0.846 0.082 3);
+  }
+  83.33% {
+    background-color: oklch(0.846 0.078 33);
+  }
+  91.67% {
+    background-color: oklch(0.846 0.095 63);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -864,7 +878,7 @@ h1 + .note,
 .icon-btn-danger[aria-expanded='true'] {
   transform: none;
   box-shadow: none;
-  background: #fde4dc;
+  background: var(--danger-tint);
 }
 
 @media (max-width: 480px) {

@@ -9,6 +9,7 @@
  */
 
 import type * as data from "../data.js";
+import type * as migrations from "../migrations.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +19,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   data: typeof data;
+  migrations: typeof migrations;
 }>;
 
 /**
