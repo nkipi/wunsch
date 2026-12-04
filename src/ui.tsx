@@ -208,9 +208,14 @@ export function Avatar({ person, size = 'md' }: { person: Person; size?: 'sm' | 
 export function usePageColor(color: string | undefined) {
   useEffect(() => {
     if (!color) return;
+    // The phone's browser bar follows the page colour too.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = meta?.content;
     document.body.style.setProperty('--page', color);
+    if (meta) meta.content = color;
     return () => {
       document.body.style.removeProperty('--page');
+      if (meta && before) meta.content = before;
     };
   }, [color]);
 }
