@@ -45,3 +45,22 @@ describe('colour scale', () => {
     }
   });
 });
+
+describe('illustrations', () => {
+  const svgs = import.meta.glob('./assets/illustrations/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  // Skin tones are the only colours outside the scale.
+  const SKIN = ['#F2CBA8', '#C98B5F', '#6F4428'];
+  const allowed = new Set([
+    '#000000', '#FFFFFF', ...SKIN,
+    ...[...NEUTRAL_FAMILIES, ...STATUS_FAMILIES, ...PERSON_FAMILIES].flatMap((f) => Object.values(scale(f))),
+  ]);
+
+  test('use only colours from the palette (plus black, white and skin tones)', () => {
+    expect(Object.keys(svgs).length).toBeGreaterThan(0);
+    for (const [file, svg] of Object.entries(svgs)) {
+      for (const hex of svg.match(/#[0-9a-f]{6}\b/gi) ?? []) {
+        expect(allowed.has(hex.toUpperCase()), `${file} uses ${hex}`).toBe(true);
+      }
+    }
+  });
+});

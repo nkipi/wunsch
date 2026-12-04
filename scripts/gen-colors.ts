@@ -145,6 +145,13 @@ Ten hues from turquoise to rose, chosen to stay well away from the status colour
 
 ${table(PERSON_FAMILIES)}
 
+## Illustrations
+
+The illustrations in \`src/assets/illustrations\` use shades from this palette too,
+plus black, white and skin tones. Like the logo, they may use the status colours,
+because there they are decoration and carry no meaning. A test fails if an
+illustration uses a colour that is not in the palette.
+
 ## Using the colours
 
 Every shade is a CSS variable: \`--{family}-{step}\`, for example \`--red-600\` or

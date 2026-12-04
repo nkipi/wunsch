@@ -75,6 +75,13 @@ Ten hues from turquoise to rose, chosen to stay well away from the status colour
 | **pink** | `#FEF0FA` | `#FDE2F6` | `#FDCDF0` | **`#F5B5E4`** | `#DEA0CF` | `#B77CA8` | `#804C74` | `#683B5E` | `#4E2846` |
 | **rose** | `#FEF1F6` | `#FDE3ED` | `#FDD0E2` | **`#FBB4D3`** | `#E79EBE` | `#BF7A98` | `#874A66` | `#6E3952` | `#53273C` |
 
+## Illustrations
+
+The illustrations in `src/assets/illustrations` use shades from this palette too,
+plus black, white and skin tones. Like the logo, they may use the status colours,
+because there they are decoration and carry no meaning. A test fails if an
+illustration uses a colour that is not in the palette.
+
 ## Using the colours
 
 Every shade is a CSS variable: `--{family}-{step}`, for example `--red-600` or
