@@ -52,10 +52,13 @@ describe('illustrations', () => {
   const SKIN = ['#F2CBA8', '#C98B5F', '#6F4428'];
   const allowed = new Set([
     '#000000', '#FFFFFF', ...SKIN,
-    ...[...NEUTRAL_FAMILIES, ...STATUS_FAMILIES, ...PERSON_FAMILIES].flatMap((f) => Object.values(scale(f))),
+    // Green and red mean success and errors, so drawings keep away from them.
+    ...[...NEUTRAL_FAMILIES, ...STATUS_FAMILIES.filter((f) => f.name === 'gold'), ...PERSON_FAMILIES].flatMap((f) =>
+      Object.values(scale(f)),
+    ),
   ]);
 
-  test('use only colours from the palette (plus black, white and skin tones)', () => {
+  test('use only palette colours, without the status green and red (plus black, white and skin tones)', () => {
     expect(Object.keys(svgs).length).toBeGreaterThan(0);
     for (const [file, svg] of Object.entries(svgs)) {
       for (const hex of svg.match(/#[0-9a-f]{6}\b/gi) ?? []) {

@@ -150,9 +150,9 @@ ${table(PERSON_FAMILIES)}
 ## Illustrations
 
 The illustrations in \`src/assets/illustrations\` use shades from this palette too,
-plus black, white and skin tones. Like the logo, they may use the status colours,
-because there they are decoration and carry no meaning. A test fails if an
-illustration uses a colour that is not in the palette.
+plus black, white and skin tones. They keep away from the status green and red,
+so nothing in a drawing looks like a success or error message; the main yellow is
+fine there. A test fails if an illustration uses a colour that is not allowed.
 
 ## Using the colours
 
