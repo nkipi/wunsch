@@ -44,7 +44,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* --page is set while a group's page or an invite is shown (usePageColor). */
+  background: var(--page, var(--paper));
   color: var(--ink);
   font-family: var(--font);
   line-height: 1.45;
@@ -272,22 +273,6 @@ a {
   margin: 0;
 }
 
-.group-title {
-  /* Same outlined colour band as on the group's card. */
-  position: relative;
-  padding-left: 30px;
-}
-.group-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.08em;
-  bottom: 0.08em;
-  width: 16px;
-  background: var(--stripe, var(--gold));
-  border: var(--line);
-  border-radius: 3px;
-}
 
 /* ---------- controls ---------- */
 
@@ -555,21 +540,9 @@ select.input {
   width: 28px;
   height: 28px;
 }
-.card-stripe {
-  /* Outlined colour band inside the card border, like the group page title. */
-  position: relative;
-  padding-left: 2rem;
-}
-.card-stripe::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: var(--stripe, var(--gold));
-  border-right: var(--line);
-  border-radius: 4px 0 0 4px;
+.card-group {
+  /* A group's card is filled with the group's pale colour (step 50). */
+  background: var(--group, var(--card));
 }
 
 .card-taken {
@@ -670,8 +643,8 @@ h1 + .note,
 
 .invite-banner {
   display: inline-block;
-  /* The group's pale tint, the same colour as its stripe. */
-  background: var(--group, var(--sky));
+  /* A stronger shade (300) of the group's colour, so the chip stands out on the pale invite page. */
+  background: var(--chip, var(--sky));
   border: var(--line);
   border-radius: var(--radius);
   font-weight: 600;
@@ -741,7 +714,7 @@ h1 + .note,
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  background: var(--paper);
+  background: var(--page, var(--paper));
   border-top: var(--line);
   padding: 10px max(10px, calc((100% - 680px) / 2)) calc(10px + env(safe-area-inset-bottom));
 }

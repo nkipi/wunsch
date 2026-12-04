@@ -1,11 +1,11 @@
-import { PERSON_FAMILIES, shade } from './colorScale';
+import { PERSON_FAMILIES, STEPS, shade, type Step } from './colorScale';
 
 /**
  * Colours for avatars (bright) and groups (pale tints of the same hues).
  *
  * Both come from the shade scale in src/colorScale.ts: person colours are step
  * 300 (the same lightness as the main yellow, soft chroma, so none look neon),
- * group colours step 100 of the same hue. Status colours (yellow, green, red)
+ * group colours step 50 of the same hue, which fills a group's card and page. Status colours (yellow, green, red)
  * are reserved and never used here; the hues run from turquoise to rose pink.
  *
  * Black text stays readable on every one of them. The list is ordered by hue,
@@ -14,11 +14,17 @@ import { PERSON_FAMILIES, shade } from './colorScale';
 export const PALETTE: readonly string[] = PERSON_FAMILIES.map((f) => shade(f, 300));
 
 /**
- * Group colours: pale tints of the same hues, in the same order
- * (`GROUP_PALETTE[i]` is the tint of `PALETTE[i]`). The pickers below keep a
+ * Group colours: the palest tints (step 50) of the same hues, in the same
+ * order (`GROUP_PALETTE[i]` goes with `PALETTE[i]`). The pickers below keep a
  * group's hue away from its members' hues.
  */
-export const GROUP_PALETTE: readonly string[] = PERSON_FAMILIES.map((f) => shade(f, 100));
+export const GROUP_STEP: Step = 50;
+export const GROUP_PALETTE: readonly string[] = PERSON_FAMILIES.map((f) => shade(f, GROUP_STEP));
+
+/** Every shade of every hue, so colours saved at any step (or by older versions) still map to their hue. */
+const HUE_BY_HEX = new Map<string, number>(
+  PERSON_FAMILIES.flatMap((f, i) => STEPS.map((s) => [shade(f, s), i] as [string, number])),
+);
 
 const hash = (id: string) => {
   let h = 0;
@@ -29,32 +35,34 @@ const hash = (id: string) => {
 /** Which of the palette hues a person or group colour uses, or -1 for colours from older palettes. */
 export function hueOf(color: string | undefined): number {
   if (!color) return -1;
-  const c = color.toUpperCase();
-  const i = PALETTE.indexOf(c);
-  return i >= 0 ? i : GROUP_PALETTE.indexOf(c);
+  return HUE_BY_HEX.get(color.toUpperCase()) ?? -1;
+}
+
+/**
+ * A group's colour at any step of the scale (50 for its card and page, 300 for
+ * a readable chip). Groups with a colour from an older palette get a stable hue.
+ */
+export function groupShade(color: string | undefined, id: string, step: Step = GROUP_STEP): string {
+  const i = hueOf(color);
+  return shade(PERSON_FAMILIES[i >= 0 ? i : hash(id) % PERSON_FAMILIES.length], step);
 }
 
 export const isPersonColor = (c: string | undefined) => !!c && PALETTE.includes(c.toUpperCase());
-export const isGroupColor = (c: string | undefined) => !!c && GROUP_PALETTE.includes(c.toUpperCase());
 
 /** Stable fallback for people saved before colours existed. */
 export function colorFor(id: string): string {
   return PALETTE[hash(id) % PALETTE.length];
 }
 
-/** Stable fallback for groups without a colour, or with one from an older palette. */
-export function groupColorFor(id: string): string {
-  return GROUP_PALETTE[hash(id) % GROUP_PALETTE.length];
-}
 
 /**
- * The pale tint that goes with a person colour (same hue as in GROUP_PALETTE),
+ * The pale tint (step 100) that goes with a person colour,
  * used for areas that mean "this is yours", like a wish you are giving.
  * Colours from older palettes get a mix with white instead.
  */
 export function tintOf(color: string): string {
   const i = hueOf(color);
-  return i >= 0 ? GROUP_PALETTE[i] : `color-mix(in oklab, ${color} 30%, white)`;
+  return i >= 0 ? shade(PERSON_FAMILIES[i], 100) : `color-mix(in oklab, ${color} 30%, white)`;
 }
 
 /**

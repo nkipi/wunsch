@@ -7,7 +7,7 @@
  */
 import { internalMutation } from './_generated/server';
 import type { Id } from './_generated/dataModel';
-import { hueOf, isGroupColor, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
+import { GROUP_PALETTE, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
 /**
  * Moves everyone to the current palettes and removes clashes: afterwards no two
@@ -57,8 +57,10 @@ export const recolorAll = internalMutation({
       for (const p of membersOf.get(g._id) ?? []) for (const s of groupsOf.get(p) ?? []) if (s !== g._id) siblings.add(s);
       const members = (membersOf.get(g._id) ?? []).flatMap((p) => (done.has(p) ? [done.get(p)!] : []));
       const taken = [...members, ...[...siblings].flatMap((s) => (groupColor.has(s) ? [groupColor.get(s)!] : []))];
-      const keep = isGroupColor(g.color) && !taken.some((c) => hueOf(c) === hueOf(g.color));
-      const color = keep ? g.color!.toUpperCase() : pickGroupColor(taken);
+      // Keep the group's hue if it still fits, but always at the current group step.
+      const hue = hueOf(g.color);
+      const keep = hue >= 0 && !taken.some((c) => hueOf(c) === hue);
+      const color = keep ? GROUP_PALETTE[hue] : pickGroupColor(taken);
       groupColor.set(g._id, color);
       if (color !== g.color) {
         await ctx.db.patch(g._id, { color });

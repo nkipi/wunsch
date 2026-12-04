@@ -10,7 +10,7 @@
 import { v } from 'convex/values';
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
-import { PALETTE, colorFor, groupColorFor, hueOf, isGroupColor, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
+import { PALETTE, colorFor, groupShade, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
 type Ctx = QueryCtx | MutationCtx;
 
@@ -69,7 +69,7 @@ async function memberIdsOf(ctx: Ctx, groupId: Id<'groups'>) {
 
 /** The colour a person is shown with; older records without one fall back like the app does. */
 const colorOfPerson = (p: Doc<'people'>) => p.color ?? colorFor(p._id);
-const colorOfGroup = (g: Doc<'groups'>) => (isGroupColor(g.color) ? g.color! : groupColorFor(g._id));
+const colorOfGroup = (g: Doc<'groups'>) => groupShade(g.color, g._id);
 
 async function personColors(ctx: Ctx, ids: Id<'people'>[]) {
   const people = await Promise.all(ids.map((id) => ctx.db.get(id)));

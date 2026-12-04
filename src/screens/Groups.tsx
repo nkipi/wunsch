@@ -12,7 +12,7 @@ import {
   useStore,
   wishesOf,
 } from "../store";
-import { Avatar, BackLink, Confirm, Icon, Link, go, useT } from "../ui";
+import { Avatar, BackLink, Confirm, Icon, Link, go, usePageColor, useT } from "../ui";
 import { Art } from "../art";
 import { InlineAdd } from "./InlineAdd";
 import { WishBody } from "./Wishes";
@@ -52,8 +52,8 @@ export function GroupList() {
               <li key={g.id}>
                 <Link
                   to={`/groups/${g.id}`}
-                  className="card card-link card-stripe"
-                  style={{ "--stripe": groupColor(g) } as CSSProperties}
+                  className="card card-link card-group"
+                  style={{ "--group": groupColor(g) } as CSSProperties}
                 >
                   <span className="card-body">
                     <span className="card-title">{g.name}</span>
@@ -93,6 +93,8 @@ export function GroupDetail({ id }: { id: string }) {
   );
   const [copied, setCopied] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // The whole group page takes the group's pale colour.
+  usePageColor(group ? groupColor(group) : undefined);
 
   if (!group) {
     return (
@@ -152,12 +154,7 @@ export function GroupDetail({ id }: { id: string }) {
   return (
     <main className="page">
       <BackLink to="/groups" label={t.groupsTitle} />
-      <h1
-        className="group-title"
-        style={{ "--stripe": groupColor(group) } as CSSProperties}
-      >
-        {group.name}
-      </h1>
+      <h1>{group.name}</h1>
 
 
       <h2>{t.membersTitle}</h2>

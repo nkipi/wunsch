@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { GROUP_PALETTE, PALETTE, hueOf, pickColor, pickGroupColor } from './palette';
+import { GROUP_PALETTE, PALETTE, groupShade, hueOf, pickColor, pickGroupColor } from './palette';
+import { PERSON_FAMILIES, shade } from './colorScale';
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const rgb = (hex: string) => [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -67,7 +68,7 @@ describe('group palette', () => {
     expect(GROUP_PALETTE).toHaveLength(PALETTE.length);
     PALETTE.forEach((c, i) => {
       const [a, b] = [oklch(c), oklch(GROUP_PALETTE[i])];
-      expect(Math.abs(b.L - 0.94), GROUP_PALETTE[i]).toBeLessThan(0.005);
+      expect(Math.abs(b.L - 0.97), GROUP_PALETTE[i]).toBeLessThan(0.005);
       expect(b.C, GROUP_PALETTE[i]).toBeLessThan(0.055);
       // Clearly lighter than any person colour, so a group never looks like a person.
       expect(b.L - a.L).toBeGreaterThan(0.08);
@@ -75,6 +76,17 @@ describe('group palette', () => {
       expect(dh, `${c} vs ${GROUP_PALETTE[i]}`).toBeLessThan(6);
       expect(contrastWithBlack(GROUP_PALETTE[i])).toBeGreaterThan(7);
     });
+  });
+
+  test('colours saved at any shade keep their hue, and groups show at the group shade', () => {
+    PERSON_FAMILIES.forEach((f, i) => {
+      for (const step of [50, 100, 300] as const) expect(hueOf(shade(f, step))).toBe(i);
+      expect(groupShade(shade(f, 100), 'id')).toBe(GROUP_PALETTE[i]);
+      expect(groupShade(PALETTE[i], 'id', 300)).toBe(PALETTE[i]);
+    });
+    // Unknown (older) colours get a stable shade of some hue.
+    expect(GROUP_PALETTE).toContain(groupShade('#123456', 'abc'));
+    expect(groupShade('#123456', 'abc')).toBe(groupShade(undefined, 'abc'));
   });
 
   test('a group colour never takes the hue of a person in taken, and vice versa', () => {
