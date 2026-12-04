@@ -13,6 +13,7 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 import { ConvexReactClient, useQuery } from 'convex/react';
+import type { OptimisticLocalStore } from 'convex/browser';
 import { api } from '../convex/_generated/api';
 import type { Id } from '../convex/_generated/dataModel';
 import { detectLang, isLang, type Lang } from './i18n';
@@ -191,22 +192,24 @@ export async function deviceLink(): Promise<string | null> {
 
 // ---------- writes ----------
 
-/** Changes the language on this device and, once signed in, for the person on every device. */
+/**
+ * Changes the language on this device and, once signed in, for the person on
+ * every device. Never throws: if saving fails, this device keeps the choice.
+ */
 export async function setLang(lang: Lang) {
   commitLocal({ ...local, lang });
   const t = local.token;
   if (!t) return;
-  await convex.mutation(
-    api.data.setLang,
-    { token: t, lang },
-    {
-      // Switch at once instead of waiting for the server.
-      optimisticUpdate: (store, args) => {
-        const now = store.getQuery(api.data.snapshot, { token: t });
-        if (now) store.setQuery(api.data.snapshot, { token: t }, { ...now, lang: args.lang });
-      },
-    },
-  );
+  // Switch at once instead of waiting for the server.
+  const optimisticUpdate = (store: OptimisticLocalStore, args: { lang: Lang }) => {
+    const now = store.getQuery(api.data.snapshot, { token: t });
+    if (now) store.setQuery(api.data.snapshot, { token: t }, { ...now, lang: args.lang });
+  };
+  try {
+    await convex.mutation(api.data.setLang, { token: t, lang }, { optimisticUpdate });
+  } catch {
+    /* older backend or offline: this device keeps the choice */
+  }
 }
 
 /** Creates the person on first call (with demo data), renames afterwards. */
@@ -216,7 +219,7 @@ export async function setName(name: string) {
     return;
   }
   const t = newToken();
-  const id = await convex.mutation(api.data.setName, { token: t, name, lang: local.lang });
+  const id = await convex.mutation(api.data.setName, { token: t, name });
   const accounts: Record<string, string> = { ...local.accounts, [id]: t };
   if (__SHOW_PROTOTYPE_TOOLS__) {
     const helgaToken = newToken();
@@ -226,6 +229,8 @@ export async function setName(name: string) {
     accounts[demo.paul] = paulToken;
   }
   commitLocal({ ...local, token: t, accounts });
+  // Save the language separately, so signing up never depends on it working.
+  await setLang(local.lang);
 }
 
 /** Signs this device in with a token from a "use on another device" link. */

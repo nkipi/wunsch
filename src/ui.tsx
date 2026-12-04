@@ -64,7 +64,7 @@ export function LangSwitch() {
   return (
     <div className="lang-switch" role="group" aria-label="Sprache / Language">
       {(['de', 'en'] as const).map((l) => (
-        <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l).catch(() => {})}>
+        <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
           {l.toUpperCase()}
         </button>
       ))}

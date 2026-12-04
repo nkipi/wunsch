@@ -266,13 +266,10 @@ export const linkCode = mutation({
 
 const langArg = v.union(v.literal('de'), v.literal('en'));
 
-/**
- * Creates the person for this device token, or renames them if they exist.
- * `lang` is the device's language, saved only when the person is created.
- */
+/** Creates the person for this device token, or renames them if they exist. */
 export const setName = mutation({
-  args: { token: v.string(), name: v.string(), lang: v.optional(langArg) },
-  handler: async (ctx, { token, name, lang }) => {
+  args: { token: v.string(), name: v.string() },
+  handler: async (ctx, { token, name }) => {
     if (token.length < 20) throw new Error('Token too short');
     const n = clean(name, 60);
     if (!n) throw new Error('Name missing');
@@ -281,7 +278,7 @@ export const setName = mutation({
       await ctx.db.patch(me._id, { name: n });
       return me._id;
     }
-    return await ctx.db.insert('people', { name: n, token, color: pickColor(), lang });
+    return await ctx.db.insert('people', { name: n, token, color: pickColor() });
   },
 });
 

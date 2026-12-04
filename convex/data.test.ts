@@ -214,11 +214,12 @@ describe('colours', () => {
 
   test('the language is saved on the person and read back on every device', async () => {
     const t = convexTest(schema, modules);
-    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora', lang: 'de' });
+    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora' });
+    await t.mutation(api.data.setLang, { token: tok('dora'), lang: 'de' });
     expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('de');
 
     // Renaming keeps the saved language; the switch in Profile changes it.
-    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora B.', lang: 'en' });
+    await t.mutation(api.data.setName, { token: tok('dora'), name: 'Dora B.' });
     expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('de');
     await t.mutation(api.data.setLang, { token: tok('dora'), lang: 'en' });
     expect((await t.query(api.data.snapshot, { token: tok('dora') }))!.lang).toBe('en');
