@@ -232,6 +232,8 @@ export function PersonWishes({
   const group = s.groups.find((g) => g.id === groupId);
   const person = s.people[personId];
   const meId = s.me!;
+  // Opened from a group, so the page keeps that group's pale colour.
+  usePageColor(group ? groupColor(group) : undefined);
 
   if (!group || !person || !sharesGroup(s, meId, personId)) {
     return (
