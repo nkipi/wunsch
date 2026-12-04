@@ -254,8 +254,7 @@ export function selectText(id: string) {
 }
 
 /**
- * "Copy link" and "Share link". Share opens the system share sheet where the
- * browser has one, and otherwise a small menu (email, WhatsApp, SMS).
+ * "Copy link" and, where the device has a share sheet, "Share link".
  * Used by the invite card and by "Use on another device", so both work the same.
  */
 export function LinkActions({
@@ -270,7 +269,6 @@ export function LinkActions({
 }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     if (!copied) return;
@@ -294,34 +292,16 @@ export function LinkActions({
         <button type="button" className="btn btn-primary" onClick={copy} disabled={!url}>
           <Icon name={copied ? 'check' : 'copy'} /> {copied ? t.copied : t.copyLink}
         </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={!url}
-          aria-expanded={url && canShareLink(url) ? undefined : menu}
-          onClick={() => {
-            if (!url) return;
-            // The system share sheet where there is one (phones, Safari), else a few common apps.
-            if (canShareLink(url)) navigator.share({ title: shareTitle, url }).catch(() => {});
-            else setMenu(!menu);
-          }}
-        >
-          <Icon name="share" /> {t.shareLink}
-        </button>
+        {url && canShareLink(url) && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigator.share({ title: shareTitle, url }).catch(() => {})}
+          >
+            <Icon name="share" /> {t.shareLink}
+          </button>
+        )}
       </div>
-      {menu && url && (
-        <div className="share-menu" role="group" aria-label={t.shareLink}>
-          <a className="btn btn-secondary" href={`mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(url)}`}>
-            {t.shareEmail}
-          </a>
-          <a className="btn btn-secondary" href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>
-          <a className="btn btn-secondary" href={`sms:?&body=${encodeURIComponent(url)}`}>
-            {t.shareSms}
-          </a>
-        </div>
-      )}
       <span className="sr-only" aria-live="polite">
         {copied ? t.copied : ''}
       </span>

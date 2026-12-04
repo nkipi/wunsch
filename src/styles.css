@@ -1007,25 +1007,12 @@ h1 + .note,
   box-shadow: none;
 }
 
-/* Fallback when the browser has no share sheet: one row of plain buttons under Copy / Share. */
-.share-menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-.share-menu .btn {
-  min-height: 48px;
-  font-size: 1rem;
-}
-
 /* Small phones: every button spans the full width, and buttons side by side stack. */
 @media (max-width: 480px) {
   .btn {
     width: 100%;
   }
   .row,
-  .share-menu,
   .status-row,
   .section .actions {
     flex-direction: column;
