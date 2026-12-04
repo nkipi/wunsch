@@ -128,7 +128,7 @@ export default function App() {
       {s.ready && !showNav && (
         <header className="topbar">
           <Logo />
-          <LangSwitch />
+          <LangSwitch compact />
         </header>
       )}
       <div className={showNav ? 'content with-nav' : 'content'}>{screen}</div>
