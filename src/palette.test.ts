@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'vitest';
+import { PALETTE, pickColor } from './palette';
+
+const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const rgb = (hex: string) => [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+
+/** OKLab lightness and hue of an sRGB hex colour. */
+function oklch(hex: string) {
+  const [r, g, b] = rgb(hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { L, C: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
+}
+
+const contrastWithBlack = (hex: string) => {
+  const [r, g, b] = rgb(hex);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) / 0.05;
+};
+
+const GOLD = '#ECCA53';
+
+describe('palette', () => {
+  test('every colour is as light as the main yellow and not neon', () => {
+    const gold = oklch(GOLD);
+    for (const c of PALETTE) {
+      const o = oklch(c);
+      expect(Math.abs(o.L - gold.L), c).toBeLessThan(0.005);
+      expect(o.C, c).toBeLessThan(0.1);
+    }
+  });
+
+  test('no colour is yellow, and black text stays readable', () => {
+    for (const c of PALETTE) {
+      const { h } = oklch(c);
+      expect(h > 55 && h < 125, `${c} is too close to the yellow (hue ${h.toFixed(0)})`).toBe(false);
+      expect(contrastWithBlack(c), c).toBeGreaterThan(7);
+    }
+  });
+
+  test('colours are unique', () => {
+    expect(new Set(PALETTE).size).toBe(PALETTE.length);
+  });
+});
+
+describe('pickColor', () => {
+  test('never repeats a taken colour while others are free', () => {
+    const taken: string[] = [];
+    for (let i = 0; i < PALETTE.length; i++) taken.push(pickColor(taken));
+    expect(new Set(taken).size).toBe(PALETTE.length);
+  });
+
+  test('prefers colours that are not used in other groups', () => {
+    const taken = PALETTE.slice(0, 6);
+    const avoid = PALETTE.slice(6, 11);
+    for (let i = 0; i < 20; i++) expect(pickColor(taken, avoid)).toBe(PALETTE[11]);
+  });
+
+  test('keeps away from colours that look alike', () => {
+    // With only the first colour taken, the pick is never its close neighbour.
+    for (let i = 0; i < 50; i++) expect(pickColor([PALETTE[0]])).not.toBe(PALETTE[1]);
+  });
+
+  test('allows a repeat only when every colour is taken', () => {
+    expect(PALETTE).toContain(pickColor([...PALETTE]));
+  });
+});
