@@ -273,20 +273,14 @@ a {
 }
 
 .group-title {
-  /* Same outlined colour band as on the group's card. */
-  position: relative;
-  padding-left: 30px;
-}
-.group-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.08em;
-  bottom: 0.08em;
-  width: 16px;
-  background: var(--stripe, var(--gold));
+  /*
+   * A group is a pale tinted area (people are bright solid circles), the same
+   * tint as the group's card in the list.
+   */
+  background: var(--group, var(--card));
   border: var(--line);
-  border-radius: 3px;
+  border-radius: var(--radius);
+  padding: 0.35em 0.5em 0.4em;
 }
 
 /* ---------- controls ---------- */
@@ -555,21 +549,9 @@ select.input {
   width: 28px;
   height: 28px;
 }
-.card-stripe {
-  /* Outlined colour band inside the card border, like the group page title. */
-  position: relative;
-  padding-left: 2rem;
-}
-.card-stripe::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: var(--stripe, var(--gold));
-  border-right: var(--line);
-  border-radius: 4px 0 0 4px;
+.card-group {
+  /* The whole card takes the group's pale tint; member avatars stay bright on it. */
+  background: var(--group, var(--card));
 }
 
 .card-taken {

@@ -16,7 +16,7 @@ import { ConvexReactClient, useQuery } from 'convex/react';
 import { api } from '../convex/_generated/api';
 import type { Id } from '../convex/_generated/dataModel';
 import { detectLang, type Lang } from './i18n';
-import { colorFor } from './palette';
+import { colorFor, groupColorFor, isGroupColor } from './palette';
 
 export type Person = { id: string; name: string; color?: string; demo?: boolean };
 export type Wish = {
@@ -136,7 +136,8 @@ const token = () => {
 export const me = (s: State) => (s.me ? s.people[s.me] : null);
 
 export const personColor = (p: Person) => p.color ?? colorFor(p.id);
-export const groupColor = (g: Group) => g.color ?? colorFor(g.id);
+/** Groups with a colour from an older palette get a pale tint until the migration has run. */
+export const groupColor = (g: Group) => (isGroupColor(g.color) ? g.color! : groupColorFor(g.id));
 
 export const wishesOf = (s: State, ownerId: string) =>
   s.wishes.filter((w) => w.ownerId === ownerId).sort((a, b) => a.createdAt - b.createdAt);

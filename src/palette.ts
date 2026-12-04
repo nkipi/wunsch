@@ -1,5 +1,5 @@
 /**
- * Colours for avatars and group stripes.
+ * Colours for avatars (bright) and groups (pale tints of the same hues).
  *
  * All of them are made in OKLCH with the same lightness as the main yellow
  * (`--gold`, #ECCA53, L ≈ 0.846), so they look equally bright. Only the hue
@@ -37,30 +37,64 @@ export const PALETTE = [
   '#FBBD9A', // peach       h 50
 ] as const;
 
-/** Stable fallback for records saved before colours existed. */
-export function colorFor(id: string): string {
+/**
+ * Group colours: very pale tints of the same 18 hues, in the same order
+ * (`GROUP_PALETTE[i]` is the tint of `PALETTE[i]`). OKLCH lightness 0.94,
+ * chroma at most 0.05. Groups fill a whole area with their tint, people are
+ * bright solid circles, so the two never look alike: "bright circle = person,
+ * pale area = group". The pickers below also keep a group's hue away from its
+ * members' hues.
+ */
+export const GROUP_PALETTE = [
+  '#E1F2CF', '#D8F5D6', '#CFF6E0', '#C9F7E9', '#C6F7F3', '#C5F5FC',
+  '#D2F1FD', '#D9EFFD', '#E0ECFD', '#E6EAFD', '#ECE8FD', '#F2E5FD',
+  '#FDE0FD', '#FDE2F3', '#FDE3EC', '#FDE4E5', '#FDE5DF', '#FDE6D9',
+] as const;
+
+const hash = (id: string) => {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
+  return h;
+};
+
+/** Which of the 18 hues a person or group colour uses, or -1 for colours from older palettes. */
+export function hueOf(color: string | undefined): number {
+  if (!color) return -1;
+  const c = color.toUpperCase();
+  const i = (PALETTE as readonly string[]).indexOf(c);
+  return i >= 0 ? i : (GROUP_PALETTE as readonly string[]).indexOf(c);
+}
+
+export const isPersonColor = (c: string | undefined) => !!c && (PALETTE as readonly string[]).includes(c.toUpperCase());
+export const isGroupColor = (c: string | undefined) => !!c && (GROUP_PALETTE as readonly string[]).includes(c.toUpperCase());
+
+/** Stable fallback for people saved before colours existed. */
+export function colorFor(id: string): string {
+  return PALETTE[hash(id) % PALETTE.length];
+}
+
+/** Stable fallback for groups without a colour, or with one from an older palette. */
+export function groupColorFor(id: string): string {
+  return GROUP_PALETTE[hash(id) % GROUP_PALETTE.length];
 }
 
 /**
- * Picks a colour that is not in `taken` (for example, the colours of the other
- * people in a group), and that looks as different from them as possible.
- * Among equally good colours it prefers the ones used least in `avoid` (for
- * example, people in the person's other groups), then picks at random.
- * Only when every colour is taken does it allow a repeat.
+ * Picks one of the 18 hues that is not in `taken`, and as far as possible from
+ * the taken ones. Among equally good hues it prefers the ones used least in
+ * `avoid`, then picks at random. Only when every hue is taken does it allow a
+ * repeat. Both lists may hold person colours, group colours or a mix: they are
+ * compared by hue.
  */
-export function pickColor(taken: readonly string[] = [], avoid: readonly string[] = []): string {
-  const norm = (c: string) => c.toUpperCase();
-  const takenSet = new Set(taken.map(norm));
-  const takenIdx = PALETTE.flatMap((c, i) => (takenSet.has(c) ? [i] : []));
-  const free = PALETTE.map((_, i) => i).filter((i) => !takenSet.has(PALETTE[i]));
-  const pool = free.length > 0 ? free : PALETTE.map((_, i) => i);
+function pickHue(taken: readonly string[], avoid: readonly string[]): number {
+  const takenIdx = [...new Set(taken.map(hueOf).filter((i) => i >= 0))];
+  const avoidIdx = avoid.map(hueOf);
+  const all = PALETTE.map((_, i) => i);
+  const free = all.filter((i) => !takenIdx.includes(i));
+  const pool = free.length > 0 ? free : all;
 
-  const uses = (i: number) => avoid.filter((c) => norm(c) === PALETTE[i]).length;
+  const uses = (i: number) => avoidIdx.filter((j) => j === i).length;
   // Neighbours in the list look alike, so the distance in the list is a good
-  // stand-in for how different two colours look.
+  // stand-in for how different two hues look.
   const gap = (i: number) =>
     takenIdx.length === 0 ? Infinity : Math.min(...takenIdx.map((j) => Math.abs(i - j)));
 
@@ -74,7 +108,20 @@ export function pickColor(taken: readonly string[] = [], avoid: readonly string[
       bestKey = key;
     } else if (cmp === 0) best.push(i);
   }
-  return PALETTE[best[Math.floor(Math.random() * best.length)]];
+  return best[Math.floor(Math.random() * best.length)];
+}
+
+/**
+ * A person colour whose hue is not in `taken` (for example the other people in
+ * a group and the group itself) and looks different from them.
+ */
+export function pickColor(taken: readonly string[] = [], avoid: readonly string[] = []): string {
+  return PALETTE[pickHue(taken, avoid)];
+}
+
+/** A group colour (pale tint) whose hue is not in `taken` (its members, the person's other groups). */
+export function pickGroupColor(taken: readonly string[] = [], avoid: readonly string[] = []): string {
+  return GROUP_PALETTE[pickHue(taken, avoid)];
 }
 
 /** "helga" -> "He", "Jo Ann" -> "Jo". Works with accents and emoji-free names. */

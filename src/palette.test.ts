@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { PALETTE, pickColor } from './palette';
+import { GROUP_PALETTE, PALETTE, hueOf, pickColor, pickGroupColor } from './palette';
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const rgb = (hex: string) => [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -53,6 +53,31 @@ describe('palette', () => {
         const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
         expect(d, `${PALETTE[i]} vs ${PALETTE[j]}`).toBeGreaterThan(0.024);
       }
+    }
+  });
+});
+
+describe('group palette', () => {
+  test('pale tints of the same hues, in the same order', () => {
+    expect(GROUP_PALETTE).toHaveLength(PALETTE.length);
+    PALETTE.forEach((c, i) => {
+      const [a, b] = [oklch(c), oklch(GROUP_PALETTE[i])];
+      expect(Math.abs(b.L - 0.94), GROUP_PALETTE[i]).toBeLessThan(0.005);
+      expect(b.C, GROUP_PALETTE[i]).toBeLessThan(0.055);
+      // Clearly lighter than any person colour, so a group never looks like a person.
+      expect(b.L - a.L).toBeGreaterThan(0.08);
+      const dh = Math.abs(((a.h - b.h + 540) % 360) - 180);
+      expect(dh, `${c} vs ${GROUP_PALETTE[i]}`).toBeLessThan(6);
+      expect(contrastWithBlack(GROUP_PALETTE[i])).toBeGreaterThan(7);
+    });
+  });
+
+  test('a group colour never takes the hue of a person in taken, and vice versa', () => {
+    for (let i = 0; i < 50; i++) {
+      const person = PALETTE[i % PALETTE.length];
+      expect(hueOf(pickGroupColor([person]))).not.toBe(hueOf(person));
+      const group = GROUP_PALETTE[i % GROUP_PALETTE.length];
+      expect(hueOf(pickColor([group]))).not.toBe(hueOf(group));
     }
   });
 });

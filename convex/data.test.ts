@@ -2,7 +2,7 @@
 import { convexTest } from 'convex-test';
 import { describe, expect, test } from 'vitest';
 import { api, internal } from './_generated/api';
-import { PALETTE } from '../src/palette';
+import { GROUP_PALETTE, PALETTE, hueOf } from '../src/palette';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
@@ -170,18 +170,46 @@ describe('colours', () => {
     const colors = await colorsInGroup(t, tok('me'));
     expect(new Set(colors).size).toBe(3);
     for (const c of colors) expect(PALETTE).toContain(c);
-    expect(PALETTE).toContain(view!.groups[0].color);
+    expect(GROUP_PALETTE).toContain(view!.groups[0].color);
+    // The group's hue is nobody's hue.
+    expect(colors.map(hueOf)).not.toContain(hueOf(view!.groups[0].color));
+  });
+
+  test('a new group never has the hue of the person who made it', async () => {
+    for (let i = 0; i < 10; i++) {
+      const t = convexTest(schema, modules);
+      await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
+      await t.mutation(api.data.createGroup, { token: tok('me'), name: 'G' });
+      const view = await t.query(api.data.snapshot, { token: tok('me') });
+      expect(GROUP_PALETTE).toContain(view!.groups[0].color);
+      expect(hueOf(view!.groups[0].color)).not.toBe(hueOf(view!.people[view!.me!].color));
+    }
+  });
+
+  test('someone who joins with the hue of the group gets a new colour', async () => {
+    const { t, carl, code } = await setup();
+    const groupColor = (await t.query(api.data.snapshot, { token: tok('anna') }))!.groups[0].color!;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(carl as never, { color: PALETTE[hueOf(groupColor)] });
+    });
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
+    const view = await t.query(api.data.snapshot, { token: tok('carl') });
+    expect(hueOf(view!.people[carl].color)).not.toBe(hueOf(groupColor));
   });
 
   test('the migration gives people who share a group different palette colours', async () => {
-    const { t, anna, ben } = await setup();
+    const { t, anna, ben, groupId } = await setup();
     await t.run(async (ctx) => {
       await ctx.db.patch(anna as never, { color: '#ECCA53' });
       await ctx.db.patch(ben as never, { color: '#ECCA53' });
+      await ctx.db.patch(groupId as never, { color: '#F08A6C' });
     });
     await t.mutation(internal.migrations.recolorAll, {});
     const colors = await colorsInGroup(t, tok('anna'));
     expect(new Set(colors).size).toBe(2);
     for (const c of colors) expect(PALETTE).toContain(c);
+    const group = (await t.query(api.data.snapshot, { token: tok('anna') }))!.groups[0];
+    expect(GROUP_PALETTE).toContain(group.color);
+    expect(colors.map(hueOf)).not.toContain(hueOf(group.color));
   });
 });

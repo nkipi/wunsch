@@ -10,7 +10,7 @@
 import { v } from 'convex/values';
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
-import { PALETTE, colorFor, pickColor } from '../src/palette';
+import { PALETTE, colorFor, groupColorFor, hueOf, isGroupColor, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
 type Ctx = QueryCtx | MutationCtx;
 
@@ -69,7 +69,7 @@ async function memberIdsOf(ctx: Ctx, groupId: Id<'groups'>) {
 
 /** The colour a person is shown with; older records without one fall back like the app does. */
 const colorOfPerson = (p: Doc<'people'>) => p.color ?? colorFor(p._id);
-const colorOfGroup = (g: Doc<'groups'>) => g.color ?? colorFor(g._id);
+const colorOfGroup = (g: Doc<'groups'>) => (isGroupColor(g.color) ? g.color! : groupColorFor(g._id));
 
 async function personColors(ctx: Ctx, ids: Id<'people'>[]) {
   const people = await Promise.all(ids.map((id) => ctx.db.get(id)));
@@ -83,24 +83,33 @@ async function groupColorsOf(ctx: Ctx, personId: Id<'people'>) {
 }
 
 /**
- * Makes sure nobody else in `groupId` has the same colour as `me`. If someone
- * does (or `me` still has a colour from an older palette), `me` gets a new
- * colour that is free in this group and, where possible, in their other
- * groups too. People who were already in the group keep their colours.
+ * Makes sure nobody else in `groupId` has the same colour as `me`, and that
+ * `me` doesn't share the group's hue. If they do (or `me` still has a colour
+ * from an older palette), `me` gets a new colour that is free in this group
+ * and, where possible, in their other groups too. People who were already in
+ * the group keep their colours.
  */
 async function giveDistinctColor(ctx: MutationCtx, me: Doc<'people'>, groupId: Id<'groups'>) {
-  const mine = colorOfPerson(me);
+  const group = await ctx.db.get(groupId);
   const others = (await memberIdsOf(ctx, groupId)).filter((id) => id !== me._id);
-  const taken = await personColors(ctx, others);
-  const inPalette = (PALETTE as readonly string[]).includes(mine.toUpperCase());
-  if (inPalette && !taken.some((c) => c.toUpperCase() === mine.toUpperCase())) return;
+  const people = await personColors(ctx, others);
+  const withGroup = [...people, ...(group ? [colorOfGroup(group)] : [])];
+  // Two people with the same colour is worse than a person sharing the pale
+  // group's hue, so once every hue is used, only the people count.
+  const full = new Set(withGroup.map(hueOf).filter((i) => i >= 0)).size >= PALETTE.length;
+  const taken = full ? people : withGroup;
+  const mine = colorOfPerson(me);
+  if (isPersonColor(mine) && !taken.some((c) => hueOf(c) === hueOf(mine))) return;
 
   const elsewhere = new Set<Id<'people'>>();
+  const otherGroups: string[] = [];
   for (const g of await groupIdsOf(ctx, me._id)) {
     if (g === groupId) continue;
+    const doc = await ctx.db.get(g);
+    if (doc) otherGroups.push(colorOfGroup(doc));
     for (const id of await memberIdsOf(ctx, g)) if (id !== me._id) elsewhere.add(id);
   }
-  const avoid = await personColors(ctx, [...elsewhere]);
+  const avoid = [...(await personColors(ctx, [...elsewhere])), ...otherGroups];
   await ctx.db.patch(me._id, { color: pickColor(taken, avoid) });
 }
 
@@ -350,7 +359,8 @@ export const createGroup = mutation({
     const me = await requireMe(ctx, token);
     const n = clean(name, 80);
     if (!n) throw new Error('Name missing');
-    const color = pickColor(await groupColorsOf(ctx, me._id));
+    // Different from the person's other groups, and never the person's own hue.
+    const color = pickGroupColor([...(await groupColorsOf(ctx, me._id)), colorOfPerson(me)]);
     const groupId = await ctx.db.insert('groups', { name: n, code: inviteCode(), color });
     await ctx.db.insert('memberships', { groupId, personId: me._id });
     return groupId as string;
@@ -431,9 +441,9 @@ export const seedDemo = mutation({
     const me = await requireMe(ctx, token);
     if (helgaToken.length < 20 || paulToken.length < 20) throw new Error('Token too short');
     const de = lang === 'de';
-    const groupColor = pickColor(await groupColorsOf(ctx, me._id));
-    const helgaColor = pickColor([colorOfPerson(me)]);
-    const paulColor = pickColor([colorOfPerson(me), helgaColor]);
+    const groupColor = pickGroupColor([...(await groupColorsOf(ctx, me._id)), colorOfPerson(me)]);
+    const helgaColor = pickColor([colorOfPerson(me), groupColor]);
+    const paulColor = pickColor([colorOfPerson(me), helgaColor, groupColor]);
     const helga = await ctx.db.insert('people', { name: 'Helga', color: helgaColor, token: helgaToken, demo: true });
     const paul = await ctx.db.insert('people', { name: 'Paul', color: paulColor, token: paulToken, demo: true });
     const mk = (ownerId: Id<'people'>, title: string, details: string) =>
