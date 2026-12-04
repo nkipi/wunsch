@@ -3,27 +3,38 @@
  *
  * All of them are made in OKLCH with the same lightness as the main yellow
  * (`--gold`, #ECCA53, L ≈ 0.846), so they look equally bright. Only the hue
- * changes, about every 25°. Chroma is capped at 0.095 (and lowered where a
- * screen can't show that much) so none of them look neon. Hues close to the
- * yellow (roughly 50°–128°) are left out: yellow is kept for main actions.
+ * changes. Chroma is capped at 0.095 (and lowered where a screen can't show
+ * that much) so none of them look neon. Hues close to the yellow (roughly
+ * 50°–128°) are left out: yellow is kept for main actions.
+ *
+ * The colours are spaced evenly by how different they *look* (equal steps in
+ * OKLab), not by equal hue angles, so blues, where screens show less colour,
+ * get wider hue steps. 18 is about the most this range holds while neighbours
+ * can still be told apart side by side; more would give look-alike pairs.
  *
  * Black text stays readable on every one of them (contrast about 13:1), so
  * initials are always printed in black. The list is ordered by hue, so
  * colours next to each other in the list also look alike.
  */
 export const PALETTE = [
-  '#BAD996', // pistachio  h 128
-  '#9BDFB0', // mint       h 154
-  '#82E1CE', // seafoam    h 179
-  '#7BDFEA', // aqua       h 205
-  '#90D8FB', // sky        h 231
-  '#AFCFFB', // cornflower h 256
-  '#C4C8FB', // periwinkle h 282
-  '#DCBDFB', // lavender   h 308
-  '#F3B6E7', // orchid     h 333
-  '#FBB6CB', // rose       h 359
-  '#FBB9B4', // blush      h 24
-  '#FBBD9A', // peach      h 50
+  '#BAD996', // pistachio   h 128
+  '#A7DDA5', // sage        h 144
+  '#94E0B7', // mint        h 160
+  '#85E1C9', // seafoam     h 176
+  '#7CE1DB', // turquoise   h 191
+  '#7BDEEC', // aqua        h 207
+  '#83DBFA', // sky         h 223
+  '#99D5FB', // cornflower  h 237
+  '#AECFFB', // powder blue h 255
+  '#C0C9FB', // periwinkle  h 277
+  '#D0C3FB', // iris        h 296
+  '#DFBCFB', // lavender    h 310
+  '#EDB7EE', // orchid      h 326
+  '#F8B4DF', // pink        h 341
+  '#FBB5CE', // rose        h 356
+  '#FBB8BD', // blush       h 14
+  '#FBBAAC', // coral       h 33
+  '#FBBD9A', // peach       h 50
 ] as const;
 
 /** Stable fallback for records saved before colours existed. */

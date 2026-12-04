@@ -148,7 +148,7 @@ describe('colours', () => {
     expect(new Set(colors).size).toBe(colors.length);
   });
 
-  test('twelve people in one group all have different colours', async () => {
+  test('a group as big as the palette has no repeated colours', async () => {
     const t = convexTest(schema, modules);
     await t.mutation(api.data.setName, { token: tok('p0'), name: 'P0' });
     await t.mutation(api.data.createGroup, { token: tok('p0'), name: 'Big family' });

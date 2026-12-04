@@ -41,8 +41,19 @@ describe('palette', () => {
     }
   });
 
-  test('colours are unique', () => {
+  test('colours are unique and neighbours can still be told apart', () => {
     expect(new Set(PALETTE).size).toBe(PALETTE.length);
+    const lab = (hex: string) => {
+      const { L, C, h } = oklch(hex);
+      return [L, C * Math.cos((h * Math.PI) / 180), C * Math.sin((h * Math.PI) / 180)];
+    };
+    for (let i = 0; i < PALETTE.length; i++) {
+      for (let j = i + 1; j < PALETTE.length; j++) {
+        const [a, b] = [lab(PALETTE[i]), lab(PALETTE[j])];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        expect(d, `${PALETTE[i]} vs ${PALETTE[j]}`).toBeGreaterThan(0.024);
+      }
+    }
   });
 });
 
@@ -54,9 +65,10 @@ describe('pickColor', () => {
   });
 
   test('prefers colours that are not used in other groups', () => {
+    // Everything is either taken or used elsewhere, except the last colour.
     const taken = PALETTE.slice(0, 6);
-    const avoid = PALETTE.slice(6, 11);
-    for (let i = 0; i < 20; i++) expect(pickColor(taken, avoid)).toBe(PALETTE[11]);
+    const avoid = PALETTE.slice(6, -1);
+    for (let i = 0; i < 20; i++) expect(pickColor(taken, avoid)).toBe(PALETTE[PALETTE.length - 1]);
   });
 
   test('keeps away from colours that look alike', () => {
