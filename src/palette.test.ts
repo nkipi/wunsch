@@ -33,10 +33,15 @@ describe('palette', () => {
     }
   });
 
-  test('no colour is yellow, and black text stays readable', () => {
-    for (const c of PALETTE) {
+  test('no colour is close to a status colour, and black text stays readable', () => {
+    // Reserved for status (see src/styles.css): action yellow, success green, danger red.
+    const status = { yellow: '#ECCA53', green: '#8CC38A', red: '#B3261E' };
+    for (const c of [...PALETTE, ...GROUP_PALETTE]) {
       const { h } = oklch(c);
-      expect(h > 55 && h < 125, `${c} is too close to the yellow (hue ${h.toFixed(0)})`).toBe(false);
+      for (const [name, s] of Object.entries(status)) {
+        const d = Math.abs(((h - oklch(s).h + 540) % 360) - 180);
+        expect(d, `${c} is too close to the ${name} (hue ${h.toFixed(0)})`).toBeGreaterThan(35);
+      }
       expect(contrastWithBlack(c), c).toBeGreaterThan(7);
     }
   });

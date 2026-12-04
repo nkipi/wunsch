@@ -4,12 +4,15 @@
  * All of them are made in OKLCH with the same lightness as the main yellow
  * (`--gold`, #ECCA53, L ≈ 0.846), so they look equally bright. Only the hue
  * changes. Chroma is capped at 0.095 (and lowered where a screen can't show
- * that much) so none of them look neon. Hues close to the yellow (roughly
- * 50°–128°) are left out: yellow is kept for main actions.
+ * that much) so none of them look neon.
+ *
+ * Status colours are reserved and left out: yellow (main actions), green
+ * (success) and red (danger, delete). So only hues from turquoise (190°) to
+ * rose pink (352°) are used; info stays black and grey.
  *
  * The colours are spaced evenly by how different they *look* (equal steps in
  * OKLab), not by equal hue angles, so blues, where screens show less colour,
- * get wider hue steps. 18 is about the most this range holds while neighbours
+ * get wider hue steps. 10 is about the most this range holds while neighbours
  * can still be told apart side by side; more would give look-alike pairs.
  *
  * Black text stays readable on every one of them (contrast about 13:1), so
@@ -17,28 +20,20 @@
  * colours next to each other in the list also look alike.
  */
 export const PALETTE = [
-  '#BAD996', // pistachio   h 128
-  '#A7DDA5', // sage        h 144
-  '#94E0B7', // mint        h 160
-  '#85E1C9', // seafoam     h 176
-  '#7CE1DB', // turquoise   h 191
-  '#7BDEEC', // aqua        h 207
-  '#83DBFA', // sky         h 223
-  '#99D5FB', // cornflower  h 237
-  '#AECFFB', // powder blue h 255
-  '#C0C9FB', // periwinkle  h 277
-  '#D0C3FB', // iris        h 296
-  '#DFBCFB', // lavender    h 310
-  '#EDB7EE', // orchid      h 326
-  '#F8B4DF', // pink        h 341
-  '#FBB5CE', // rose        h 356
-  '#FBB8BD', // blush       h 14
-  '#FBBAAC', // coral       h 33
-  '#FBBD9A', // peach       h 50
+  '#7CE1DA', // turquoise  h 190
+  '#7BDEEC', // aqua       h 207
+  '#84DAFB', // sky        h 225
+  '#9ED4FB', // cornflower h 240
+  '#B3CEFB', // powder     h 261
+  '#C6C7FB', // periwinkle h 284
+  '#D7C0FB', // lavender   h 303
+  '#E7B9F5', // orchid     h 319
+  '#F4B5E4', // pink       h 336
+  '#FBB4D3', // rose       h 352
 ] as const;
 
 /**
- * Group colours: very pale tints of the same 18 hues, in the same order
+ * Group colours: very pale tints of the same hues, in the same order
  * (`GROUP_PALETTE[i]` is the tint of `PALETTE[i]`). OKLCH lightness 0.94,
  * chroma at most 0.05. Groups fill a whole area with their tint, people are
  * bright solid circles, so the two never look alike: "bright circle = person,
@@ -46,9 +41,8 @@ export const PALETTE = [
  * members' hues.
  */
 export const GROUP_PALETTE = [
-  '#E1F2CF', '#D8F5D6', '#CFF6E0', '#C9F7E9', '#C6F7F3', '#C5F5FC',
-  '#D2F1FD', '#D9EFFD', '#E0ECFD', '#E6EAFD', '#ECE8FD', '#F2E5FD',
-  '#FDE0FD', '#FDE2F3', '#FDE3EC', '#FDE4E5', '#FDE5DF', '#FDE6D9',
+  '#C6F7F2', '#C5F5FC', '#D3F1FD', '#DAEEFD', '#E1ECFD',
+  '#E8E9FD', '#EFE7FD', '#F7E3FD', '#FDE2F6', '#FDE3EE',
 ] as const;
 
 const hash = (id: string) => {
@@ -57,7 +51,7 @@ const hash = (id: string) => {
   return h;
 };
 
-/** Which of the 18 hues a person or group colour uses, or -1 for colours from older palettes. */
+/** Which of the palette hues a person or group colour uses, or -1 for colours from older palettes. */
 export function hueOf(color: string | undefined): number {
   if (!color) return -1;
   const c = color.toUpperCase();
@@ -89,7 +83,7 @@ export function tintOf(color: string): string {
 }
 
 /**
- * Picks one of the 18 hues that is not in `taken`, and as far as possible from
+ * Picks one of the palette hues that is not in `taken`, and as far as possible from
  * the taken ones. Among equally good hues it prefers the ones used least in
  * `avoid`, then picks at random. Only when every hue is taken does it allow a
  * repeat. Both lists may hold person colours, group colours or a mix: they are
