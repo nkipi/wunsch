@@ -129,6 +129,41 @@ async function deleteClaimsOn(ctx: MutationCtx, wishId: Id<'wishes'>) {
   for (const c of rows) await ctx.db.delete(c._id);
 }
 
+/**
+ * Removes promises between `personId` and people they no longer share any
+ * group with, in both directions: their promises on those people's wishes,
+ * and those people's promises on their wishes. Otherwise a wish would stay
+ * "taken" for everyone while the giver can no longer see it or undo it.
+ */
+async function dropClaimsWithoutSharedGroup(ctx: MutationCtx, personId: Id<'people'>) {
+  let removed = 0;
+  for (const c of await ctx.db
+    .query('claims')
+    .withIndex('by_giver', (q) => q.eq('giverId', personId))
+    .collect()) {
+    const w = await ctx.db.get(c.wishId);
+    if (!w || !(await sharesGroup(ctx, personId, w.ownerId))) {
+      await ctx.db.delete(c._id);
+      removed++;
+    }
+  }
+  for (const w of await ctx.db
+    .query('wishes')
+    .withIndex('by_owner', (q) => q.eq('ownerId', personId))
+    .collect()) {
+    for (const c of await ctx.db
+      .query('claims')
+      .withIndex('by_wish', (q) => q.eq('wishId', w._id))
+      .collect()) {
+      if (!(await sharesGroup(ctx, personId, c.giverId))) {
+        await ctx.db.delete(c._id);
+        removed++;
+      }
+    }
+  }
+  return removed;
+}
+
 // ---------- reads ----------
 
 const publicPerson = (p: Doc<'people'>) => ({
@@ -195,7 +230,9 @@ export const snapshot = query({
           .first();
         if (!c) continue;
         if (!people[c.giverId]) {
-          // The giver may have left the group since; still show the wish as taken.
+          // The giver can be someone the caller doesn't share a group with
+          // (Anna and Ben share a group, Carl only shares one with Ben, and Carl
+          // promised Ben's wish); load them so the wish still shows as taken.
           const giver = await ctx.db.get(c.giverId);
           if (giver) people[giver._id] = publicPerson(giver);
         }
@@ -407,6 +444,8 @@ export const leaveGroup = mutation({
     if (!row) return;
     await ctx.db.delete(row._id);
     await deleteGroupIfEmpty(ctx, groupId);
+    // Promises still stand with people shared through another group.
+    await dropClaimsWithoutSharedGroup(ctx, me._id);
   },
 });
 

@@ -98,6 +98,61 @@ describe('Wunsch data rules', () => {
     expect(await t.query(api.data.snapshot, { token: tok('anna') })).toBeNull();
   });
 
+  test('when the giver leaves, their promise goes and the wish is free again', async () => {
+    const { t, groupId, wishId, code } = await setup();
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.leaveGroup, { token: tok('ben'), groupId: groupId as never });
+
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims).toEqual({});
+    // Carl can promise it now.
+    await t.mutation(api.data.claim, { token: tok('carl'), wishId });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBeDefined();
+  });
+
+  test('when the owner leaves, promises from people they no longer share a group with go', async () => {
+    const { t, groupId, wishId, code } = await setup();
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.leaveGroup, { token: tok('anna'), groupId: groupId as never });
+
+    // Anna joins again later: her wish starts out free.
+    await t.mutation(api.data.joinGroup, { token: tok('anna'), code });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims).toEqual({});
+  });
+
+  test('promises stay when the two people still share another group', async () => {
+    const { t, ben, groupId, wishId } = await setup();
+    const other = await t.mutation(api.data.createGroup, { token: tok('anna'), name: 'Friends' });
+    const otherCode = (await t.query(api.data.snapshot, { token: tok('anna') }))!.groups.find((g) => g.id === other)!.code;
+    await t.mutation(api.data.joinGroup, { token: tok('ben'), code: otherCode });
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code: otherCode });
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+
+    await t.mutation(api.data.leaveGroup, { token: tok('ben'), groupId: groupId as never });
+    expect((await t.query(api.data.snapshot, { token: tok('ben') }))!.claims[wishId]).toBe(ben);
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBe(ben);
+  });
+
+  test('the migration removes promises left behind by people who left before the fix', async () => {
+    const { t, groupId, wishId, ben, code } = await setup();
+    await t.mutation(api.data.joinGroup, { token: tok('carl'), code });
+    // How the data looked before: Ben left, his promise stayed.
+    await t.run(async (ctx) => {
+      await ctx.db.insert('claims', { wishId: wishId as never, giverId: ben as never });
+      const m = await ctx.db
+        .query('memberships')
+        .withIndex('by_group_person', (q) => q.eq('groupId', groupId as never).eq('personId', ben as never))
+        .unique();
+      await ctx.db.delete(m!._id);
+    });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims[wishId]).toBe(ben);
+
+    expect(await t.mutation(internal.migrations.dropOrphanClaims, {})).toEqual({ removed: 1 });
+    expect((await t.query(api.data.snapshot, { token: tok('carl') }))!.claims).toEqual({});
+    expect(await t.mutation(internal.migrations.dropOrphanClaims, {})).toEqual({ removed: 0 });
+  });
+
   test('demo data gives the new person a group with Helga and Paul', async () => {
     const t = convexTest(schema, modules);
     await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
