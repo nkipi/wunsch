@@ -11,7 +11,7 @@ import {
   useSwitchable,
   type Device,
 } from '../store';
-import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
+import { Avatar, Confirm, Done, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
 import { QrCode } from '../qr';
 import { dayAndMonth, timeAgo } from '../device';
 import type { Lang } from '../i18n';
@@ -96,9 +96,7 @@ export function Profile() {
           <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
             {t.saveName}
           </SaveButton>
-          <span className="saved" aria-live="polite">
-            {saved ? `✓ ${t.saved}` : ''}
-          </span>
+          <Done text={saved ? t.saved : null} onClose={() => setSaved(false)} />
         </div>
       </form>
 
@@ -185,9 +183,7 @@ export function Profile() {
               {t.newLink}
             </button>
           )}
-          <p className="saved" aria-live="polite">
-            {newLinkMade ? `✓ ${t.newLinkMade}` : ''}
-          </p>
+          <Done text={newLinkMade ? t.newLinkMade : null} onClose={() => setNewLinkMade(false)} />
         </div>
       </section>
 

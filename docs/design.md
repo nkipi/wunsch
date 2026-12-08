@@ -125,6 +125,15 @@ follow from that.
   A failure shows "That did not work. Please check your internet connection and try
   again." next to the action. The screen only moves on once the save worked, so
   nothing typed is lost. (#2)
+- **A save that worked says so in a green chip**, in place next to or under
+  its button (*Saved*, *New link made. The old one no longer works.*). It is
+  shaped like *You're giving this*: as tall as a button, black outline, no
+  shadow, so it can't pass for one. The tick stays in its own column on the
+  left, so wrapped text never runs under it. An × on the right (44px, just
+  the icon, like the trash on a wish card) closes it; it also goes when the
+  person changes what was saved. On phones it spans the full width, like the
+  button above it. Green here only ever means "that worked". (`Done` in
+  `src/ui.tsx`)
 - Without internet, a banner says so. Opened offline, the app shows an
   illustration and "Wunsch will open as soon as you're back online" instead of an
   empty page.

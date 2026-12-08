@@ -740,8 +740,54 @@ select.input {
   vertical-align: -0.25em;
   margin-right: 0.25em;
 }
-.saved {
+/* A save that worked (`Done`): a green chip shaped like "You're giving this",
+   as tall as a button but flat, so it can't pass for one, with an × to close it. */
+.done-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  background: var(--green);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: var(--radius);
   font-weight: 600;
+  line-height: 1.25;
+}
+/* Like the trash on a wish card: just the icon, still a 44px tap area. */
+.done-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+/* As tall as one line of text, so the tick sits level with the first line. */
+.done-body > .icon {
+  flex: none;
+  height: 1.25em;
+}
+.done-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.done-close:hover,
+.done-close:active {
+  background: var(--green-300);
+}
+.done-close .icon {
+  width: 22px;
+  height: 22px;
 }
 
 .empty {
@@ -861,11 +907,11 @@ h1 + .note,
 .new-link {
   margin-top: 1rem;
 }
-.new-link .saved {
-  margin: 0.75rem 0 0;
+.new-link .done-slot {
+  display: block;
 }
-.new-link .saved:empty {
-  margin: 0;
+.new-link .done-chip {
+  margin-top: 0.75rem;
 }
 
 /* Profile → Your devices: one flat card per device (not pressable, so no
@@ -1252,6 +1298,15 @@ h1 + .note,
     line-height: 1.25;
     padding-block: 0.6rem;
     text-wrap: balance;
+  }
+  /* Full width like the button above it; the × stays on the right. */
+  .done-slot,
+  .done-chip {
+    display: flex;
+  }
+  .done-chip {
+    width: 100%;
+    justify-content: space-between;
   }
   /* Stacked full width like the buttons under it, so centred like them too. */
   .status-row .status {
