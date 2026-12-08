@@ -190,17 +190,20 @@ follow from that.
   Every other device has an outlined red *Sign out*, which asks "Sign out
   iPhone · Safari? To use Wunsch there again, you'll need your link." with
   *No, keep it* / *Yes, sign out*. (#1)
-- **A new link is the second step of signing a device out, not a button of
-  its own.** After *Yes, sign out*, a green chip says "Mac · Chrome is signed
-  out." and the next question opens under it: "Did it have your link? Then
-  make a new one, so it can't come back. Your old link stops working; your
-  other devices stay signed in." with *No, not needed* / *Yes, make a new
-  link* (filled red, because the old link stops working for good). The
-  sign-out question has closed by then, so there is only ever one red box.
-  The section text prepares for it: "Lost a device? Sign it out here. Right
-  after, you can make a new link, so it can't come back with the old one."
-  A link forwarded by mistake shows up as a device once someone opens it, so
-  it is handled the same way. (#1)
+- **A new link is offered after signing a device out, not as a button of its
+  own.** After *Yes, sign out*, one white box appears under the list and
+  stays until a new link is made or it is closed with its ×: "Du hast ein
+  anderes Gerät abgemeldet. Falls noch jemand deinen Link haben könnte,
+  erstelle einen neuen. Der alte funktioniert dann nicht mehr. Deine anderen
+  aktiven Geräte bleiben angemeldet." ("andere Geräte" once more than one
+  is signed out) with a white *Neuen Link erstellen* button. The box already
+  says what happens, so the button acts at once: **no second question and no
+  red box.** We tried a green "signed out" chip with a red question under it;
+  it was too much. The × floats in the corner, so the text runs under it on
+  narrow phones. Once made, the box gives way to the green "New link made"
+  chip, and the new link shows in the box above at once. A link forwarded by
+  mistake shows up as a device once someone opens it, so it is handled the
+  same way. (#1)
 - **"Keep this link to yourself" is a quiet grey note** with the eye-off icon,
   under the link box. It is advice, not danger, so it is never a red callout:
   red means something gets deleted or stops working.

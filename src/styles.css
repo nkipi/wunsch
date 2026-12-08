@@ -908,11 +908,30 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
-/* Profile → Your devices: after a sign-out, "…is signed out" and the offer of a new link. (#1) */
-.after-sign-out .done-slot {
+/* Profile → Your devices: after a sign-out, a white box offering a new link. (#1) */
+.after-sign-out {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+.after-sign-out p {
+  margin: 0 0 1rem;
+}
+/* The × floats in the corner, so the text runs under it instead of in a narrow column. */
+.after-sign-out .done-close {
+  float: right;
+  margin: -0.5rem -0.5rem 0.25rem 0.5rem;
+}
+.after-sign-out .done-close:hover,
+.after-sign-out .done-close:active {
+  background: var(--neutral-100);
+}
+.new-link-done .done-slot {
   display: block;
 }
-.after-sign-out .done-chip {
+.new-link-done .done-chip {
   margin-top: 1rem;
 }
 

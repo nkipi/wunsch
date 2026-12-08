@@ -106,15 +106,14 @@ const en = {
   deviceWarning: 'Keep this link to yourself. Anyone who opens it can use Wunsch as you.',
   deviceLinkInvalid: 'This link does not work any more. Open Profile on your other device and copy a new one.',
   saveName: 'Save name',
-  deviceSignedOut: (device: string) => `${device} is signed out.`,
-  earlierSignedOut: 'Devices from before are signed out.',
-  newLinkAfterSignOut:
-    "Did it have your link? Then make a new one, so it can't come back. Your old link stops working; your other devices stay signed in.",
-  noNewLink: 'No, not needed',
-  yesNewLink: 'Yes, make a new link',
   newLinkMade: 'New link made. The old one no longer works.',
   devicesTitle: 'Your devices',
-  devicesText: "Lost a device? Sign it out here. Right after, you can make a new link, so it can't come back with the old one.",
+  devicesText: 'Lost a device? Sign it out here.',
+  signedOutOne:
+    'You signed out another device. If someone else could still have your link, make a new one. The old one will stop working. Your other active devices stay signed in.',
+  signedOutMany:
+    'You signed out other devices. If someone else could still have your link, make a new one. The old one will stop working. Your other active devices stay signed in.',
+  newLink: 'Make a new link',
   thisDevice: 'This device',
   someDevice: 'A device',
   earlierDevices: 'Devices from before',
@@ -258,15 +257,14 @@ const de: Dict = {
   deviceWarning: 'Behalte diesen Link für dich. Wer ihn öffnet, kann Wunsch in deinem Namen nutzen.',
   deviceLinkInvalid: 'Dieser Link funktioniert nicht mehr. Öffne das Profil auf deinem anderen Gerät und kopiere einen neuen.',
   saveName: 'Namen speichern',
-  deviceSignedOut: (device) => `${device} ist abgemeldet.`,
-  earlierSignedOut: 'Geräte von früher sind abgemeldet.',
-  newLinkAfterSignOut:
-    'War dein Link darauf? Dann erstelle einen neuen, damit es nicht zurückkommt. Dein alter Link funktioniert dann nicht mehr, deine anderen Geräte bleiben angemeldet.',
-  noNewLink: 'Nein, nicht nötig',
-  yesNewLink: 'Ja, neuen Link erstellen',
   newLinkMade: 'Neuer Link erstellt. Der alte funktioniert nicht mehr.',
   devicesTitle: 'Deine Geräte',
-  devicesText: 'Gerät verloren? Melde es hier ab. Danach kannst du gleich einen neuen Link erstellen, damit es mit dem alten nicht zurückkommt.',
+  devicesText: 'Gerät verloren? Melde es hier ab.',
+  signedOutOne:
+    'Du hast ein anderes Gerät abgemeldet. Falls noch jemand deinen Link haben könnte, erstelle einen neuen. Der alte funktioniert dann nicht mehr. Deine anderen aktiven Geräte bleiben angemeldet.',
+  signedOutMany:
+    'Du hast andere Geräte abgemeldet. Falls noch jemand deinen Link haben könnte, erstelle einen neuen. Der alte funktioniert dann nicht mehr. Deine anderen aktiven Geräte bleiben angemeldet.',
+  newLink: 'Neuen Link erstellen',
   thisDevice: 'Dieses Gerät',
   someDevice: 'Ein Gerät',
   earlierDevices: 'Geräte von früher',
