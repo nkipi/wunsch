@@ -173,9 +173,10 @@ follow from that.
   is fine. A device already signed in as that person stays the same device.
   Nobody notices any of this. (#31)
 - **Profile has no bordered cards.** *Use on another device* is a plain
-  section with a heading, like *Your name* and *Language*; only the secret
-  link inside it keeps its dashed frame. (The invite on a group page is still
-  a card.)
+  section with a heading, like *Your name* and *Language*. The hidden QR code
+  and link inside it sit in a box with a solid black frame; only the link
+  itself has a dashed one, because a dashed line marks text to copy. (The
+  invite on a group page is still a card.)
 - **Profile → Your devices**, its own section under *Use on another device*,
   lists them as flat cards: a name made from the browser (*iPhone · Safari*,
   *Mac · Chrome*; brand names, the same in both languages) and *Last used

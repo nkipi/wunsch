@@ -1254,7 +1254,8 @@ h1 + .note,
   overflow: hidden;
   padding: 3.75rem 1rem 0.25rem;
   background: var(--paper);
-  border: 2px dashed var(--ink);
+  /* A solid frame; only the link inside it has the dashed one. */
+  border: var(--line);
   border-radius: var(--radius);
 }
 .secret .invite-url {
