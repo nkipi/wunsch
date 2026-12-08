@@ -50,6 +50,12 @@ export default defineSchema({
      * have bought already. It goes for good once the promise goes.
      */
     deletedAt: v.optional(v.number()),
+    /**
+     * Set when the owner marked the wish as received. It leaves the group's
+     * lists and waits in the owner's "Received" section. If someone had
+     * promised it, their promise stays, so they see the owner got it. (#34)
+     */
+    receivedAt: v.optional(v.number()),
   }).index('by_owner', ['ownerId']),
 
   groups: defineTable({

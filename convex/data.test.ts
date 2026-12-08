@@ -468,6 +468,79 @@ describe('deleting a promised wish', () => {
   });
 });
 
+describe('receiving a wish (#34)', () => {
+  async function received(promisedBy?: string) {
+    const s = await setup();
+    await s.t.mutation(api.data.joinGroup, { token: tok('carl'), code: s.code });
+    if (promisedBy) await s.t.mutation(api.data.claim, { token: tok(promisedBy), wishId: s.wishId });
+    await s.t.mutation(api.data.markReceived, { token: tok('anna'), id: s.wishId });
+    const view = (who: string) => s.t.query(api.data.snapshot, { token: tok(who) });
+    return { ...s, view };
+  }
+
+  test('the owner keeps it, marked received; it leaves the group, and nobody can promise it', async () => {
+    const { t, wishId, view } = await received();
+    const anna = (await view('anna'))!;
+    expect(anna.wishes[0]).toMatchObject({ id: wishId, received: true, deleted: false });
+    expect(anna.claims).toEqual({});
+    expect((await view('ben'))!.wishes).toEqual([]);
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    expect(await t.run(async (ctx) => ctx.db.query('claims').collect())).toEqual([]);
+  });
+
+  test('the giver still sees it, marked received; the rest of the group does not', async () => {
+    const { wishId, ben, view } = await received('ben');
+    const benView = (await view('ben'))!;
+    expect(benView.wishes[0]).toMatchObject({ id: wishId, received: true });
+    expect(benView.claims[wishId]).toBe(ben);
+    expect((await view('carl'))!.wishes).toEqual([]);
+    // The owner still never learns it was promised.
+    expect((await view('anna'))!.claims).toEqual({});
+  });
+
+  test('when the giver lets it go, only the promise goes: the owner keeps the wish', async () => {
+    const { t, wishId, view } = await received('ben');
+    await t.mutation(api.data.unclaim, { token: tok('ben'), wishId });
+    expect((await view('ben'))!.wishes).toEqual([]);
+    expect((await view('anna'))!.wishes[0]).toMatchObject({ id: wishId, received: true });
+  });
+
+  test('putting it back returns it to the list as it was, promise included', async () => {
+    const { t, wishId, ben, view } = await received('ben');
+    await t.mutation(api.data.putBackWish, { token: tok('anna'), id: wishId });
+    expect((await view('anna'))!.wishes[0]).toMatchObject({ received: false });
+    const carl = (await view('carl'))!;
+    expect(carl.wishes[0]).toMatchObject({ id: wishId, received: false });
+    expect(carl.claims[wishId]).toBe(ben);
+  });
+
+  test('only the owner can mark it received or put it back, and a received wish cannot be edited', async () => {
+    const { t, wishId } = await setup();
+    const view = (who: string) => t.query(api.data.snapshot, { token: tok(who) });
+    await t.mutation(api.data.markReceived, { token: tok('ben'), id: wishId });
+    expect((await view('anna'))!.wishes[0].received).toBe(false);
+    await t.mutation(api.data.markReceived, { token: tok('anna'), id: wishId });
+    await t.mutation(api.data.putBackWish, { token: tok('ben'), id: wishId });
+    await t.mutation(api.data.updateWish, { token: tok('anna'), id: wishId, title: 'Other', details: '', link: '' });
+    expect((await view('anna'))!.wishes[0]).toMatchObject({ title: 'Book', received: true });
+  });
+
+  test('a received wish the owner deletes stays for its giver, still marked received', async () => {
+    const { t, wishId, view } = await received('ben');
+    await t.mutation(api.data.removeWish, { token: tok('anna'), id: wishId });
+    expect((await view('anna'))!.wishes).toEqual([]);
+    expect((await view('ben'))!.wishes[0]).toMatchObject({ received: true, deleted: true });
+    await t.mutation(api.data.unclaim, { token: tok('ben'), wishId });
+    expect(await t.run(async (ctx) => ctx.db.get(wishId))).toBeNull();
+  });
+
+  test('wishes on the list are never marked received', async () => {
+    const { t, wishId } = await setup();
+    const view = (await t.query(api.data.snapshot, { token: tok('ben') }))!;
+    expect(view.wishes.find((w) => w.id === wishId)!.received).toBe(false);
+  });
+});
+
 describe('colours', () => {
   async function colorsInGroup(t: ReturnType<typeof convexTest>, token: string) {
     const view = await t.query(api.data.snapshot, { token });

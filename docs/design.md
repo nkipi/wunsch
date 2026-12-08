@@ -61,11 +61,18 @@ follow from that.
   white text and flat, so they can't be mistaken for a button.
 - **Destructive** actions are red: **outlined red opens the question, filled red
   does it.** *Leave group* and *Reset all data* are outlined red buttons (white
-  fill, red border, text and shadow); a wish card uses a red trash icon instead.
+  fill, red border, text and shadow); on a wish card, delete is an outlined red
+  icon button (trash).
   The *Yes, …* answer is filled red with white text. Both use the same red
   (red 700, 9.1:1 against white), and like every button they only lift on hover,
   without changing colour. No yellow button ever deletes, leaves or
   resets. (#22, #30)
+- **Good news is green, the same way**: *Gift received* is an outlined green
+  icon button, its question sits in a pale green box (green 100) and *Yes, got
+  it* is filled green. The button's border, icon and shadow and the filled
+  *Yes* use the same green, green 700, as delete and *Yes, delete* share red
+  700; white text on it is 8.1:1. Green only ever means "that worked" or "you
+  got it", never a plain action. (#34)
 - **Several yellow buttons on one screen are fine** when they belong to different
   actions (*Save name* and *Copy link* on Profile) or one action repeats on each
   item in a list (*I'll give this* on every wish). One decision never gets two
@@ -77,11 +84,12 @@ follow from that.
 
 - **Underline means link.** Links go somewhere; buttons do something and always
   look like buttons (border, hard shadow, they move when pressed). (#30)
-- Every button is one of four kinds, defined in `src/styles.css` with all their
+- Every button is one of five kinds, defined in `src/styles.css` with all their
   states (hover, pressed, focus, disabled, saving): **yellow** `btn-primary` for
   the action, **white** `btn-secondary` for the other choice (*No, …*, *Share
-  link*, *Undo*), **filled red** `btn-danger` and **outlined red**
-  `btn-danger-outline`. (#30)
+  link*, *Undo*), **filled red** `btn-danger`, **outlined red**
+  `btn-danger-outline`, and **filled green** `btn-success`, only for saying yes
+  to good news (*Yes, got it*). (#30, #34)
 - **Labels say what happens**, in one to three words: *Make my wish list*, *Add
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
   own. The one exception is *Undo* (*Rückgängig*) for taking back a promise:
@@ -122,6 +130,11 @@ follow from that.
   schenke es* / *Ja, rückgängig*). The giver may have bought the gift already,
   and a freed wish can be promised by someone else. Questions are asked
   positively, never "Not …?". (#23)
+- **Marking a gift received asks first**, in green: "Already got it? Then
+  we'll take it off your list, so nobody gives it twice." (*Schon bekommen?
+  Dann nehmen wir den Wunsch von deiner Liste, damit ihn niemand doppelt
+  schenkt.*) with *No, not yet* / *Yes,
+  got it* (*Nein, noch nicht* / *Ja, bekommen*). (#34)
 
 ### Saving
 
@@ -141,16 +154,36 @@ follow from that.
   Tick, first line and × share one centre line. The × (44px, just the icon,
   like the trash on a wish card) closes it; it also goes when the
   person changes what was saved. On phones it spans the full width, like the
-  button above it. Green here only ever means "that worked". (`Done` in
-  `src/ui.tsx`)
+  button above it. Green only ever means "that worked" (or, on a wish card,
+  "you got it", #34). (`Done` in `src/ui.tsx`)
 - Without internet, a banner says so. Opened offline, the app shows an
   illustration and "Wunsch will open as soon as you're back online" instead of an
   empty page.
 
 ### Smaller patterns
 
-- Wish cards have their actions on the right: edit (outlined pencil) and delete
-  (red trash, no border).
+- **Wish cards have three icon buttons**, all the same 52px outlined shape with
+  a hard shadow, in this order: *Gift received* (green gift), edit (black
+  pencil), delete (red trash). Delete stays last. Each says its name in
+  `aria-label` and `title`. While a button's question is open, it stays pressed
+  in, so it's clear which card is asking. On wider screens they sit on the
+  right of the card; **at 480px and narrower they move into a row under the
+  wish, at the bottom right**, so the title keeps the full width. (#34)
+- **A received gift leaves the group's lists** and moves to a page of its own,
+  *Received* (*Bekommen*, `/wishes/received`). On *Wishes*, under the list, a
+  linked card like a group or person card opens it: the title *Received* and
+  *1 gift* under it, with a chevron. It only shows while there is something
+  received. We tried a section with a *Show 2 received gifts* button; the
+  extra button felt like a step too many. On the page each card is grey and
+  dashed, with *Put back on my list* (white, acts at once: nothing is lost)
+  and *Delete wish* (outlined red, asks first) side by side; on phones they
+  stack, full width, in that order. A received wish can't be edited; put it
+  back first. If someone had promised it, they keep it on the same grey
+  dashed card as a deleted wish: "Anna got this gift. You were going to give
+  it." with *Delete* ("Delete it for you? Then it is gone from here."). The
+  owner still never learns it was promised, and the rest of the group simply
+  stops seeing it. Your own wish count on a group page leaves received gifts
+  out, like everyone else's. (#34)
 - **A name is renamed where it is shown.** The group name has a small outlined
   pencil after it (44px, labelled *Rename group*). It turns the heading into a
   large text field in the same place, with *Cancel* and *Save name* under it,

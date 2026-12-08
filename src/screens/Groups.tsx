@@ -157,7 +157,7 @@ export function GroupDetail({ id }: { id: string }) {
                 {s.people[s.me!].name} <span className="tag">{t.you}</span>
               </span>
               <span className="card-meta">
-                {t.wishCount(wishesOf(s, s.me!).length)}
+                {t.wishCount(liveWishCount(s, s.me!))}
               </span>
             </span>
             <Icon name="chevron" />
@@ -369,11 +369,12 @@ export function PersonWishes({
       ) : (
         <ul className="cards">
           {list.map((w) => {
-            if (w.deleted) {
+            // Only sent to me because I promised it: the owner got it, or deleted it.
+            if (w.deleted || w.received) {
               return (
                 <li key={w.id} className="card card-deleted">
                   <WishBody wish={w} />
-                  <LetGoButton wishId={w.id} title={w.title} ownerName={person.name} />
+                  <LetGoButton wishId={w.id} title={w.title} ownerName={person.name} received={w.received} />
                 </li>
               );
             }
@@ -475,21 +476,40 @@ function UnclaimButton({ wishId }: { wishId: string }) {
 }
 
 /**
- * A wish the owner deleted after you promised it. It stays here so you know
- * what happened to a gift you may have bought, until you delete it too. (#23)
+ * A wish the owner deleted, or marked as received, after you promised it. It
+ * stays here so you know what happened to a gift you may have bought, until
+ * you delete it too. (#23, #34)
  */
-function LetGoButton({ wishId, title, ownerName }: { wishId: string; title: string; ownerName: string }) {
+function LetGoButton({
+  wishId,
+  title,
+  ownerName,
+  received,
+}: {
+  wishId: string;
+  title: string;
+  ownerName: string;
+  received: boolean;
+}) {
   const t = useT();
   const [asking, setAsking] = useState(false);
   const { busy, failed, save, clearFailed } = useSave();
   return (
     <>
       <p className="status status-deleted">
-        <Icon name="trash" /> {t.ownerDeleted(ownerName)}
+        {received ? (
+          <>
+            <Icon name="gift" /> {t.ownerReceived(ownerName)}
+          </>
+        ) : (
+          <>
+            <Icon name="trash" /> {t.ownerDeleted(ownerName)}
+          </>
+        )}
       </p>
       {asking ? (
         <Confirm
-          text={t.deleteForMeConfirm}
+          text={received ? t.deleteReceivedConfirm : t.deleteForMeConfirm}
           yes={t.yesDelete}
           yesBusy={t.deleting}
           no={t.noKeep}
