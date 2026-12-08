@@ -456,16 +456,21 @@ select.input {
   border: var(--line);
   border-radius: var(--radius);
 }
-.inline-add-row {
+/* A field with its button beside it (adding a wish or group, your name on
+   Profile); on phones the button goes under the field, full width. */
+.inline-add-row,
+.input-row {
   display: flex;
   gap: 0.75rem;
 }
-.inline-add-row .input {
+.inline-add-row .input,
+.input-row .input {
   flex: 1;
   min-width: 0;
 }
 @media (max-width: 480px) {
-  .inline-add-row {
+  .inline-add-row,
+  .input-row {
     flex-direction: column;
   }
 }
@@ -919,10 +924,12 @@ h1 + .note,
 .after-sign-out p {
   margin: 0 0 1rem;
 }
-.new-link-done .done-slot {
+.new-link-done .done-slot,
+.saved-below .done-slot {
   display: block;
 }
-.new-link-done .done-chip {
+.new-link-done .done-chip,
+.saved-below .done-chip {
   margin-top: 1rem;
 }
 

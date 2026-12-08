@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import {
   deviceLink,
   makeNewDeviceLink,
@@ -28,6 +28,8 @@ export function Profile() {
   const t = useT();
   const s = useStore();
   const current = s.people[s.me!];
+  const nameId = useId();
+  const nameErrId = useId();
   const [name, setValue] = useState(current.name);
   const [error, setError] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -73,12 +75,17 @@ export function Profile() {
       <p className="lead">{t.deviceNote}</p>
 
       <form onSubmit={submit} noValidate className="section">
-        <label className="field">
-          <span className="section-title">{t.yourName}</span>
+        <label className="section-title" htmlFor={nameId}>
+          {t.yourName}
+        </label>
+        {/* One field and its button: side by side, stacked on phones. */}
+        <div className="input-row">
           <input
+            id={nameId}
             className="input"
             placeholder={t.namePlaceholder}
             aria-invalid={error}
+            aria-describedby={error ? nameErrId : undefined}
             value={name}
             onChange={(e) => {
               setValue(e.target.value);
@@ -86,13 +93,17 @@ export function Profile() {
               setSaved(false);
             }}
           />
-          {error && <span className="error">{t.nameMissing}</span>}
-        </label>
-        {naming.failed && <SaveError />}
-        <div className="actions">
           <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
             {t.saveName}
           </SaveButton>
+        </div>
+        {error && (
+          <p className="error" id={nameErrId}>
+            {t.nameMissing}
+          </p>
+        )}
+        {naming.failed && <SaveError />}
+        <div className="saved-below">
           <Done text={saved ? t.saved : null} onClose={() => setSaved(false)} />
         </div>
       </form>

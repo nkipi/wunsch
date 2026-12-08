@@ -102,6 +102,9 @@ follow from that.
   down the left edge of the fields, so a button pushed to the right feels cut off
   from the form. Today's longer form, adding or editing a wish, has one full-width
   button under the fields.
+- **One field and its button** (adding a wish or a group, your name on Profile):
+  the button sits **right of the field**, on the same line (`.input-row`). On
+  phones up to 480px it goes under the field, full width, like every button.
 
 ### Confirming
 
