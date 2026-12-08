@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import {
   claim,
   claimFor,
@@ -6,6 +6,7 @@ import {
   groupColor,
   groupsOf,
   leaveGroup,
+  renameGroup,
   liveWishCount,
   personColor,
   sharesGroup,
@@ -145,11 +146,11 @@ export function GroupDetail({ id }: { id: string }) {
   return (
     <main className="page">
       <BackLink to="/groups" label={t.groupsTitle} />
-      <h1>{group.name}</h1>
+      <GroupTitle groupId={group.id} name={group.name} />
 
       <ul className="cards">
         <li>
-          <Link to="/wishes" className="card card-link">
+          <Link to="/wishes" className="card card-link card-person">
             <Avatar person={s.people[s.me!]} />
             <span className="card-body">
               <span className="card-title">
@@ -166,7 +167,7 @@ export function GroupDetail({ id }: { id: string }) {
           <li key={pid}>
             <Link
               to={`/groups/${group.id}/people/${pid}`}
-              className="card card-link"
+              className="card card-link card-person"
             >
               {s.people[pid] && <Avatar person={s.people[pid]} />}
               <span className="card-body">
@@ -211,6 +212,112 @@ export function GroupDetail({ id }: { id: string }) {
         )}
       </div>
     </main>
+  );
+}
+
+/**
+ * The group's name, with a small pencil next to it. The pencil turns the
+ * heading into a text field in the same place, so people rename the group
+ * where they see its name. Enter saves, Escape cancels. (#27)
+ */
+function GroupTitle({ groupId, name }: { groupId: string; name: string }) {
+  const t = useT();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [missing, setMissing] = useState(false);
+  const { busy, failed, save, clearFailed } = useSave();
+  const input = useRef<HTMLInputElement>(null);
+  const pencil = useRef<HTMLButtonElement>(null);
+  // Focus goes back to the pencil after closing, not to the top of the page.
+  const refocus = useRef(false);
+
+  useEffect(() => {
+    if (editing) input.current?.select();
+    else if (refocus.current) {
+      refocus.current = false;
+      pencil.current?.focus();
+    }
+  }, [editing]);
+
+  function open() {
+    setValue(name);
+    setMissing(false);
+    clearFailed();
+    setEditing(true);
+  }
+
+  function close() {
+    refocus.current = true;
+    setEditing(false);
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!value.trim()) {
+      setMissing(true);
+      input.current?.focus();
+      return;
+    }
+    if (value.trim() === name) return close();
+    if (await save(() => renameGroup(groupId, value))) close();
+  }
+
+  if (!editing) {
+    return (
+      <div className="title-row">
+        <h1>{name}</h1>
+        <button
+          ref={pencil}
+          type="button"
+          className="icon-btn icon-btn-sm"
+          aria-label={`${t.renameGroup}: ${name}`}
+          title={t.renameGroup}
+          onClick={open}
+        >
+          <Icon name="pencil" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="title-edit" onSubmit={submit} noValidate>
+      <label className="sr-only" htmlFor="group-name">
+        {t.groupNameLabel}
+      </label>
+      <input
+        ref={input}
+        id="group-name"
+        className="input input-title"
+        value={value}
+        maxLength={80}
+        placeholder={t.groupPlaceholder}
+        aria-invalid={missing}
+        aria-describedby={missing ? "group-name-error" : undefined}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setMissing(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && !busy) close();
+        }}
+      />
+      {missing && (
+        <p className="error" id="group-name-error">
+          {t.groupMissing}
+        </p>
+      )}
+      {/* Short form: the other choice first, the main action last, on the right. */}
+      <div className="row">
+        <button type="button" className="btn btn-secondary" onClick={close} disabled={busy}>
+          {t.cancel}
+        </button>
+        <SaveButton type="submit" busy={busy} busyLabel={t.saving}>
+          {t.saveName}
+        </SaveButton>
+      </div>
+      {failed && <SaveError />}
+    </form>
   );
 }
 

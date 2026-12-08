@@ -448,6 +448,18 @@ export const createGroup = mutation({
   },
 });
 
+/** Any member can rename the group, to fix a typo or reuse it for a new occasion. (#27) */
+export const renameGroup = mutation({
+  args: { token: v.string(), groupId: v.id('groups'), name: v.string() },
+  handler: async (ctx, { token, groupId, name }) => {
+    const me = await requireMe(ctx, token);
+    if (!(await isMember(ctx, groupId, me._id))) throw new Error('Not a member of this group');
+    const n = clean(name, 80);
+    if (!n) throw new Error('Name missing');
+    await ctx.db.patch(groupId, { name: n });
+  },
+});
+
 export const joinGroup = mutation({
   args: { token: v.string(), code: v.string() },
   handler: async (ctx, { token, code }) => {
