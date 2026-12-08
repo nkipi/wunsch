@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Icon, SaveError, useSave } from '../ui';
+import { Icon, SaveButton, SaveError, useSave } from '../ui';
 
 /**
  * One field + one button. The placeholder says what to do; the button says what
@@ -8,12 +8,15 @@ import { Icon, SaveError, useSave } from '../ui';
 export function InlineAdd({
   placeholder,
   button,
+  busyButton,
   missing,
   label,
   onAdd,
 }: {
   placeholder: string;
   button: string;
+  /** What the button says while saving: "Creating…". */
+  busyButton: string;
   missing: string;
   /** Read by screen readers only. */
   label: string;
@@ -49,9 +52,9 @@ export function InlineAdd({
             setError(false);
           }}
         />
-        <button type="submit" className="btn btn-primary" disabled={busy}>
+        <SaveButton type="submit" busy={busy} busyLabel={busyButton}>
           <Icon name="plus" /> {button}
-        </button>
+        </SaveButton>
       </div>
       {error && (
         <p className="error" id={errId}>

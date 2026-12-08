@@ -19,6 +19,7 @@ import {
   Icon,
   Link,
   LinkActions,
+  SaveButton,
   SaveError,
   go,
   selectText,
@@ -39,7 +40,8 @@ export function GroupList() {
     <InlineAdd
       label={t.groupPlaceholder}
       placeholder={t.groupPlaceholder}
-      button={t.create}
+      button={t.createGroup}
+      busyButton={t.creating}
       missing={t.groupMissing}
       onAdd={async (name) => {
         const id = await createGroup(name);
@@ -185,6 +187,7 @@ export function GroupDetail({ id }: { id: string }) {
           <Confirm
             text={t.leaveConfirm}
             yes={t.yesLeave}
+            yesBusy={t.leaving}
             no={t.noStay}
             busy={leave.busy}
             failed={leave.failed}
@@ -196,7 +199,7 @@ export function GroupDetail({ id }: { id: string }) {
         ) : (
           <button
             type="button"
-            className="btn btn-quiet btn-danger"
+            className="btn btn-danger-outline"
             onClick={() => {
               leave.clearFailed();
               setLeaving(true);
@@ -269,7 +272,7 @@ export function PersonWishes({
               >
                 <WishBody wish={w} />
                 {!taken && <ClaimButton wishId={w.id} />}
-                {mine && <UndoClaim wishId={w.id} />}
+                {mine && <UnclaimButton wishId={w.id} />}
                 {taken && !mine && (
                   <span className="status">
                     {giver ? (
@@ -298,22 +301,17 @@ function ClaimButton({ wishId }: { wishId: string }) {
   return (
     <>
       <div className="row">
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={busy}
-          onClick={() => save(() => claim(wishId))}
-        >
+        <SaveButton busy={busy} busyLabel={t.saving} onClick={() => save(() => claim(wishId))}>
           <Icon name="gift" /> {t.claim}
-        </button>
+        </SaveButton>
       </div>
       {failed && <SaveError />}
     </>
   );
 }
 
-/** "You're giving this" with Undo. */
-function UndoClaim({ wishId }: { wishId: string }) {
+/** "You're giving this", with "I won't give this" to take the promise back. */
+function UnclaimButton({ wishId }: { wishId: string }) {
   const t = useT();
   const { busy, failed, save } = useSave();
   return (
@@ -322,14 +320,14 @@ function UndoClaim({ wishId }: { wishId: string }) {
         <span className="status status-mine">
           <Icon name="check" /> {t.youGive}
         </span>
-        <button
-          type="button"
-          className="btn btn-quiet"
-          disabled={busy}
+        <SaveButton
+          className="btn btn-secondary"
+          busy={busy}
+          busyLabel={t.saving}
           onClick={() => save(() => unclaim(wishId))}
         >
-          {t.undo}
-        </button>
+          {t.unclaim}
+        </SaveButton>
       </div>
       {failed && <SaveError />}
     </>

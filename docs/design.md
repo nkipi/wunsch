@@ -48,9 +48,33 @@ follow from that.
   selected or decorative is yellow. (#6)
 - **Selected** things (active tab, chosen language, the "You" tag) are black with
   white text and flat, so they can't be mistaken for a button.
-- **Destructive** actions are red: the button that opens the question is red text
-  without a border (or a red trash icon), and the button that does it is filled
-  red. No yellow button ever deletes, leaves or resets. (#22)
+- **Destructive** actions are red: **outlined red opens the question, filled red
+  does it.** *Leave group* and *Reset all data* are outlined red buttons (white
+  fill, red border, text and shadow); a wish card uses a red trash icon instead.
+  The *Yes, …* answer is filled red with white text. Both use the same red
+  (red 700, 9.1:1 against white), and like every button they only lift on hover,
+  without changing colour. No yellow button ever deletes, leaves or
+  resets. (#22, #30)
+- **Several yellow buttons on one screen are fine** when they belong to different
+  actions (*Save name* and *Copy link* on Profile) or one action repeats on each
+  item in a list (*I'll give this* on every wish). One decision never gets two
+  yellow choices. (#30)
+- **Disabled is grey**: grey fill, border and shadow, with readable grey text
+  (6.3:1), so it can't pass for a pale action. It doesn't move. (#30)
+
+### Buttons and links
+
+- **Underline means link.** Links go somewhere; buttons do something and always
+  look like buttons (border, hard shadow, they move when pressed). (#30)
+- Every button is one of four kinds, defined in `src/styles.css` with all their
+  states (hover, pressed, focus, disabled, saving): **yellow** `btn-primary` for
+  the action, **white** `btn-secondary` for the other choice (*No, …*, *Share
+  link*, *I won't give this*), **filled red** `btn-danger` and **outlined red**
+  `btn-danger-outline`. (#30)
+- **Labels say what happens**, in one to three words: *Make my wish list*, *Add
+  wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
+  own. Taking back a promise is *I won't give this*, the pair of *I'll give
+  this*. (#30)
 
 ### Where the main button goes
 
@@ -75,8 +99,10 @@ follow from that.
 
 ### Saving
 
-- Every save waits for the server. Its button is disabled meanwhile, and a
-  failure shows "That did not work. Please check your internet connection and try
+- Every save waits for the server. Meanwhile its button **says what is going
+  on** (*Saving…*, *Adding…*, *Deleting…*, *One moment…*), keeps its colour and
+  its width, and waits; screen readers hear the new label once (`SaveButton`).
+  A failure shows "That did not work. Please check your internet connection and try
   again." next to the action. The screen only moves on once the save worked, so
   nothing typed is lost. (#2)
 - Without internet, a banner says so. Opened offline, the app shows an
@@ -126,7 +152,7 @@ follow from that.
 
 - Adding a wish in steps: name in the list, then details, then the shop link.
   (#12)
-- Asking before *Undo* on a gift you promised, and keeping a deleted wish for its
+- Asking before *I won't give this* on a gift you promised, and keeping a deleted wish for its
   giver. (#23)
 - How people get their account back after losing their device. (#4)
 - Cancelling a leaked personal link: the UX is to be agreed first. (#1)

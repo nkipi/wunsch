@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
-import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveError, go, selectText, useSave, useT } from '../ui';
+import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
 import { QrCode } from '../qr';
 
 /**
@@ -77,9 +77,9 @@ export function Profile() {
         </label>
         {naming.failed && <SaveError />}
         <div className="actions">
-          <button type="submit" className="btn btn-primary" disabled={naming.busy}>
-            {t.save}
-          </button>
+          <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
+            {t.saveName}
+          </SaveButton>
           <span className="saved" aria-live="polite">
             {saved ? `✓ ${t.saved}` : ''}
           </span>
@@ -160,6 +160,7 @@ export function Profile() {
               <Confirm
                 text={t.resetConfirm}
                 yes={t.yesReset}
+                yesBusy={t.resetting}
                 no={t.noKeepAll}
                 busy={reset.busy}
                 failed={reset.failed}
@@ -169,7 +170,7 @@ export function Profile() {
                 onNo={() => setResetting(false)}
               />
             ) : (
-              <button type="button" className="btn btn-quiet btn-danger" onClick={() => setResetting(true)}>
+              <button type="button" className="btn btn-danger-outline" onClick={() => setResetting(true)}>
                 {t.resetData}
               </button>
             )}

@@ -303,35 +303,74 @@ a {
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--ink);
 }
+/*
+ * Variants. Each one has the states of .btn: hover lifts it, active presses it
+ * in, focus shows the blue ring, disabled is grey, saving keeps its colour.
+ *   .btn-primary         yellow: the action
+ *   .btn-secondary       white: the other choice ("No, …", Share link, I won't give this)
+ *   .btn-danger          filled red: does the destructive thing ("Yes, delete")
+ *   .btn-danger-outline  outlined red: opens the destructive question ("Leave group")
+ * Only links are underlined; a button never is.
+ */
 .btn-primary {
   background: var(--gold);
 }
-.btn-quiet {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  background: none;
-  color: var(--stone);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.btn-secondary {
+  background: var(--card);
 }
-.btn-quiet:hover,
-.btn-quiet:active {
-  transform: none;
-  box-shadow: none;
-  color: var(--ink);
+/* Filled red and outlined red share one red, red 700: 9.1:1 against white either way (AAA). */
+.btn-danger {
+  background: var(--red-700);
+  color: #fff;
 }
-/* Filled red: the "yes" of a destructive confirmation. Black text: 6.3:1 on red 500 (white would be 3.4:1). */
-.btn-danger:not(.btn-quiet) {
-  background: var(--red-500);
+/* Outlined red: white fill, red border, text and shadow. Like every .btn, hover only lifts it. */
+.btn-danger-outline {
+  background: var(--card);
+  border-color: var(--red-700);
+  color: var(--red-700);
+  box-shadow: 3px 3px 0 var(--red-700);
 }
+.btn-danger-outline:hover {
+  box-shadow: 4px 4px 0 var(--red-700);
+}
+.btn-danger-outline:active {
+  box-shadow: 0 0 0 var(--red-700);
+}
+
+/* Disabled or saving: it doesn't move. */
 .btn:disabled {
   cursor: default;
-  opacity: 0.55;
   transform: none;
   box-shadow: var(--shadow-sm);
+}
+/* Disabled: grey all over, so it can't pass for a pale action. Neutral 700 on neutral 200 is 6.3:1. */
+.btn:disabled:not([aria-busy='true']) {
+  background: var(--neutral-200);
+  border-color: var(--neutral-500);
+  color: var(--neutral-700);
+  box-shadow: 3px 3px 0 var(--neutral-500);
+}
+/* Saving: keeps its colour and says what is going on (SaveButton). */
+.btn[aria-busy='true'] {
+  cursor: progress;
+}
+/* Both labels share one grid cell, so the button keeps the width of the longer one. */
+.btn-label {
+  display: grid;
+}
+.btn-label > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-label-busy,
+.btn[aria-busy='true'] .btn-label-idle {
+  visibility: hidden;
+}
+.btn[aria-busy='true'] .btn-label-busy {
+  visibility: visible;
 }
 .btn-block {
   width: 100%;
@@ -797,14 +836,6 @@ h1 + .note,
   gap: 1rem;
 }
 
-/* Destructive text buttons: red, still no border or fill. */
-.btn-quiet.btn-danger {
-  color: var(--danger);
-}
-.btn-quiet.btn-danger:hover {
-  color: var(--danger-strong);
-}
-
 /*
  * Logo badge drifts slowly through every hue, always as light as the main
  * yellow. Each stop is the yellow's OKLCH lightness (0.846) with only the hue
@@ -901,7 +932,7 @@ h1 + .note,
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--ink);
 }
-/* Delete: red icon, no border or fill, like the other destructive actions. */
+/* Delete on a wish card: red trash icon, no border or fill. */
 .icon-btn-danger {
   border-color: transparent;
   background: none;
@@ -1040,6 +1071,12 @@ h1 + .note,
   font: 600 0.95rem var(--font);
   color: var(--ink);
   cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms;
+}
+/* Lifts on hover and presses in, like every button, scaled to its smaller shadow. */
+.reveal:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 .reveal:active {
   transform: translate(2px, 2px);

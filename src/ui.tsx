@@ -107,6 +107,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
 export function Confirm({
   text,
   yes,
+  yesBusy,
   no,
   onYes,
   onNo,
@@ -115,10 +116,12 @@ export function Confirm({
 }: {
   text: string;
   yes: string;
+  /** What "yes" says while it is saving: "Deleting…". */
+  yesBusy: string;
   no: string;
   onYes: () => void;
   onNo: () => void;
-  /** While saving: both buttons wait. */
+  /** While saving: both buttons wait, and "yes" says what is happening. */
   busy?: boolean;
   /** Saving failed: the question stays, with the error under it, so the person can try again. */
   failed?: boolean;
@@ -131,9 +134,9 @@ export function Confirm({
         <button type="button" className="btn btn-secondary" onClick={onNo} disabled={busy}>
           {no}
         </button>
-        <button type="button" className="btn btn-danger" onClick={onYes} disabled={busy}>
+        <SaveButton className="btn btn-danger" busy={busy} busyLabel={yesBusy} onClick={onYes}>
           {yes}
-        </button>
+        </SaveButton>
       </div>
       {failed && <SaveError />}
     </div>
@@ -172,6 +175,41 @@ export function useSave() {
   }
 
   return { busy, failed, save, clearFailed: () => setFailed(false) };
+}
+
+/**
+ * The button that starts a save. While `busy` it waits and says what is going
+ * on ("Saving…"). Both labels sit in the same spot, so the button is as wide
+ * as the longer one and nothing jumps. Screen readers hear the new label once.
+ */
+export function SaveButton({
+  busy,
+  busyLabel,
+  className = 'btn btn-primary',
+  type = 'button',
+  onClick,
+  children,
+}: {
+  busy: boolean;
+  busyLabel: string;
+  className?: string;
+  type?: 'button' | 'submit';
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <button type={type} className={className} onClick={onClick} disabled={busy} aria-busy={busy || undefined}>
+        <span className="btn-label">
+          <span className="btn-label-idle">{children}</span>
+          <span className="btn-label-busy">{busyLabel}</span>
+        </span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {busy ? busyLabel : ''}
+      </span>
+    </>
+  );
 }
 
 /** "That did not work…", shown next to the button whose save failed. */
