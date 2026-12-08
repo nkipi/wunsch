@@ -19,9 +19,11 @@ import {
   Icon,
   Link,
   LinkActions,
+  SaveError,
   go,
   selectText,
   usePageColor,
+  useSave,
   useT,
 } from "../ui";
 import { Art } from "../art";
@@ -39,8 +41,9 @@ export function GroupList() {
       placeholder={t.groupPlaceholder}
       button={t.create}
       missing={t.groupMissing}
-      onAdd={(name) => {
-        createGroup(name).then((id) => id && go(`/groups/${id}`));
+      onAdd={async (name) => {
+        const id = await createGroup(name);
+        if (id) go(`/groups/${id}`);
       }}
     />
   );
@@ -103,10 +106,13 @@ export function GroupDetail({ id }: { id: string }) {
     (g) => g.id === id && g.memberIds.includes(s.me!),
   );
   const [leaving, setLeaving] = useState(false);
+  const leave = useSave();
   // The whole group page takes the group's pale colour.
   usePageColor(group ? groupColor(group) : undefined);
 
   if (!group) {
+    // Just left: the group is gone before we move on to the list; don't flash "not found".
+    if (leaving) return null;
     return (
       <main className="page">
         <BackLink to="/groups" label={t.groupsTitle} />
@@ -180,9 +186,10 @@ export function GroupDetail({ id }: { id: string }) {
             text={t.leaveConfirm}
             yes={t.yesLeave}
             no={t.noStay}
-            onYes={() => {
-              go("/groups");
-              leaveGroup(group.id);
+            busy={leave.busy}
+            failed={leave.failed}
+            onYes={async () => {
+              if (await leave.save(() => leaveGroup(group.id))) go("/groups");
             }}
             onNo={() => setLeaving(false)}
           />
@@ -190,7 +197,10 @@ export function GroupDetail({ id }: { id: string }) {
           <button
             type="button"
             className="btn btn-quiet btn-danger"
-            onClick={() => setLeaving(true)}
+            onClick={() => {
+              leave.clearFailed();
+              setLeaving(true);
+            }}
           >
             {t.leaveGroup}
           </button>
@@ -258,31 +268,8 @@ export function PersonWishes({
                 style={mine ? myColors : undefined}
               >
                 <WishBody wish={w} />
-                {!taken && (
-                  <div className="row">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => claim(w.id)}
-                    >
-                      <Icon name="gift" /> {t.claim}
-                    </button>
-                  </div>
-                )}
-                {mine && (
-                  <div className="status-row">
-                    <span className="status status-mine">
-                      <Icon name="check" /> {t.youGive}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn btn-quiet"
-                      onClick={() => unclaim(w.id)}
-                    >
-                      {t.undo}
-                    </button>
-                  </div>
-                )}
+                {!taken && <ClaimButton wishId={w.id} />}
+                {mine && <UndoClaim wishId={w.id} />}
                 {taken && !mine && (
                   <span className="status">
                     {giver ? (
@@ -301,5 +288,50 @@ export function PersonWishes({
         </ul>
       )}
     </main>
+  );
+}
+
+/** "I'll give this": waits for the server, and says so if it failed. */
+function ClaimButton({ wishId }: { wishId: string }) {
+  const t = useT();
+  const { busy, failed, save } = useSave();
+  return (
+    <>
+      <div className="row">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => save(() => claim(wishId))}
+        >
+          <Icon name="gift" /> {t.claim}
+        </button>
+      </div>
+      {failed && <SaveError />}
+    </>
+  );
+}
+
+/** "You're giving this" with Undo. */
+function UndoClaim({ wishId }: { wishId: string }) {
+  const t = useT();
+  const { busy, failed, save } = useSave();
+  return (
+    <>
+      <div className="status-row">
+        <span className="status status-mine">
+          <Icon name="check" /> {t.youGive}
+        </span>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          disabled={busy}
+          onClick={() => save(() => unclaim(wishId))}
+        >
+          {t.undo}
+        </button>
+      </div>
+      {failed && <SaveError />}
+    </>
   );
 }

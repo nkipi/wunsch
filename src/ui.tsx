@@ -1,4 +1,14 @@
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { useConvexConnectionState } from 'convex/react';
 import { dictionaries, type Dict } from './i18n';
 import { initials } from './palette';
 import { personColor, setLang, useStore, type Person } from './store';
@@ -100,24 +110,139 @@ export function Confirm({
   no,
   onYes,
   onNo,
+  busy = false,
+  failed = false,
 }: {
   text: string;
   yes: string;
   no: string;
   onYes: () => void;
   onNo: () => void;
+  /** While saving: both buttons wait. */
+  busy?: boolean;
+  /** Saving failed: the question stays, with the error under it, so the person can try again. */
+  failed?: boolean;
 }) {
   return (
     <div className="confirm" role="alert">
       <p>{text}</p>
       <div className="row">
-        <button type="button" className="btn btn-danger" onClick={onYes}>
+        <button type="button" className="btn btn-danger" onClick={onYes} disabled={busy}>
           {yes}
         </button>
-        <button type="button" className="btn btn-secondary" onClick={onNo}>
+        <button type="button" className="btn btn-secondary" onClick={onNo} disabled={busy}>
           {no}
         </button>
       </div>
+      {failed && <SaveError />}
+    </div>
+  );
+}
+
+// ---------- saving ----------
+
+/**
+ * Runs a write and remembers whether it is still running or has failed, so a
+ * screen can disable its button meanwhile and show `SaveError` afterwards.
+ * `save` resolves to true once the write worked; only then should the screen
+ * move on, so nothing the person typed is lost when it fails.
+ */
+export function useSave() {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // A ref as well as state, so a quick double tap can't start a second write.
+  const running = useRef(false);
+
+  async function save(write: () => Promise<unknown>): Promise<boolean> {
+    if (running.current) return false;
+    running.current = true;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await write();
+      return true;
+    } catch {
+      setFailed(true);
+      return false;
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+
+  return { busy, failed, save, clearFailed: () => setFailed(false) };
+}
+
+/** "That did not work…", shown next to the button whose save failed. */
+export function SaveError() {
+  const t = useT();
+  return (
+    <p className="error" role="alert">
+      {t.saveFailed}
+    </p>
+  );
+}
+
+/** The browser's own idea of being online: it knows at once when Wi-Fi goes off. */
+function useBrowserOnline(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener('online', cb);
+      window.addEventListener('offline', cb);
+      return () => {
+        window.removeEventListener('online', cb);
+        window.removeEventListener('offline', cb);
+      };
+    },
+    () => navigator.onLine,
+  );
+}
+
+/** True once `on` has stayed true for `ms`; false again as soon as it is not. */
+function useHeldFor(on: boolean, ms: number): boolean {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!on) {
+      setHeld(false);
+      return;
+    }
+    const id = setTimeout(() => setHeld(true), ms);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return held;
+}
+
+/**
+ * True while Wunsch can't reach the server. Three signals, because each one
+ * alone misses cases:
+ * - the browser says it is offline (Wi-Fi off, flight mode);
+ * - the connection to Convex dropped or could never be made (Convex itself only
+ *   notices a silent connection after a minute);
+ * - a save has been waiting for 10 seconds (weak phone signal, where the
+ *   browser still thinks it is online).
+ * The first two wait 3 seconds, so a short reconnect doesn't flash a message.
+ */
+export function useOffline(): boolean {
+  const c = useConvexConnectionState();
+  const browserOnline = useBrowserOnline();
+  const lost = !browserOnline || (!c.isWebSocketConnected && (c.hasEverConnected || c.connectionRetries > 0));
+  const lostAWhile = useHeldFor(lost, 3000);
+  const stuck = useHeldFor(c.inflightMutations > 0, 10000);
+  return lostAWhile || stuck;
+}
+
+/**
+ * Shown on top of a loaded page while the connection is lost. Writes made
+ * meanwhile wait and are sent once it is back, so the person should know why
+ * nothing moves.
+ */
+export function OfflineBanner() {
+  const t = useT();
+  const offline = useOffline();
+  return (
+    // Always in the page (empty while online), so screen readers announce it when it fills.
+    <div className="offline-banner" role="status" aria-live="polite">
+      {offline ? t.offline : ''}
     </div>
   );
 }

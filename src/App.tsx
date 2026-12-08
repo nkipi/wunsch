@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { joinGroup, signInWithLinkCode, signInWithToken, useInvite, useStore } from './store';
-import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
+import { Icon, LangSwitch, Link, Logo, OfflineBanner, RouteProvider, SaveError, go, useOffline, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish } from './screens/Wishes';
 import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
 import { Profile } from './screens/Profile';
+import { Art } from './art';
 
 function parseHash(): string[] {
   return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -18,9 +19,21 @@ export function Redirect({ to }: { to: string }) {
 function JoinExisting({ code }: { code: string }) {
   const t = useT();
   const invite = useInvite(code);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (invite) joinGroup(code).then((id) => id && go(`/groups/${id}`));
+    if (invite) {
+      joinGroup(code)
+        .then((id) => id && go(`/groups/${id}`))
+        .catch(() => setFailed(true));
+    }
   }, [code, invite]);
+  if (failed) {
+    return (
+      <main className="page">
+        <SaveError />
+      </main>
+    );
+  }
   if (invite !== null) return null;
   return (
     <main className="page">
@@ -70,6 +83,7 @@ export default function App() {
   const s = useStore();
   const t = useT();
   const [route, setRoute] = useState(parseHash);
+  const offline = useOffline();
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash());
@@ -84,9 +98,16 @@ export default function App() {
   let showNav = signedIn;
 
   if (!s.ready) {
-    // Waiting for the first answer from the server.
+    // Waiting for the first answer from the server: blank, unless it can't come.
     showNav = false;
-    screen = null;
+    screen = offline ? (
+      <main className="page page-center">
+        <Art name="noInternet" />
+        <p className="empty" role="status">
+          {t.offlineLoading}
+        </p>
+      </main>
+    ) : null;
   } else if (section === 'd' && a) {
     showNav = false;
     screen = <DeviceSignIn key={a} code={a} />;
@@ -123,9 +144,11 @@ export default function App() {
 
   return (
     <RouteProvider value={route}>
+      {/* Before the first answer, the offline message is the page itself (above). */}
+      {s.ready && <OfflineBanner />}
       {/* Only before sign-in (landing, name and join screens): signed-in screens have the
           bottom bar instead, and the language switch lives in Profile. */}
-      {s.ready && !showNav && (
+      {(s.ready || offline) && !showNav && (
         <header className="topbar">
           <Logo />
           <LangSwitch compact />

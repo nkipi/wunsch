@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { joinGroup, setName, useInvite, useStore } from '../store';
 import { Art } from '../art';
-import { Icon, go, usePageColor, useT } from '../ui';
+import { Icon, SaveError, go, usePageColor, useSave, useT } from '../ui';
 import { groupShade } from '../palette';
 
 export function Welcome() {
@@ -24,29 +24,22 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
   const t = useT();
   const [name, setValue] = useState('');
   const [error, setError] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { busy, failed, save } = useSave();
   const invite = useInvite(inviteCode);
   // An invite is shown in the group's pale colour; the chip on top uses a stronger shade to stay readable.
   usePageColor(invite ? groupShade(invite.color, invite.id) : undefined);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
     if (!name.trim()) {
       setError(true);
       return;
     }
-    setBusy(true);
-    setFailed(false);
-    try {
+    await save(async () => {
       await setName(name);
       const groupId = invite ? await joinGroup(invite.code) : null;
       go(groupId ? `/groups/${groupId}` : '/wishes');
-    } catch {
-      setFailed(true);
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -80,11 +73,7 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
             {t.nameMissing}
           </p>
         )}
-        {failed && (
-          <p className="error" role="alert">
-            {t.saveFailed}
-          </p>
-        )}
+        {failed && <SaveError />}
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {t.continue} <Icon name="arrowRight" />
         </button>
