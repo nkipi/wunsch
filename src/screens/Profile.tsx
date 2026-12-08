@@ -246,17 +246,9 @@ function Devices({
         ))}
       </ul>
       {/* After a sign-out: the device may still have the link. One white box that
-          stays until a new link is made or it is closed; no second question. (#1) */}
+          stays until a new link is made; no second question. (#1) */}
       {signedOut !== 'none' && (
         <div className="after-sign-out" role="status">
-          <button
-            type="button"
-            className="done-close"
-            aria-label={t.closeMessage}
-            onClick={() => setSignedOut('none')}
-          >
-            <Icon name="close" />
-          </button>
           <p>{signedOut === 'one' ? t.signedOutOne : t.signedOutMany}</p>
           {rotate.failed && <SaveError />}
           <SaveButton

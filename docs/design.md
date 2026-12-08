@@ -192,15 +192,15 @@ follow from that.
   *No, keep it* / *Yes, sign out*. (#1)
 - **A new link is offered after signing a device out, not as a button of its
   own.** After *Yes, sign out*, one white box appears under the list and
-  stays until a new link is made or it is closed with its ×: "Du hast ein
+  stays until a new link is made: "Du hast ein
   anderes Gerät abgemeldet. Falls noch jemand deinen Link haben könnte,
   erstelle einen neuen. Der alte funktioniert dann nicht mehr. Deine anderen
   aktiven Geräte bleiben angemeldet." ("andere Geräte" once more than one
   is signed out) with a white *Neuen Link erstellen* button. The box already
   says what happens, so the button acts at once: **no second question and no
-  red box.** We tried a green "signed out" chip with a red question under it;
-  it was too much. The × floats in the corner, so the text runs under it on
-  narrow phones. Once made, the box gives way to the green "New link made"
+  red box.** It has no ×: it stays as long as you are on Profile, until a new
+  link is made. We tried a green "signed out" chip with a red question under
+  it; it was too much. Once made, the box gives way to the green "New link made"
   chip, and the new link shows in the box above at once. A link forwarded by
   mistake shows up as a device once someone opens it, so it is handled the
   same way. (#1)
