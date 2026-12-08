@@ -1252,7 +1252,7 @@ h1 + .note,
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 3.75rem 1rem 0.25rem;
+  padding: 3.75rem 1rem 1rem;
   /* Like the invite card on a group page: white, with a solid frame. The link
      inside keeps its own grey fill and dashed line. */
   background: var(--card);

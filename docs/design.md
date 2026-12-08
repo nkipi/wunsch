@@ -162,7 +162,9 @@ follow from that.
   The share icon is three joined dots, not a box with an arrow, which reads as
   "upload". (#15)
 - A **secret link** (sign in on another device) is blurred by default, with a
-  *Show* / *Hide* pill on it. Copy and Share work while it is hidden. (#16)
+  *Show* / *Hide* pill on it. Copy and Share work while it is hidden: they
+  sit inside the same box, under the blurred QR code and link, and are never
+  blurred themselves. (#16)
 - Secrecy notes use an eye-off icon, not a lock.
 
 ## Devices

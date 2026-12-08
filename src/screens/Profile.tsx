@@ -130,20 +130,21 @@ export function Profile() {
               {shown && link ? link : hiddenUrl()}
             </p>
           </div>
+          {/* Outside the blur: Copy and Share work while the link is hidden. */}
+          <LinkActions
+            url={link}
+            shareTitle={t.deviceTitle}
+            onCopyFailed={() => {
+              setShown(true);
+              requestAnimationFrame(() => selectText('device-url'));
+            }}
+          />
+          {linkFailed && (
+            <p className="error" role="alert">
+              {t.saveFailed}
+            </p>
+          )}
         </div>
-        <LinkActions
-          url={link}
-          shareTitle={t.deviceTitle}
-          onCopyFailed={() => {
-            setShown(true);
-            requestAnimationFrame(() => selectText('device-url'));
-          }}
-        />
-        {linkFailed && (
-          <p className="error" role="alert">
-            {t.saveFailed}
-          </p>
-        )}
         <p className="note">
           <Icon name="lock" /> {t.deviceWarning}
         </p>
