@@ -1,19 +1,17 @@
 /*
  * Hand-drawn illustrations.
  * People: Open Peeps by Pablo Stanley (CC0), recoloured to ink, marigold and a range of skin tones.
- * Gift and no internet: drawn with Rough.js (MIT). See CREDITS.md.
+ * Gift, group and no internet: drawn with Rough.js (MIT). See CREDITS.md.
  */
 import friends from './assets/illustrations/friends.svg';
 import gift from './assets/illustrations/gift.svg';
-import womanAfro from './assets/illustrations/woman-afro.svg';
-import manBlond from './assets/illustrations/man-blond.svg';
+import group from './assets/illustrations/group.svg';
 import noInternet from './assets/illustrations/no-internet.svg';
 
 const sources = {
   friends,
   gift,
-  womanAfro,
-  manBlond,
+  group,
   noInternet,
 };
 
