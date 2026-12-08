@@ -30,27 +30,17 @@ export async function hashToken(token: string) {
 /** Tokens are 64 hex characters (32 random bytes); anything this short is not one. */
 const MIN_TOKEN = 20;
 
-/**
- * Who a token belongs to, and which of their devices it is. `device` is null
- * only for a person's old shared token, until `migrations:devicesFromTokens`
- * has moved it into `devices`; the fallback keeps them signed in until then.
- */
-async function signedIn(ctx: Ctx, token: string): Promise<{ me: Doc<'people'>; device: Doc<'devices'> | null } | null> {
+/** Who a token belongs to, and which of their devices it is. */
+async function signedIn(ctx: Ctx, token: string): Promise<{ me: Doc<'people'>; device: Doc<'devices'> } | null> {
   if (token.length < MIN_TOKEN) return null;
   const tokenHash = await hashToken(token);
   const device = await ctx.db
     .query('devices')
     .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
     .unique();
-  if (device) {
-    const me = await ctx.db.get(device.personId);
-    return me ? { me, device } : null;
-  }
-  const me = await ctx.db
-    .query('people')
-    .withIndex('by_token', (q) => q.eq('token', token))
-    .unique();
-  return me ? { me, device: null } : null;
+  if (!device) return null;
+  const me = await ctx.db.get(device.personId);
+  return me ? { me, device } : null;
 }
 
 async function personByToken(ctx: Ctx, token: string) {
@@ -346,7 +336,7 @@ export const listDevices = query({
         earlier: d.earlier === true,
         lastUsedAt: d.lastUsedAt,
         createdAt: d._creationTime,
-        current: d._id === found.device?._id,
+        current: d._id === found.device._id,
       }))
       .sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt - a.lastUsedAt);
   },
@@ -412,10 +402,10 @@ const HOUR = 60 * 60 * 1000;
 
 /**
  * Called once when the app opens. Notes when the device was last used (at most
- * once an hour) and fills in its label. A device still on a token it shares
- * with the person's other devices (from before #31) moves to `newToken`, a
- * token of its own; the app keeps the token this returns. Null if the token is
- * unknown: the device was signed out.
+ * once an hour) and fills in its label. A device still on the token of a
+ * "Devices from before" row (shared by all of a person's devices before #31)
+ * moves to `newToken`, a token of its own; the app keeps the token this
+ * returns. Null if the token is unknown: the device was signed out.
  */
 export const openDevice = mutation({
   args: { token: v.string(), newToken: v.string(), label: v.optional(v.string()) },
@@ -423,7 +413,7 @@ export const openDevice = mutation({
     const found = await signedIn(ctx, token);
     if (!found) return null;
     const { me, device } = found;
-    if (!device || device.earlier) {
+    if (device.earlier) {
       await addDevice(ctx, me._id, newToken, label);
       return newToken;
     }

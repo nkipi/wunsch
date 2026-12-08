@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { api, internal } from './_generated/api';
 import { GROUP_PALETTE, PALETTE, hueOf } from '../src/palette';
 import schema from './schema';
+import { hashToken } from './data';
 
 const modules = import.meta.glob('./**/*.ts');
 const tok = (n: string) => n.padEnd(40, 'x');
@@ -288,7 +289,6 @@ describe('devices (#31, #1, #7)', () => {
     }));
     const dump = JSON.stringify(everything);
     expect(dump).not.toContain('xxxx');
-    expect(everything.people.every((p) => p.token === undefined)).toBe(true);
     expect(everything.devices.every((d) => /^[0-9a-f]{64}$/.test(d.tokenHash))).toBe(true);
     const listed = JSON.stringify(await devicesOf(t, tok('anna')));
     expect(listed).not.toContain('xxxx');
@@ -353,23 +353,14 @@ describe('devices (#31, #1, #7)', () => {
     }
   });
 
-  test('the migration keeps everyone signed in; each earlier device then gets a token of its own', async () => {
-    const t = convexTest(schema, modules);
-    // Before #31: one plain token per person, shared by all their devices.
-    const old = await t.run((ctx) => ctx.db.insert('people', { name: 'Old', color: PALETTE[0], token: tok('old'), linkCode: CODE }));
-    // Still signed in while the migration has not run yet.
-    expect(await t.query(api.data.checkToken, { token: tok('old') })).toBe(old);
-
-    expect(await t.mutation(internal.migrations.devicesFromTokens, {})).toEqual({ moved: 1 });
-    expect(await t.mutation(internal.migrations.devicesFromTokens, {})).toEqual({ moved: 0 });
-    const stored = await t.run(async (ctx) => ({ person: await ctx.db.get(old), devices: await ctx.db.query('devices').collect() }));
-    expect(stored.person!.token).toBeUndefined();
-    expect(stored.devices).toHaveLength(1);
-    expect(stored.devices[0].earlier).toBe(true);
-    expect(JSON.stringify(stored)).not.toContain('xxxx');
-
-    // The old token (and the old long links that carry it) still sign in.
-    expect((await t.query(api.data.snapshot, { token: tok('old') }))!.me).toBe(old);
+  test('each device behind a "Devices from before" row gets a token of its own', async () => {
+    const { t, anna } = await setup();
+    // What the migration in #31 left for each person: one row for all the
+    // devices that shared their old token.
+    await t.run(async (ctx) =>
+      ctx.db.insert('devices', { personId: anna, tokenHash: await hashToken(tok('old')), earlier: true, lastUsedAt: 0 }),
+    );
+    expect((await t.query(api.data.snapshot, { token: tok('old') }))!.me).toBe(anna);
     // The phone opens the app and moves to a token of its own; the row stays for the laptop.
     expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('phone'), label: 'iPhone · Safari' })).toBe(tok('phone'));
     expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('laptop'), label: 'Mac · Chrome' })).toBe(tok('laptop'));
@@ -385,15 +376,7 @@ describe('devices (#31, #1, #7)', () => {
     const earlier = list!.find((d) => d.earlier)!;
     await t.mutation(api.data.signOutDevice, { token: tok('phone'), deviceId: earlier.id as never });
     expect(await t.query(api.data.checkToken, { token: tok('old') })).toBeNull();
-    expect(await t.query(api.data.checkToken, { token: tok('laptop') })).toBe(old);
-  });
-
-  test('a device still on the old shared token gets its own even before the migration', async () => {
-    const t = convexTest(schema, modules);
-    const old = await t.run((ctx) => ctx.db.insert('people', { name: 'Old', color: PALETTE[0], token: tok('old') }));
-    expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('phone') })).toBe(tok('phone'));
-    expect(await t.query(api.data.checkToken, { token: tok('phone') })).toBe(old);
-    expect(await t.query(api.data.checkToken, { token: tok('old') })).toBe(old);
+    expect(await t.query(api.data.checkToken, { token: tok('laptop') })).toBe(anna);
   });
 
   test('deleting an account deletes its devices', async () => {

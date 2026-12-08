@@ -6,12 +6,6 @@ export default defineSchema({
   people: defineTable({
     name: v.string(),
     color: v.string(),
-    /**
-     * Before #31 every device of a person shared this one plain token. The
-     * migration `migrations:devicesFromTokens` moves it into `devices` (as a
-     * hash) and removes it, so this field and its index go in a later change.
-     */
-    token: v.optional(v.string()),
     demo: v.optional(v.boolean()),
     /**
      * Short code for the "use on another device" link. Anyone who has it can
@@ -21,9 +15,7 @@ export default defineSchema({
     linkCode: v.optional(v.string()),
     /** Chosen app language, so every device of the person shows the same one. */
     lang: v.optional(v.union(v.literal('de'), v.literal('en'))),
-  })
-    .index('by_token', ['token'])
-    .index('by_link_code', ['linkCode']),
+  }).index('by_link_code', ['linkCode']),
 
   /**
    * One row per signed-in device. There are no passwords: each device keeps a
