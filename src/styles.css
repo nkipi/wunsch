@@ -740,8 +740,59 @@ select.input {
   vertical-align: -0.25em;
   margin-right: 0.25em;
 }
-.saved {
+/* A save that worked (`Done`): a green chip shaped like "You're giving this",
+   as tall as a button but flat, so it can't pass for one, with an × to close it. */
+.done-chip {
+  /* Tick, first line of text and × all share one centre line: the 44px close
+     button sets it, and the text gets the same room above its first line.
+     One line makes a chip as tall as a button (4 + 44 + 4 + border). */
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: var(--tap);
+  padding: 4px 4px 4px 0.9rem;
+  /* Step 300, like the other chips ("You're giving this", the invite chip). */
+  background: var(--green-300);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: var(--radius);
   font-weight: 600;
+  line-height: 1.25;
+}
+.done-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-block: calc((44px - 1.25em) / 2);
+}
+/* As tall as one line of text, so the tick sits on the first line's centre. */
+.done-body > .icon {
+  flex: none;
+  height: 1.25em;
+}
+/* Like the trash on a wish card: just the icon, still a 44px tap area. */
+.done-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.done-close:hover,
+.done-close:active {
+  background: var(--green-200);
+}
+.done-close .icon {
+  width: 22px;
+  height: 22px;
 }
 
 .empty {
@@ -857,6 +908,81 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
+/* Profile → Your devices: after a sign-out, a white box offering a new link. (#1) */
+.after-sign-out {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+.after-sign-out p {
+  margin: 0 0 1rem;
+}
+.new-link-done .done-slot {
+  display: block;
+}
+.new-link-done .done-chip {
+  margin-top: 1rem;
+}
+
+/* Profile → Your devices: one flat card per device (not pressable, so no
+   shadow), the name and when it was last used, Sign out on the right. On
+   phones the button goes full width under the name, like every button. (#1) */
+.devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.device {
+  padding: 1rem;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+.device-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.device-info {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.device-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.device-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.device-title .tag {
+  margin-left: 0;
+}
+.device-meta {
+  color: var(--stone);
+}
+
+/* The start screen of a device that was signed out from another one: red,
+   because access was taken away. Sky is a people and group colour, never a
+   message colour. (#1) */
+.notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--danger-tint);
+  border: var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
 .section.proto {
   padding: 1.25rem;
   border: 2px dashed var(--ink);
@@ -1135,13 +1261,12 @@ h1 + .note,
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 3.75rem 1rem 0.25rem;
-  background: var(--paper);
-  border: 2px dashed var(--ink);
-  border-radius: var(--radius);
-}
-.secret .invite-url {
+  padding: 3.75rem 1rem 1rem;
+  /* Like the invite card on a group page: white, with a solid frame. The link
+     inside keeps its own grey fill and dashed line. */
   background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
 }
 .secret-body.is-hidden {
   filter: blur(9px);
@@ -1192,6 +1317,15 @@ h1 + .note,
     line-height: 1.25;
     padding-block: 0.6rem;
     text-wrap: balance;
+  }
+  /* Full width like the button above it; the × stays on the right. */
+  .done-slot,
+  .done-chip {
+    display: flex;
+  }
+  .done-chip {
+    width: 100%;
+    justify-content: space-between;
   }
   /* Stacked full width like the buttons under it, so centred like them too. */
   .status-row .status {

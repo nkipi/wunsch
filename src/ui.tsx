@@ -143,6 +143,32 @@ export function Confirm({
   );
 }
 
+/**
+ * Says a save worked: a green chip in place, next to or under its button,
+ * shaped like "You're giving this", with an × to close it. It stays until the
+ * person closes it or changes what was saved. The empty slot stays in the page,
+ * so screen readers hear the text when it appears.
+ */
+export function Done({ text, onClose }: { text: string | null; onClose: () => void }) {
+  const t = useT();
+  return (
+    <span className="done-slot" aria-live="polite">
+      {text && (
+        <span className="done-chip">
+          {/* The tick in its own column, so wrapped text lines up beside it, never under it. */}
+          <span className="done-body">
+            <Icon name="tick" />
+            <span>{text}</span>
+          </span>
+          <button type="button" className="done-close" aria-label={t.closeMessage} onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}
+
 // ---------- saving ----------
 
 /**
@@ -318,6 +344,9 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="M20 6 9 17l-5-5" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
+  /** About as tall as it is wide, so it balances the × in the `Done` chip. */
+  tick: <path d="M6 13 10 17.5 18 6.25" />,
   // Arrow curling back to the left (Lucide undo-2).
   undo: (
     <>

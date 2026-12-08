@@ -2,10 +2,12 @@
  * Data layer. People, wishes, groups and claims live in Convex (see `convex/`),
  * so the same person can use Wunsch on several devices.
  *
- * There are no passwords. Each device keeps a long random token in
- * localStorage and sends it with every call; the server works out who you are
- * from it. "Use on another device" in Profile shows a link that carries the
- * token, so opening it on a phone signs that phone in as the same person.
+ * There are no passwords. Each device keeps a long random token of its own in
+ * localStorage and sends it with every call; the server keeps only a hash of
+ * it and works out who you are from that. "Use on another device" in Profile
+ * shows a short link: a phone that opens it makes a token of its own and is
+ * signed in as the same person. Profile lists these devices, and each can be
+ * signed out on its own. (#31, #1, #7)
  *
  * The screens only talk to the functions exported here. The "owner never sees
  * claims" rule is enforced on the server (`convex/data.ts`): claims on your own
@@ -17,6 +19,7 @@ import type { OptimisticLocalStore } from 'convex/browser';
 import { api } from '../convex/_generated/api';
 import type { Id } from '../convex/_generated/dataModel';
 import { detectLang, isLang, type Lang } from './i18n';
+import { thisDeviceLabel } from './device';
 import { colorFor, groupShade } from './palette';
 
 export type Person = { id: string; name: string; color?: string; demo?: boolean };
@@ -72,6 +75,12 @@ type Local = {
    * so a shared family computer never keeps anyone's token but the current one.
    */
   accounts: Record<string, string>;
+  /**
+   * This device was signed out from another one (Profile → Your devices), so
+   * the start screen says so instead of greeting a new person. Cleared once
+   * the device is signed in again.
+   */
+  signedOut?: boolean;
 };
 
 const KEY = 'wunsch:device:v1';
@@ -131,7 +140,7 @@ function useLocal(): Local {
 }
 
 /** 32 random bytes, hex. Long enough that nobody can guess it. */
-function newToken(): string {
+function createToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -152,6 +161,14 @@ export function useStore(): State {
   useEffect(() => {
     if (saved && saved !== local.lang) commitLocal({ ...local, lang: saved });
   }, [saved]);
+  // The server no longer knows this device's token: it was signed out.
+  const gone = !!l.token && data === null;
+  useEffect(() => {
+    if (gone) forgetDevice(l.token!);
+  }, [gone, l.token]);
+  useEffect(() => {
+    if (l.token) openDevice(l.token);
+  }, [l.token]);
   if (!l.token) return { ready: true, me: null, lang: l.lang, ...EMPTY };
   if (data === undefined) return { ready: false, me: null, lang: l.lang, ...EMPTY };
   if (data === null) return { ready: true, me: null, lang: l.lang, ...EMPTY };
@@ -162,6 +179,44 @@ export function useStore(): State {
 /** The group behind an invite code: undefined while loading, null if the code is unknown. */
 export function useInvite(code: string | undefined) {
   return useQuery(api.data.inviteByCode, code ? { code } : 'skip');
+}
+
+/** Forgets a token the server no longer knows, and remembers to say why on the start screen. */
+function forgetDevice(t: string) {
+  if (local.token !== t) return;
+  const accounts = Object.fromEntries(Object.entries(local.accounts).filter(([, v]) => v !== t));
+  commitLocal({ ...local, token: null, accounts, signedOut: true });
+}
+
+const opened = new Set<string>();
+
+/**
+ * Once per token and visit: tells the server this device is in use. A device
+ * still on the token it shared with the person's other devices before #31
+ * gets a token of its own here and keeps that from now on.
+ */
+async function openDevice(t: string) {
+  if (opened.has(t)) return;
+  opened.add(t);
+  const newToken = createToken();
+  try {
+    const kept = await convex.mutation(api.data.openDevice, { token: t, newToken, label: thisDeviceLabel() });
+    if (kept && kept !== t && local.token === t) {
+      opened.add(kept);
+      const accounts = Object.fromEntries(
+        Object.entries(local.accounts).map(([id, v]) => [id, v === t ? kept : v]),
+      );
+      commitLocal({ ...local, token: kept, accounts });
+    }
+  } catch {
+    // Offline or an older backend: try again on the next visit.
+    opened.delete(t);
+  }
+}
+
+/** Whether this device was signed out from another one; see `Local.signedOut`. */
+export function useSignedOut(): boolean {
+  return useLocal().signedOut === true;
 }
 
 const token = () => {
@@ -212,6 +267,8 @@ function newLinkCode(): string {
   return Array.from(bytes, (b) => LINK_ALPHABET[b % LINK_ALPHABET.length]).join('');
 }
 
+const linkUrl = (code: string) => `${location.origin}${location.pathname}#/d/${code}`;
+
 /** Short link that signs another device in as the current person. */
 export async function deviceLink(): Promise<string | null> {
   if (!local.token) return null;
@@ -223,7 +280,38 @@ export async function deviceLink(): Promise<string | null> {
       /* code already taken (practically never): try another */
     }
   }
-  return code ? `${location.origin}${location.pathname}#/d/${code}` : null;
+  return code ? linkUrl(code) : null;
+}
+
+/** Replaces the person's link, so the old one stops working. Devices stay signed in. Throws if it fails. (#1) */
+export async function makeNewDeviceLink(): Promise<string> {
+  let lastError: unknown;
+  for (let i = 0; i < 3; i++) {
+    try {
+      return linkUrl(await convex.mutation(api.data.rotateLinkCode, { token: token(), code: newLinkCode() }));
+    } catch (e) {
+      // Code already taken (practically never), or offline: try once more, then give up.
+      lastError = e;
+    }
+  }
+  throw lastError;
+}
+
+export type Device = {
+  id: string;
+  label: string | null;
+  /** The person's devices from before each device had its own token, not opened since. */
+  earlier: boolean;
+  lastUsedAt: number;
+  createdAt: number;
+  current: boolean;
+};
+
+/** The devices the current person is signed in on: undefined while loading. (#1) */
+export function useDevices(): Device[] | undefined {
+  const l = useLocal();
+  const list = useQuery(api.data.listDevices, l.token ? { token: l.token } : 'skip');
+  return list ?? undefined;
 }
 
 // ---------- writes ----------
@@ -254,12 +342,12 @@ export async function setName(name: string) {
     await convex.mutation(api.data.setName, { token: local.token, name });
     return;
   }
-  const t = newToken();
-  const id = await convex.mutation(api.data.setName, { token: t, name });
+  const t = createToken();
+  const id = await convex.mutation(api.data.setName, { token: t, name, label: thisDeviceLabel() });
   const accounts = remember(local.accounts, id, t);
   if (__SHOW_PROTOTYPE_TOOLS__) {
-    const helgaToken = newToken();
-    const paulToken = newToken();
+    const helgaToken = createToken();
+    const paulToken = createToken();
     try {
       const demo = await convex.mutation(api.data.seedDemo, { token: t, helgaToken, paulToken, lang: local.lang });
       accounts[demo.helga] = helgaToken;
@@ -269,25 +357,53 @@ export async function setName(name: string) {
       // Helga and Paul rather than lose the person just created.
     }
   }
-  commitLocal({ ...local, token: t, accounts });
+  opened.add(t);
+  commitLocal({ ...local, token: t, accounts, signedOut: false });
   // Save the language separately, so signing up never depends on it working.
   await setLang(local.lang);
 }
 
-/** Signs this device in with a token from a "use on another device" link. */
-export async function signInWithLinkCode(code: string): Promise<boolean> {
+/**
+ * Signs this device in from a "use on another device" link, with a new token
+ * of its own, or keeps its token if it is already signed in as that person.
+ * The link keeps working for the person's other devices. (#31)
+ */
+export function signInWithLinkCode(code: string): Promise<boolean> {
   const clean = code.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const found = await convex.query(api.data.tokenForLinkCode, { code: clean });
+  // One sign-in per link at a time: a double tap (or React running the effect
+  // twice in development) must not sign this device in as two devices.
+  let running = redeeming.get(clean);
+  if (!running) {
+    running = redeem(clean).finally(() => redeeming.delete(clean));
+    redeeming.set(clean, running);
+  }
+  return running;
+}
+
+const redeeming = new Map<string, Promise<boolean>>();
+
+async function redeem(clean: string): Promise<boolean> {
+  const found = await convex.mutation(api.data.redeemLinkCode, {
+    code: clean,
+    token: createToken(),
+    label: thisDeviceLabel(),
+    currentToken: local.token ?? undefined,
+  });
   if (!found) return false;
-  commitLocal({ ...local, token: found.token, accounts: remember(local.accounts, found.id, found.token) });
+  const { id, token: t } = found;
+  if (t !== local.token) opened.add(t);
+  commitLocal({ ...local, token: t, accounts: remember(local.accounts, id, t), signedOut: false });
   return true;
 }
 
-/** Older long links carry the token itself. */
+/**
+ * Older long links carry the token itself, the one all of the person's devices
+ * shared before #31. `openDevice` then gives this device a token of its own.
+ */
 export async function signInWithToken(t: string): Promise<boolean> {
   const id = await convex.query(api.data.checkToken, { token: t });
   if (!id) return false;
-  commitLocal({ ...local, token: t, accounts: remember(local.accounts, id, t) });
+  commitLocal({ ...local, token: t, accounts: remember(local.accounts, id, t), signedOut: false });
   return true;
 }
 
@@ -325,6 +441,11 @@ export async function claim(wishId: string) {
   await convex.mutation(api.data.claim, { token: token(), wishId: wishId as Id<'wishes'> });
 }
 
+/** Signs one of my other devices out; it sees the start screen with a note on its next look. (#1) */
+export async function signOutDevice(deviceId: string) {
+  await convex.mutation(api.data.signOutDevice, { token: token(), deviceId: deviceId as Id<'devices'> });
+}
+
 export async function unclaim(wishId: string) {
   await convex.mutation(api.data.unclaim, { token: token(), wishId: wishId as Id<'wishes'> });
 }
@@ -352,5 +473,5 @@ export async function resetAll() {
   const tokens = new Set(Object.values(local.accounts));
   if (local.token) tokens.add(local.token);
   for (const t of tokens) await convex.mutation(api.data.deleteAccount, { token: t });
-  commitLocal({ lang: local.lang, token: null, accounts: {} });
+  commitLocal({ lang: local.lang, token: null, accounts: {}, signedOut: false });
 }

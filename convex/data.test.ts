@@ -217,20 +217,192 @@ describe('Wunsch data rules', () => {
     expect(await t.query(api.data.checkToken, { token: tok('h') })).toBeNull();
   });
 
-  test('short link codes sign in as the same person, and stay the same', async () => {
-    const { t, anna } = await setup();
+  test('short link codes stay the same, and only the owner ever sees theirs', async () => {
+    const { t } = await setup();
     const code = await t.mutation(api.data.linkCode, { token: tok('anna'), code: 'abcdefghjkmn' });
     expect(code).toBe('abcdefghjkmn');
     // Asking again keeps the first code.
     expect(await t.mutation(api.data.linkCode, { token: tok('anna'), code: 'pqrstuvwxyz2' })).toBe(code);
-    expect(await t.query(api.data.tokenForLinkCode, { code })).toEqual({ id: anna, token: tok('anna') });
-    expect(await t.query(api.data.tokenForLinkCode, { code: 'pqrstuvwxyz2' })).toBeNull();
     // Taken codes and badly formed codes are refused.
     await expect(t.mutation(api.data.linkCode, { token: tok('ben'), code })).rejects.toThrow();
     await expect(t.mutation(api.data.linkCode, { token: tok('ben'), code: 'short' })).rejects.toThrow();
     // Link codes are never shown to other people.
     const view = await t.query(api.data.snapshot, { token: tok('ben') });
     expect(JSON.stringify(view)).not.toContain(code);
+  });
+});
+
+describe('devices (#31, #1, #7)', () => {
+  const CODE = 'abcdefghjkmn';
+  async function withLink() {
+    const s = await setup();
+    await s.t.mutation(api.data.linkCode, { token: tok('anna'), code: CODE });
+    return s;
+  }
+  const devicesOf = (t: Awaited<ReturnType<typeof setup>>['t'], token: string) =>
+    t.query(api.data.listDevices, { token });
+
+  test('opening the link twice signs in two devices, each with its own token', async () => {
+    const { t, anna } = await withLink();
+    expect(await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone'), label: 'iPhone · Safari' })).toEqual({ id: anna, token: tok('phone') });
+    expect(await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('laptop'), label: 'Mac · Chrome' })).toEqual({ id: anna, token: tok('laptop') });
+    for (const token of [tok('anna'), tok('phone'), tok('laptop')]) {
+      expect((await t.query(api.data.snapshot, { token }))!.me).toBe(anna);
+    }
+    const list = await devicesOf(t, tok('phone'));
+    expect(list!.map((d) => d.label).sort()).toEqual(['Mac · Chrome', 'iPhone · Safari', null]);
+    expect(list!.filter((d) => d.current).map((d) => d.label)).toEqual(['iPhone · Safari']);
+    // Opening it again on the same device (an answer lost on the way) adds nothing.
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone'), label: 'iPhone · Safari' });
+    expect(await devicesOf(t, tok('anna'))).toHaveLength(3);
+    // Nor does opening it from a bookmark on a device that is already signed in: it keeps its token.
+    expect(
+      await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('fresh'), currentToken: tok('laptop') }),
+    ).toEqual({ id: anna, token: tok('laptop') });
+    expect(await devicesOf(t, tok('anna'))).toHaveLength(3);
+    // A device signed in as someone else becomes a new device of Anna's.
+    expect(
+      await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('bens-pc'), currentToken: tok('ben') }),
+    ).toEqual({ id: anna, token: tok('bens-pc') });
+    expect(await devicesOf(t, tok('anna'))).toHaveLength(4);
+  });
+
+  test('unknown or badly formed link codes sign nobody in', async () => {
+    const { t } = await withLink();
+    expect(await t.mutation(api.data.redeemLinkCode, { code: 'pqrstuvwxyz2', token: tok('x') })).toBeNull();
+    expect(await t.mutation(api.data.redeemLinkCode, { code: 'short', token: tok('x') })).toBeNull();
+    expect(await t.query(api.data.checkToken, { token: tok('x') })).toBeNull();
+  });
+
+  test('a token already in use cannot be used for a new device', async () => {
+    const { t } = await withLink();
+    await expect(t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('ben') })).rejects.toThrow('Token taken');
+  });
+
+  test('no plain token is stored anywhere, and the device list shows none', async () => {
+    const { t } = await withLink();
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone') });
+    const everything = await t.run(async (ctx) => ({
+      people: await ctx.db.query('people').collect(),
+      devices: await ctx.db.query('devices').collect(),
+    }));
+    const dump = JSON.stringify(everything);
+    expect(dump).not.toContain('xxxx');
+    expect(everything.people.every((p) => p.token === undefined)).toBe(true);
+    expect(everything.devices.every((d) => /^[0-9a-f]{64}$/.test(d.tokenHash))).toBe(true);
+    const listed = JSON.stringify(await devicesOf(t, tok('anna')));
+    expect(listed).not.toContain('xxxx');
+    for (const d of everything.devices) expect(listed).not.toContain(d.tokenHash);
+  });
+
+  test('people only see and sign out their own devices', async () => {
+    const { t } = await withLink();
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone') });
+    expect(await devicesOf(t, tok('ben'))).toHaveLength(1);
+    const phone = (await devicesOf(t, tok('anna')))!.find((d) => !d.current)!;
+    await t.mutation(api.data.signOutDevice, { token: tok('ben'), deviceId: phone.id as never });
+    expect(await t.query(api.data.checkToken, { token: tok('phone') })).not.toBeNull();
+    expect(await devicesOf(t, tok('nobody'))).toBeNull();
+  });
+
+  test('a signed-out device stops working at once; the others keep working', async () => {
+    const { t, anna } = await withLink();
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone') });
+    const phone = (await devicesOf(t, tok('anna')))!.find((d) => !d.current)!;
+    await t.mutation(api.data.signOutDevice, { token: tok('anna'), deviceId: phone.id as never });
+    expect(await t.query(api.data.snapshot, { token: tok('phone') })).toBeNull();
+    await expect(t.mutation(api.data.addWish, { token: tok('phone'), title: 'X', details: '', link: '' })).rejects.toThrow();
+    expect(await t.mutation(api.data.openDevice, { token: tok('phone'), newToken: tok('phone2') })).toBeNull();
+    expect((await t.query(api.data.snapshot, { token: tok('anna') }))!.me).toBe(anna);
+    expect(await devicesOf(t, tok('anna'))).toHaveLength(1);
+  });
+
+  test('a new link stops the old one; devices stay signed in', async () => {
+    const { t, anna } = await withLink();
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone') });
+    expect(await t.mutation(api.data.rotateLinkCode, { token: tok('anna'), code: 'pqrstuvwxyz2' })).toBe('pqrstuvwxyz2');
+    expect(await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('thief') })).toBeNull();
+    expect((await t.mutation(api.data.redeemLinkCode, { code: 'pqrstuvwxyz2', token: tok('tablet') }))!.id).toBe(anna);
+    expect(await t.mutation(api.data.linkCode, { token: tok('phone'), code: CODE })).toBe('pqrstuvwxyz2');
+    expect(await devicesOf(t, tok('anna'))).toHaveLength(3);
+    // Codes someone else has, and badly formed ones, are refused.
+    await t.mutation(api.data.linkCode, { token: tok('ben'), code: 'bbbbbbbbbbbb' });
+    await expect(t.mutation(api.data.rotateLinkCode, { token: tok('anna'), code: 'bbbbbbbbbbbb' })).rejects.toThrow();
+    await expect(t.mutation(api.data.rotateLinkCode, { token: tok('anna'), code: 'short' })).rejects.toThrow();
+  });
+
+  test('opening the app notes the last use at most once an hour and fills in a missing label', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-08T10:00:00Z'));
+      const { t } = await setup();
+      const first = (await devicesOf(t, tok('anna')))![0];
+      expect(first.label).toBeNull();
+      vi.setSystemTime(new Date('2026-12-08T10:30:00Z'));
+      expect(await t.mutation(api.data.openDevice, { token: tok('anna'), newToken: tok('n1'), label: 'Mac · Safari' })).toBe(tok('anna'));
+      let now = (await devicesOf(t, tok('anna')))![0];
+      expect(now.label).toBe('Mac · Safari');
+      expect(now.lastUsedAt).toBe(first.lastUsedAt);
+      vi.setSystemTime(new Date('2026-12-08T11:30:00Z'));
+      await t.mutation(api.data.openDevice, { token: tok('anna'), newToken: tok('n2'), label: 'Other' });
+      now = (await devicesOf(t, tok('anna')))![0];
+      expect(now.lastUsedAt).toBe(Date.parse('2026-12-08T11:30:00Z'));
+      expect(now.label).toBe('Mac · Safari');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('the migration keeps everyone signed in; each earlier device then gets a token of its own', async () => {
+    const t = convexTest(schema, modules);
+    // Before #31: one plain token per person, shared by all their devices.
+    const old = await t.run((ctx) => ctx.db.insert('people', { name: 'Old', color: PALETTE[0], token: tok('old'), linkCode: CODE }));
+    // Still signed in while the migration has not run yet.
+    expect(await t.query(api.data.checkToken, { token: tok('old') })).toBe(old);
+
+    expect(await t.mutation(internal.migrations.devicesFromTokens, {})).toEqual({ moved: 1 });
+    expect(await t.mutation(internal.migrations.devicesFromTokens, {})).toEqual({ moved: 0 });
+    const stored = await t.run(async (ctx) => ({ person: await ctx.db.get(old), devices: await ctx.db.query('devices').collect() }));
+    expect(stored.person!.token).toBeUndefined();
+    expect(stored.devices).toHaveLength(1);
+    expect(stored.devices[0].earlier).toBe(true);
+    expect(JSON.stringify(stored)).not.toContain('xxxx');
+
+    // The old token (and the old long links that carry it) still sign in.
+    expect((await t.query(api.data.snapshot, { token: tok('old') }))!.me).toBe(old);
+    // The phone opens the app and moves to a token of its own; the row stays for the laptop.
+    expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('phone'), label: 'iPhone · Safari' })).toBe(tok('phone'));
+    expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('laptop'), label: 'Mac · Chrome' })).toBe(tok('laptop'));
+    const list = await t.query(api.data.listDevices, { token: tok('phone') });
+    expect(list!.map((d) => [d.label, d.earlier, d.current])).toEqual(
+      expect.arrayContaining([
+        ['iPhone · Safari', false, true],
+        ['Mac · Chrome', false, false],
+        [null, true, false],
+      ]),
+    );
+    // Signing out the earlier devices stops the old token, not the new ones.
+    const earlier = list!.find((d) => d.earlier)!;
+    await t.mutation(api.data.signOutDevice, { token: tok('phone'), deviceId: earlier.id as never });
+    expect(await t.query(api.data.checkToken, { token: tok('old') })).toBeNull();
+    expect(await t.query(api.data.checkToken, { token: tok('laptop') })).toBe(old);
+  });
+
+  test('a device still on the old shared token gets its own even before the migration', async () => {
+    const t = convexTest(schema, modules);
+    const old = await t.run((ctx) => ctx.db.insert('people', { name: 'Old', color: PALETTE[0], token: tok('old') }));
+    expect(await t.mutation(api.data.openDevice, { token: tok('old'), newToken: tok('phone') })).toBe(tok('phone'));
+    expect(await t.query(api.data.checkToken, { token: tok('phone') })).toBe(old);
+    expect(await t.query(api.data.checkToken, { token: tok('old') })).toBe(old);
+  });
+
+  test('deleting an account deletes its devices', async () => {
+    const { t } = await withLink();
+    await t.mutation(api.data.redeemLinkCode, { code: CODE, token: tok('phone') });
+    await t.mutation(api.data.deleteAccount, { token: tok('anna') });
+    expect(await t.query(api.data.checkToken, { token: tok('phone') })).toBeNull();
+    const left = await t.run((ctx) => ctx.db.query('devices').collect());
+    expect(left).toHaveLength(2); // Ben and Carl
   });
 });
 

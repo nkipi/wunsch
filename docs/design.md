@@ -125,6 +125,18 @@ follow from that.
   A failure shows "That did not work. Please check your internet connection and try
   again." next to the action. The screen only moves on once the save worked, so
   nothing typed is lost. (#2)
+- **A save that worked says so in a green chip**, in place next to or under
+  its button (*Saved*, *New link made. The old one no longer works.*). It is
+  shaped like *You're giving this*: as tall as a button, black outline, no
+  shadow, so it can't pass for one. It is **green 300**, the step every chip
+  uses (*You're giving this* and the invite chip use 300 of their colour);
+  black text on it is 13.7:1. The tick stays in its own column on the left,
+  so wrapped text never runs under it, and is about as tall as it is wide.
+  Tick, first line and × share one centre line. The × (44px, just the icon,
+  like the trash on a wish card) closes it; it also goes when the
+  person changes what was saved. On phones it spans the full width, like the
+  button above it. Green here only ever means "that worked". (`Done` in
+  `src/ui.tsx`)
 - Without internet, a banner says so. Opened offline, the app shows an
   illustration and "Wunsch will open as soon as you're back online" instead of an
   empty page.
@@ -150,8 +162,59 @@ follow from that.
   The share icon is three joined dots, not a box with an arrow, which reads as
   "upload". (#15)
 - A **secret link** (sign in on another device) is blurred by default, with a
-  *Show* / *Hide* pill on it. Copy and Share work while it is hidden. (#16)
+  *Show* / *Hide* pill on it. Copy and Share work while it is hidden: they
+  sit inside the same box, under the blurred QR code and link, and are never
+  blurred themselves. (#16)
 - Secrecy notes use an eye-off icon, not a lock.
+
+## Devices
+
+- **Every device has its own sign-in.** Opening the personal link signs that
+  device in as a device of its own; the link itself keeps working, so opening
+  it in WhatsApp and then Safari, from a bookmark or from the home-screen app
+  is fine. A device already signed in as that person stays the same device.
+  Nobody notices any of this. (#31)
+- **Profile has no bordered cards.** *Use on another device* is a plain
+  section with a heading, like *Your name* and *Language*. The hidden QR code
+  and link inside it sit in a white box with a solid black frame, coloured
+  like the invite card on a group page: only the link itself is grey with a
+  dashed line, because a dashed line marks text to copy. (The
+  invite on a group page is still a card.)
+- **Profile → Your devices**, its own section under *Use on another device*,
+  lists them as flat cards: a name made from the browser (*iPhone · Safari*,
+  *Mac · Chrome*; brand names, the same in both languages) and *Last used
+  today* / *3 weeks ago*. Names are automatic; they can't be renamed. (#1)
+- **The device you're using is marked *This device*** (the black "selected"
+  tag, on the same line as the name, wrapping under it only when there is no
+  room) and has **no Sign out**, so nobody signs themselves out by mistake.
+  Every other device has an outlined red *Sign out*, which asks "Sign out
+  iPhone · Safari? To use Wunsch there again, you'll need your link." with
+  *No, keep it* / *Yes, sign out*. (#1)
+- **A new link is offered after signing a device out, not as a button of its
+  own.** After *Yes, sign out*, one white box appears under the list and
+  stays until a new link is made: "Du hast ein
+  anderes Gerät abgemeldet. Falls noch jemand deinen Link haben könnte,
+  erstelle einen neuen. Der alte funktioniert dann nicht mehr. Deine anderen
+  aktiven Geräte bleiben angemeldet." ("andere Geräte" once more than one
+  is signed out) with a white *Neuen Link erstellen* button. The box already
+  says what happens, so the button acts at once: **no second question and no
+  red box.** It has no ×: it stays as long as you are on Profile, until a new
+  link is made. We tried a green "signed out" chip with a red question under
+  it; it was too much. Once made, the box gives way to the green "New link made"
+  chip, and the new link shows in the box above at once. A link forwarded by
+  mistake shows up as a device once someone opens it, so it is handled the
+  same way. (#1)
+- **"Keep this link to yourself" is a quiet grey note** with the eye-off icon,
+  under the link box. It is advice, not danger, so it is never a red callout:
+  red means something gets deleted or stops working.
+- A signed-out device shows the start page with a light red note (red 100,
+  black text and outline, like the question boxes): "You were signed out on
+  this device. Open your link again to come back." Red, because access was
+  taken away. Not blue: sky is one of the people and group colours, and those
+  never carry a message. (#1)
+- Devices signed in before each device had its own sign-in show as one card,
+  *Devices from before*, "Not opened since 9 December". Each of them leaves
+  that card for one of its own the next time it opens the app. (#31)
 
 ## Empty states
 
@@ -184,4 +247,3 @@ follow from that.
 - Adding a wish in steps: name in the list, then details, then the shop link.
   (#12)
 - How people get their account back after losing their device. (#4)
-- Cancelling a leaked personal link: the UX is to be agreed first. (#1)

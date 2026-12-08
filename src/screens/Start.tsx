@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { joinGroup, setName, useInvite, useStore } from '../store';
+import { joinGroup, setName, useInvite, useSignedOut, useStore } from '../store';
 import { Art } from '../art';
 import { Icon, SaveButton, SaveError, go, usePageColor, useSave, useT } from '../ui';
 import { groupShade } from '../palette';
@@ -7,8 +7,14 @@ import { groupShade } from '../palette';
 export function Welcome() {
   const t = useT();
   const signedIn = !!useStore().me;
+  const signedOut = useSignedOut();
   return (
     <main className="page hero">
+      {signedOut && !signedIn && (
+        <p className="notice" role="status">
+          {t.signedOutHere}
+        </p>
+      )}
       <h1 className="display">{t.heroTitle}</h1>
       <p className="lead">{t.heroText}</p>
       <button type="button" className="btn btn-primary" onClick={() => go(signedIn ? '/wishes' : '/name')}>

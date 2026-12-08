@@ -40,8 +40,9 @@ command: [docs/deploying.md](docs/deploying.md).
 
 ## How the data is kept private
 
-`convex/data.ts` holds every read and write. Each call carries the device token and the server
-checks who is asking. You only receive your own groups, the people in them and their wishes.
+`convex/data.ts` holds every read and write. Each call carries the device's own token and the server
+checks who is asking. The server stores only a SHA-256 hash of each token, one per device, so reading
+the database is not enough to sign in as anyone; **Profile → Your devices** signs a device out. You only receive your own groups, the people in them and their wishes.
 Claims on your own wishes are never sent to your device, so the "owner never sees who gives what"
 rule cannot be got around from the browser. `convex/data.test.ts` checks these rules.
 

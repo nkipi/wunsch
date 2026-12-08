@@ -21,18 +21,61 @@ function inviteCode() {
   return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
-async function personByToken(ctx: Ctx, token: string) {
-  if (token.length < 20) return null;
-  return await ctx.db
+/** Hex SHA-256 of a device token. Only this is stored, never the token itself. (#7) */
+export async function hashToken(token: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Tokens are 64 hex characters (32 random bytes); anything this short is not one. */
+const MIN_TOKEN = 20;
+
+/**
+ * Who a token belongs to, and which of their devices it is. `device` is null
+ * only for a person's old shared token, until `migrations:devicesFromTokens`
+ * has moved it into `devices`; the fallback keeps them signed in until then.
+ */
+async function signedIn(ctx: Ctx, token: string): Promise<{ me: Doc<'people'>; device: Doc<'devices'> | null } | null> {
+  if (token.length < MIN_TOKEN) return null;
+  const tokenHash = await hashToken(token);
+  const device = await ctx.db
+    .query('devices')
+    .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
+    .unique();
+  if (device) {
+    const me = await ctx.db.get(device.personId);
+    return me ? { me, device } : null;
+  }
+  const me = await ctx.db
     .query('people')
     .withIndex('by_token', (q) => q.eq('token', token))
     .unique();
+  return me ? { me, device: null } : null;
+}
+
+async function personByToken(ctx: Ctx, token: string) {
+  return (await signedIn(ctx, token))?.me ?? null;
 }
 
 async function requireMe(ctx: Ctx, token: string) {
   const me = await personByToken(ctx, token);
   if (!me) throw new Error('Unknown device token');
   return me;
+}
+
+/** The device's own name, like "iPhone · Safari". Only its owner ever sees it. */
+const cleanLabel = (label: string | undefined) => (label ? clean(label, 60) : '') || undefined;
+
+/** Signs a new device in as `personId`. The device made `token` and keeps it; only its hash is stored. */
+async function addDevice(ctx: MutationCtx, personId: Id<'people'>, token: string, label: string | undefined) {
+  if (token.length < MIN_TOKEN) throw new Error('Token too short');
+  const tokenHash = await hashToken(token);
+  const taken = await ctx.db
+    .query('devices')
+    .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
+    .first();
+  if (taken) throw new Error('Token taken');
+  return await ctx.db.insert('devices', { personId, tokenHash, label: cleanLabel(label), lastUsedAt: Date.now() });
 }
 
 async function groupIdsOf(ctx: Ctx, personId: Id<'people'>) {
@@ -283,16 +326,29 @@ export const checkToken = query({
   handler: async (ctx, { token }) => ((await personByToken(ctx, token))?._id as string | undefined) ?? null,
 });
 
-/** Opened from a short "use on another device" link: hands the device the person's token. */
-export const tokenForLinkCode = query({
-  args: { code: v.string() },
-  handler: async (ctx, { code }) => {
-    if (!LINK_CODE.test(code)) return null;
-    const p = await ctx.db
-      .query('people')
-      .withIndex('by_link_code', (q) => q.eq('linkCode', code))
-      .unique();
-    return p ? { id: p._id as string, token: p.token } : null;
+/**
+ * The devices the caller is signed in on, newest use first, with the one
+ * asking marked `current`. Never includes tokens or their hashes. (#1)
+ */
+export const listDevices = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const found = await signedIn(ctx, token);
+    if (!found) return null;
+    const rows = await ctx.db
+      .query('devices')
+      .withIndex('by_person', (q) => q.eq('personId', found.me._id))
+      .take(100);
+    return rows
+      .map((d) => ({
+        id: d._id as string,
+        label: d.label ?? null,
+        earlier: d.earlier === true,
+        lastUsedAt: d.lastUsedAt,
+        createdAt: d._creationTime,
+        current: d._id === found.device?._id,
+      }))
+      .sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt - a.lastUsedAt);
   },
 });
 
@@ -321,13 +377,106 @@ export const linkCode = mutation({
   },
 });
 
+/**
+ * Opened from a short "use on another device" link. Signs the opening device
+ * in with the token it made, as a device of its own, so the person's other
+ * tokens never leave their devices. The link keeps working: WhatsApp and then
+ * Safari, the home-screen app and bookmarks can all open it. (#31)
+ */
+export const redeemLinkCode = mutation({
+  args: {
+    code: v.string(),
+    token: v.string(),
+    label: v.optional(v.string()),
+    /** The token this device has now, if any. */
+    currentToken: v.optional(v.string()),
+  },
+  handler: async (ctx, { code, token, label, currentToken }) => {
+    if (!LINK_CODE.test(code)) return null;
+    const p = await ctx.db
+      .query('people')
+      .withIndex('by_link_code', (q) => q.eq('linkCode', code))
+      .unique();
+    if (!p) return null;
+    // Already signed in here as this person (a bookmark or the home-screen app
+    // opens the link every time): keep the device it is, don't add another.
+    for (const t of [currentToken, token]) {
+      if (t && (await signedIn(ctx, t))?.me._id === p._id) return { id: p._id as string, token: t };
+    }
+    await addDevice(ctx, p._id, token, label);
+    return { id: p._id as string, token };
+  },
+});
+
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * Called once when the app opens. Notes when the device was last used (at most
+ * once an hour) and fills in its label. A device still on a token it shares
+ * with the person's other devices (from before #31) moves to `newToken`, a
+ * token of its own; the app keeps the token this returns. Null if the token is
+ * unknown: the device was signed out.
+ */
+export const openDevice = mutation({
+  args: { token: v.string(), newToken: v.string(), label: v.optional(v.string()) },
+  handler: async (ctx, { token, newToken, label }) => {
+    const found = await signedIn(ctx, token);
+    if (!found) return null;
+    const { me, device } = found;
+    if (!device || device.earlier) {
+      await addDevice(ctx, me._id, newToken, label);
+      return newToken;
+    }
+    const now = Date.now();
+    const lastUsedAt = now - device.lastUsedAt >= HOUR ? now : undefined;
+    const newLabel = device.label ? undefined : cleanLabel(label);
+    if (lastUsedAt !== undefined || newLabel !== undefined) {
+      await ctx.db.patch(device._id, {
+        ...(lastUsedAt !== undefined && { lastUsedAt }),
+        ...(newLabel !== undefined && { label: newLabel }),
+      });
+    }
+    return token;
+  },
+});
+
+/** Signs one of the caller's devices out: its token stops working at once. (#1) */
+export const signOutDevice = mutation({
+  args: { token: v.string(), deviceId: v.id('devices') },
+  handler: async (ctx, { token, deviceId }) => {
+    const me = await requireMe(ctx, token);
+    const d = await ctx.db.get(deviceId);
+    if (d && d.personId === me._id) await ctx.db.delete(deviceId);
+  },
+});
+
+/**
+ * Replaces the caller's link code with `code`, so a link that got out stops
+ * working. Devices stay signed in. The device makes the code with a secure
+ * random generator. (#1)
+ */
+export const rotateLinkCode = mutation({
+  args: { token: v.string(), code: v.string() },
+  handler: async (ctx, { token, code }) => {
+    const me = await requireMe(ctx, token);
+    if (!LINK_CODE.test(code)) throw new Error('Bad link code');
+    const taken = await ctx.db
+      .query('people')
+      .withIndex('by_link_code', (q) => q.eq('linkCode', code))
+      .first();
+    if (taken) throw new Error('Link code taken');
+    await ctx.db.patch(me._id, { linkCode: code });
+    return code;
+  },
+});
+
 const langArg = v.union(v.literal('de'), v.literal('en'));
 
-/** Creates the person for this device token, or renames them if they exist. */
+/** Creates the person, with this device as their first, or renames them if they exist. */
 export const setName = mutation({
-  args: { token: v.string(), name: v.string() },
-  handler: async (ctx, { token, name }) => {
-    if (token.length < 20) throw new Error('Token too short');
+  args: { token: v.string(), name: v.string(), label: v.optional(v.string()) },
+  handler: async (ctx, { token, name, label }) => {
+    if (token.length < MIN_TOKEN) throw new Error('Token too short');
     const n = clean(name, 60);
     if (!n) throw new Error('Name missing');
     const me = await personByToken(ctx, token);
@@ -335,7 +484,9 @@ export const setName = mutation({
       await ctx.db.patch(me._id, { name: n });
       return me._id;
     }
-    return await ctx.db.insert('people', { name: n, token, color: pickColor() });
+    const personId = await ctx.db.insert('people', { name: n, color: pickColor() });
+    await addDevice(ctx, personId, token, label);
+    return personId;
   },
 });
 
@@ -373,6 +524,12 @@ export const deleteAccount = mutation({
       .collect()) {
       await ctx.db.delete(m._id);
       await deleteGroupIfEmpty(ctx, m.groupId);
+    }
+    for (const d of await ctx.db
+      .query('devices')
+      .withIndex('by_person', (q) => q.eq('personId', me._id))
+      .collect()) {
+      await ctx.db.delete(d._id);
     }
     await ctx.db.delete(me._id);
   },
@@ -539,13 +696,15 @@ export const seedDemo = mutation({
   handler: async (ctx, { token, helgaToken, paulToken, lang }) => {
     if (env.ALLOW_DEMO !== 'true') throw new Error('Demo data is turned off on this deployment');
     const me = await requireMe(ctx, token);
-    if (helgaToken.length < 20 || paulToken.length < 20) throw new Error('Token too short');
+    if (helgaToken.length < MIN_TOKEN || paulToken.length < MIN_TOKEN) throw new Error('Token too short');
     const de = lang === 'de';
     const groupColor = pickGroupColor([...(await groupColorsOf(ctx, me._id)), colorOfPerson(me)]);
     const helgaColor = pickColor([colorOfPerson(me), groupColor]);
     const paulColor = pickColor([colorOfPerson(me), helgaColor, groupColor]);
-    const helga = await ctx.db.insert('people', { name: 'Helga', color: helgaColor, token: helgaToken, demo: true });
-    const paul = await ctx.db.insert('people', { name: 'Paul', color: paulColor, token: paulToken, demo: true });
+    const helga = await ctx.db.insert('people', { name: 'Helga', color: helgaColor, demo: true });
+    const paul = await ctx.db.insert('people', { name: 'Paul', color: paulColor, demo: true });
+    await addDevice(ctx, helga, helgaToken, 'Demo');
+    await addDevice(ctx, paul, paulToken, 'Demo');
     const mk = (ownerId: Id<'people'>, title: string, details: string) =>
       ctx.db.insert('wishes', { ownerId, title, details, link: '' });
 

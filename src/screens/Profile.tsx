@@ -1,7 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
-import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
+import {
+  deviceLink,
+  makeNewDeviceLink,
+  resetAll,
+  setName,
+  signOutDevice,
+  switchPerson,
+  useDevices,
+  useStore,
+  useSwitchable,
+  type Device,
+} from '../store';
+import { Avatar, Confirm, Done, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
 import { QrCode } from '../qr';
+import { dayAndMonth, timeAgo } from '../device';
+import type { Lang } from '../i18n';
 
 /**
  * Drawn while the link is hidden. Blurring the real QR code is not enough
@@ -80,9 +93,7 @@ export function Profile() {
           <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
             {t.saveName}
           </SaveButton>
-          <span className="saved" aria-live="polite">
-            {saved ? `✓ ${t.saved}` : ''}
-          </span>
+          <Done text={saved ? t.saved : null} onClose={() => setSaved(false)} />
         </div>
       </form>
 
@@ -93,9 +104,12 @@ export function Profile() {
         <LangSwitch />
       </section>
 
-      <section className="panel" aria-labelledby="device-title">
-        <h2 id="device-title">{t.deviceTitle}</h2>
-        <p>{t.deviceText}</p>
+      {/* A section like the others on this page, not a bordered card. */}
+      <section className="section" aria-labelledby="device-title">
+        <h2 className="section-title" id="device-title">
+          {t.deviceTitle}
+        </h2>
+        <p className="section-text">{t.deviceText}</p>
         <div className="secret">
           <button
             type="button"
@@ -113,24 +127,33 @@ export function Profile() {
               {shown && link ? link : hiddenUrl()}
             </p>
           </div>
+          {/* Outside the blur: Copy and Share work while the link is hidden. */}
+          <LinkActions
+            url={link}
+            shareTitle={t.deviceTitle}
+            onCopyFailed={() => {
+              setShown(true);
+              requestAnimationFrame(() => selectText('device-url'));
+            }}
+          />
+          {linkFailed && (
+            <p className="error" role="alert">
+              {t.saveFailed}
+            </p>
+          )}
         </div>
         <p className="note">
-          <Icon name="lock" /> {t.deviceWarning}
+          <Icon name="eyeOff" /> {t.deviceWarning}
         </p>
-        <LinkActions
-          url={link}
-          shareTitle={t.deviceTitle}
-          onCopyFailed={() => {
-            setShown(true);
-            requestAnimationFrame(() => selectText('device-url'));
-          }}
-        />
-        {linkFailed && (
-          <p className="error" role="alert">
-            {t.saveFailed}
-          </p>
-        )}
       </section>
+
+      <Devices
+        lang={s.lang}
+        onNewLink={(url) => {
+          setLink(url);
+          setLinkFailed(false);
+        }}
+      />
 
       {__SHOW_PROTOTYPE_TOOLS__ && (
         <section className="section proto" aria-labelledby="proto-title">
@@ -178,5 +201,135 @@ export function Profile() {
         </section>
       )}
     </main>
+  );
+}
+
+/**
+ * Profile → Your devices: every device the person is signed in on, with a
+ * Sign out for each one but this. After a sign-out it offers a new link, in
+ * case someone still has the old one. (#1)
+ */
+function Devices({
+  lang,
+  onNewLink,
+}: {
+  lang: Lang;
+  onNewLink: (url: string) => void;
+}) {
+  const t = useT();
+  const devices = useDevices();
+  /** Devices signed out on this visit: none, one, or more (devices from before count as more). */
+  const [signedOut, setSignedOut] = useState<'none' | 'one' | 'many'>('none');
+  const [newLinkMade, setNewLinkMade] = useState(false);
+  const rotate = useSave();
+  if (!devices) return null;
+  const now = Date.now();
+  return (
+    <section className="section" aria-labelledby="devices-title">
+      <h2 className="section-title" id="devices-title">
+        {t.devicesTitle}
+      </h2>
+      <p className="section-text">{t.devicesText}</p>
+      <ul className="devices">
+        {devices.map((d) => (
+          <DeviceRow
+            key={d.id}
+            device={d}
+            lang={lang}
+            now={now}
+            onSignedOut={() => {
+              setNewLinkMade(false);
+              rotate.clearFailed();
+              setSignedOut((before) => (before === 'none' && !d.earlier ? 'one' : 'many'));
+            }}
+          />
+        ))}
+      </ul>
+      {/* After a sign-out: the device may still have the link. One white box that
+          stays until a new link is made; no second question. (#1) */}
+      {signedOut !== 'none' && (
+        <div className="after-sign-out" role="status">
+          <p>{signedOut === 'one' ? t.signedOutOne : t.signedOutMany}</p>
+          {rotate.failed && <SaveError />}
+          <SaveButton
+            className="btn btn-secondary"
+            busy={rotate.busy}
+            busyLabel={t.creating}
+            onClick={async () => {
+              let url = '';
+              const ok = await rotate.save(async () => {
+                url = await makeNewDeviceLink();
+              });
+              if (!ok) return;
+              onNewLink(url);
+              setSignedOut('none');
+              setNewLinkMade(true);
+            }}
+          >
+            {t.newLink}
+          </SaveButton>
+        </div>
+      )}
+      <div className="new-link-done">
+        <Done text={newLinkMade ? t.newLinkMade : null} onClose={() => setNewLinkMade(false)} />
+      </div>
+    </section>
+  );
+}
+
+function DeviceRow({
+  device: d,
+  lang,
+  now,
+  onSignedOut,
+}: {
+  device: Device;
+  lang: Lang;
+  now: number;
+  /** Called once the device is signed out. */
+  onSignedOut: () => void;
+}) {
+  const t = useT();
+  const [asking, setAsking] = useState(false);
+  const out = useSave();
+  const name = d.earlier ? t.earlierDevices : (d.label ?? t.someDevice);
+  // Devices from before stand for the ones not opened since the update made this row.
+  const since = dayAndMonth(d.createdAt, lang);
+  return (
+    <li className="device">
+      <div className="device-row">
+        <div className="device-info">
+          {/* The tag sits beside the name, and goes under it only when there is no room. */}
+          <span className="device-title">
+            <span className="device-name">{name}</span>
+            {d.current && <span className="tag">{t.thisDevice}</span>}
+          </span>
+          {!d.current && (
+            <span className="device-meta">
+              {d.earlier ? t.notOpenedSince(since) : t.lastUsed(timeAgo(d.lastUsedAt, now, lang))}
+            </span>
+          )}
+        </div>
+        {!d.current && !asking && (
+          <button type="button" className="btn btn-danger-outline" onClick={() => setAsking(true)}>
+            {t.signOut}
+          </button>
+        )}
+      </div>
+      {asking && (
+        <Confirm
+          text={d.earlier ? t.signOutEarlierConfirm(since) : t.signOutConfirm(name)}
+          yes={t.yesSignOut}
+          yesBusy={t.signingOut}
+          no={d.earlier ? t.noKeepDevices : t.noKeepDevice}
+          busy={out.busy}
+          failed={out.failed}
+          onYes={async () => {
+            if (await out.save(() => signOutDevice(d.id))) onSignedOut();
+          }}
+          onNo={() => setAsking(false)}
+        />
+      )}
+    </li>
   );
 }
