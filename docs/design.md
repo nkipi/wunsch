@@ -89,6 +89,9 @@ follow from that.
   the question it opens says what happens. We tried *I won't give this* (#30),
   but saying it as a negative made the question confusing ("Not give this?
   Yes, I won't"). (#23)
+  The other exception is *Save* (*Speichern*) for your name on Profile: it sits
+  right beside the field headed *Your name*, so the longer *Save name* (*Namen
+  speichern*) only repeated it.
 
 ### Where the main button goes
 

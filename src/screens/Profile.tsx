@@ -94,7 +94,7 @@ export function Profile() {
             }}
           />
           <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
-            {t.saveName}
+            {t.save}
           </SaveButton>
         </div>
         {error && (
