@@ -264,6 +264,7 @@ export const snapshot = query({
         .collect();
       for (const w of rows) {
         const deleted = w.deletedAt !== undefined;
+        const received = w.receivedAt !== undefined;
         // A deleted wish is gone for its owner, and nobody may learn it was promised.
         if (deleted && w.ownerId === me._id) continue;
         const c =
@@ -273,8 +274,9 @@ export const snapshot = query({
                 .query('claims')
                 .withIndex('by_wish', (q) => q.eq('wishId', w._id))
                 .first();
-        // A deleted wish is only kept for the person who promised it.
-        if (deleted && c?.giverId !== me._id) continue;
+        // A deleted or received wish is off the list: besides the owner of a
+        // received one, only the person who promised it still sees it. (#23, #34)
+        if ((deleted || received) && w.ownerId !== me._id && c?.giverId !== me._id) continue;
         wishes.push({
           id: w._id as string,
           ownerId: w.ownerId as string,
@@ -283,6 +285,7 @@ export const snapshot = query({
           link: w.link,
           createdAt: w._creationTime,
           deleted,
+          received,
         });
         // The secret: claims on my own wishes are never sent to me.
         if (!c) continue;
@@ -549,7 +552,7 @@ export const updateWish = mutation({
   handler: async (ctx, { token, id, ...fields }) => {
     const me = await requireMe(ctx, token);
     const w = await ctx.db.get(id);
-    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined) return;
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt !== undefined) return;
     const f = cleanWish(fields);
     if (!f.title) throw new Error('Title missing');
     await ctx.db.patch(id, f);
@@ -576,6 +579,32 @@ export const removeWish = mutation({
       return;
     }
     await ctx.db.delete(id);
+  },
+});
+
+/**
+ * The owner got this gift. The wish leaves the group's lists, so nobody else
+ * promises it, and waits in the owner's "Received" section. A promise on it
+ * stays, so its giver sees that the owner got it. (#34)
+ */
+export const markReceived = mutation({
+  args: { token: v.string(), id: v.id('wishes') },
+  handler: async (ctx, { token, id }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt !== undefined) return;
+    await ctx.db.patch(id, { receivedAt: Date.now() });
+  },
+});
+
+/** Puts a received wish back on the owner's list as it was, promise included. (#34) */
+export const putBackWish = mutation({
+  args: { token: v.string(), id: v.id('wishes') },
+  handler: async (ctx, { token, id }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt === undefined) return;
+    await ctx.db.patch(id, { receivedAt: undefined });
   },
 });
 
@@ -647,7 +676,7 @@ export const claim = mutation({
   handler: async (ctx, { token, wishId }) => {
     const me = await requireMe(ctx, token);
     const w = await ctx.db.get(wishId);
-    if (!w || w.ownerId === me._id || w.deletedAt !== undefined) return;
+    if (!w || w.ownerId === me._id || w.deletedAt !== undefined || w.receivedAt !== undefined) return;
     if (!(await sharesGroup(ctx, me._id, w.ownerId))) return;
     const taken = await ctx.db
       .query('claims')
@@ -667,6 +696,7 @@ export const unclaim = mutation({
       .withIndex('by_wish', (q) => q.eq('wishId', wishId))
       .first();
     // On a wish the owner deleted, this is the giver letting it go: it goes for good.
+    // On one the owner received, only the promise goes; the owner keeps the wish.
     if (c && c.giverId === me._id) await deleteClaim(ctx, c);
   },
 });

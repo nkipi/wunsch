@@ -1,13 +1,15 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import {
   addWish,
+  markReceived,
+  putBackWish,
   removeWish,
   updateWish,
   useStore,
   wishesOf,
   type Wish,
 } from "../store";
-import { BackLink, Confirm, Icon, SaveButton, SaveError, go, useSave, useT } from "../ui";
+import { BackLink, Confirm, Icon, Link, SaveButton, SaveError, go, useSave, useT } from "../ui";
 import { Art } from "../art";
 
 export function safeHref(link: string): string | null {
@@ -159,12 +161,70 @@ function WishForm({
   );
 }
 
+type Kind = "received" | "delete";
+
+/**
+ * One question open at a time, on one card: "Already got it?" or "Delete this
+ * wish?". The button that opened it stays pressed in while it is open.
+ */
+function useWishQuestions() {
+  const t = useT();
+  const [asking, setAsking] = useState<{ id: string; kind: Kind } | null>(null);
+  const answering = useSave();
+  const isAsking = (id: string, kind: Kind) => asking?.id === id && asking.kind === kind;
+  const toggle = (id: string, kind: Kind) => {
+    answering.clearFailed();
+    setAsking(isAsking(id, kind) ? null : { id, kind });
+  };
+  const question = (w: Wish, kind: Kind) =>
+    isAsking(w.id, kind) && (
+      <Confirm
+        {...(kind === "received"
+          ? { text: t.gotItConfirm, yes: t.yesGotIt, yesBusy: t.saving, no: t.noNotYet, tone: "success" as const }
+          : { text: t.deleteConfirm, yes: t.yesDelete, yesBusy: t.deleting, no: t.noKeep })}
+        busy={answering.busy}
+        failed={answering.failed}
+        onYes={async () => {
+          const run = kind === "received" ? () => markReceived(w.id) : () => removeWish(w.id);
+          if (await answering.save(run)) setAsking(null);
+        }}
+        onNo={() => setAsking(null)}
+      />
+    );
+  const deleteButton = (w: Wish) => (
+    <button
+      type="button"
+      className="icon-btn icon-btn-danger"
+      aria-label={`${t.delete}: ${w.title}`}
+      title={t.delete}
+      aria-expanded={isAsking(w.id, "delete")}
+      onClick={() => toggle(w.id, "delete")}
+    >
+      <Icon name="trash" />
+    </button>
+  );
+  // On the Received page there is room to say it: an outlined red button with words.
+  const deleteTextButton = (w: Wish) => (
+    <button
+      type="button"
+      className="btn btn-danger-outline"
+      aria-label={`${t.deleteWish}: ${w.title}`}
+      aria-expanded={isAsking(w.id, "delete")}
+      onClick={() => toggle(w.id, "delete")}
+    >
+      {t.deleteWish}
+    </button>
+  );
+  return { isAsking, toggle, question, deleteButton, deleteTextButton };
+}
+
 export function MyWishes() {
   const t = useT();
   const s = useStore();
-  const list = wishesOf(s, s.me!);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const removing = useSave();
+  const all = wishesOf(s, s.me!);
+  const list = all.filter((w) => !w.received);
+  const got = all.length - list.length;
+  const { isAsking, toggle, question, deleteButton } = useWishQuestions();
 
   return (
     <main className="page">
@@ -199,7 +259,18 @@ export function MyWishes() {
                   <div className="card-body">
                     <WishBody wish={w} />
                   </div>
+                  {/* Gift received, edit, delete: delete stays last. (#34) */}
                   <div className="icon-actions">
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-success"
+                      aria-label={`${t.gotIt}: ${w.title}`}
+                      title={t.gotIt}
+                      aria-expanded={isAsking(w.id, "received")}
+                      onClick={() => toggle(w.id, "received")}
+                    >
+                      <Icon name="gift" />
+                    </button>
                     <button
                       type="button"
                       className="icon-btn"
@@ -209,47 +280,83 @@ export function MyWishes() {
                     >
                       <Icon name="pencil" />
                     </button>
-                    <button
-                      type="button"
-                      className="icon-btn icon-btn-danger"
-                      aria-label={`${t.delete}: ${w.title}`}
-                      title={t.delete}
-                      aria-expanded={confirming === w.id}
-                      onClick={() => {
-                        removing.clearFailed();
-                        setConfirming(confirming === w.id ? null : w.id);
-                      }}
-                    >
-                      <Icon name="trash" />
-                    </button>
+                    {deleteButton(w)}
                   </div>
                 </div>
-                {confirming === w.id && (
-                  <Confirm
-                    text={t.deleteConfirm}
-                    yes={t.yesDelete}
-                    yesBusy={t.deleting}
-                    no={t.noKeep}
-                    busy={removing.busy}
-                    failed={removing.failed}
-                    onYes={async () => {
-                      if (await removing.save(() => removeWish(w.id))) {
-                        setConfirming(null);
-                      }
-                    }}
-                    onNo={() => setConfirming(null)}
-                  />
-                )}
+                {question(w, "received")}
+                {question(w, "delete")}
               </li>
             ))}
           </ul>
         </>
       )}
 
+      {got > 0 && (
+        // Received gifts have a page of their own, opened like a group or a person. (#34)
+        <Link to="/wishes/received" className="card card-link received-link">
+          <span className="card-body">
+            <span className="card-title">{t.receivedTitle}</span>
+            <span className="card-meta">{t.giftCount(got)}</span>
+          </span>
+          <Icon name="chevron" />
+        </Link>
+      )}
+
       <p className="note">
         <Icon name="eyeOff" /> {t.secretNote}
       </p>
     </main>
+  );
+}
+
+/** The gifts the person marked as received, until put back or deleted. (#34) */
+export function ReceivedWishes() {
+  const t = useT();
+  const s = useStore();
+  const got = wishesOf(s, s.me!).filter((w) => w.received);
+  const { question, deleteTextButton } = useWishQuestions();
+
+  return (
+    <main className="page">
+      <BackLink to="/wishes" label={t.myWishes} />
+      <h1>{t.receivedTitle}</h1>
+      {got.length === 0 ? (
+        <p className="empty">{t.noReceived}</p>
+      ) : (
+        <ul className="cards">
+          {got.map((w) => (
+            <li key={w.id} className="card card-received">
+              <WishBody wish={w} />
+              {/* Side by side; on phones they stack, full width, in the same order. */}
+              <PutBackButton wishId={w.id}>{deleteTextButton(w)}</PutBackButton>
+              {question(w, "delete")}
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
+
+/** "Put back on my list": nothing is lost, so it acts at once. (#34) */
+function PutBackButton({ wishId, children }: { wishId: string; children: ReactNode }) {
+  const t = useT();
+  const { busy, failed, save } = useSave();
+  return (
+    <>
+      <div className="row">
+        <SaveButton
+          className="btn btn-secondary"
+          busy={busy}
+          busyLabel={t.saving}
+          onClick={() => save(() => putBackWish(wishId))}
+        >
+          <Icon name="undo" /> {t.putBack}
+        </SaveButton>
+        {children}
+      </div>
+      {failed && <SaveError />}
+    </>
   );
 }
 
@@ -275,7 +382,8 @@ export function NewWish() {
 export function EditWish({ id }: { id: string }) {
   const t = useT();
   const s = useStore();
-  const wish = s.wishes.find((w) => w.id === id && w.ownerId === s.me);
+  // A received wish can't be edited; it has to go back on the list first.
+  const wish = s.wishes.find((w) => w.id === id && w.ownerId === s.me && !w.received);
 
   if (!wish) {
     return (

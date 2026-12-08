@@ -35,6 +35,11 @@ export type Wish = {
    * it stays until they let it go.
    */
   deleted: boolean;
+  /**
+   * The owner marked it as received. Sent to the owner, for their "Received"
+   * section, and to whoever promised it; nobody else sees it any more. (#34)
+   */
+  received: boolean;
 };
 export type Group = { id: string; name: string; code: string; memberIds: string[]; color?: string };
 
@@ -232,13 +237,13 @@ export const personColor = (p: Person) => p.color ?? colorFor(p.id);
 /** A group's pale colour (step 50) for its card and page; older colours keep their hue. */
 export const groupColor = (g: Group) => groupShade(g.color, g.id);
 
-/** Includes wishes the owner deleted after I promised them (see `Wish.deleted`). */
+/** Includes wishes the owner deleted or received after I promised them (see `Wish.deleted`, `Wish.received`). */
 export const wishesOf = (s: State, ownerId: string) =>
   s.wishes.filter((w) => w.ownerId === ownerId).sort((a, b) => a.createdAt - b.createdAt);
 
 /** The wishes still on the owner's list, for counts. */
 export const liveWishCount = (s: State, ownerId: string) =>
-  s.wishes.filter((w) => w.ownerId === ownerId && !w.deleted).length;
+  s.wishes.filter((w) => w.ownerId === ownerId && !w.deleted && !w.received).length;
 
 export const groupsOf = (s: State, personId: string) =>
   s.groups.filter((g) => g.memberIds.includes(personId));
@@ -417,6 +422,16 @@ export async function updateWish(id: string, fields: Pick<Wish, 'title' | 'detai
 
 export async function removeWish(id: string) {
   await convex.mutation(api.data.removeWish, { token: token(), id: id as Id<'wishes'> });
+}
+
+/** I got this gift: it moves to my "Received" section and leaves the group's lists. (#34) */
+export async function markReceived(id: string) {
+  await convex.mutation(api.data.markReceived, { token: token(), id: id as Id<'wishes'> });
+}
+
+/** Puts a received wish back on my list. (#34) */
+export async function putBackWish(id: string) {
+  await convex.mutation(api.data.putBackWish, { token: token(), id: id as Id<'wishes'> });
 }
 
 export async function createGroup(name: string): Promise<string | null> {

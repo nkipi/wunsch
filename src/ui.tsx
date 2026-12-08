@@ -113,6 +113,7 @@ export function Confirm({
   onNo,
   busy = false,
   failed = false,
+  tone = 'danger',
 }: {
   text: string;
   yes: string;
@@ -125,16 +126,21 @@ export function Confirm({
   busy?: boolean;
   /** Saving failed: the question stays, with the error under it, so the person can try again. */
   failed?: boolean;
+  /**
+   * Red by default: something gets deleted or stops working. Green when "yes"
+   * loses nothing and is good news ("Yes, got it"): green box, green button. (#34)
+   */
+  tone?: 'danger' | 'success';
 }) {
   return (
-    <div className="confirm" role="alert">
+    <div className={`confirm${tone === 'success' ? ' confirm-success' : ''}`} role="alert">
       <p>{text}</p>
       {/* Short question: "no" first, the main action last (on the right), where the eye ends up. */}
       <div className="row">
         <button type="button" className="btn btn-secondary" onClick={onNo} disabled={busy}>
           {no}
         </button>
-        <SaveButton className="btn btn-danger" busy={busy} busyLabel={yesBusy} onClick={onYes}>
+        <SaveButton className={`btn btn-${tone}`} busy={busy} busyLabel={yesBusy} onClick={onYes}>
           {yes}
         </SaveButton>
       </div>

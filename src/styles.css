@@ -340,6 +340,7 @@ a {
  *   .btn-secondary       white: the other choice ("No, …", Share link, Undo)
  *   .btn-danger          filled red: does the destructive thing ("Yes, delete")
  *   .btn-danger-outline  outlined red: opens the destructive question ("Leave group")
+ *   .btn-success         filled green: says yes to good news ("Yes, got it")
  * Only links are underlined; a button never is.
  */
 .btn-primary {
@@ -351,6 +352,11 @@ a {
 /* Filled red and outlined red share one red, red 700: 9.1:1 against white either way (AAA). */
 .btn-danger {
   background: var(--red-700);
+  color: #fff;
+}
+/* Filled green: says yes to good news ("Yes, got it"). Green 700 with white text is 8.1:1 (AAA). (#34) */
+.btn-success {
+  background: var(--green-700);
   color: #fff;
 }
 /* Outlined red: white fill, red border, text and shadow. Like every .btn, hover only lifts it. */
@@ -874,6 +880,9 @@ h1 + .note,
   border: var(--line);
   border-radius: var(--radius);
 }
+.confirm-success {
+  background: var(--green-100);
+}
 .confirm p {
   margin: 0;
   font-weight: 600;
@@ -1161,26 +1170,58 @@ h1 + .note,
   width: 20px;
   height: 20px;
 }
-/* Delete on a wish card: red trash icon, no border or fill. */
+/*
+ * Delete on a wish card: the same shape as edit, outlined in red like
+ * .btn-danger-outline (red 700 border, icon and shadow). It lifts and presses
+ * like every .icon-btn. (#34)
+ */
 .icon-btn-danger {
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  color: var(--danger);
+  border-color: var(--red-700);
+  color: var(--red-700);
+  box-shadow: 3px 3px 0 var(--red-700);
 }
-.icon-btn-danger:hover,
-.icon-btn-danger:active,
-.icon-btn-danger[aria-expanded='true'] {
-  transform: none;
+.icon-btn-danger:hover {
+  box-shadow: 4px 4px 0 var(--red-700);
+}
+.icon-btn-danger:active {
+  box-shadow: 0 0 0 var(--red-700);
+}
+/* Gift received on a wish card: outlined in green 700, like its "Yes, got it". (#34) */
+.icon-btn-success {
+  border-color: var(--green-700);
+  color: var(--green-700);
+  box-shadow: 3px 3px 0 var(--green-700);
+}
+.icon-btn-success:hover {
+  box-shadow: 4px 4px 0 var(--green-700);
+}
+.icon-btn-success:active {
+  box-shadow: 0 0 0 var(--green-700);
+}
+/* While its question is open, the button stays pressed in, so it's clear which card is asking. */
+.icon-btn[aria-expanded='true'],
+.icon-btn[aria-expanded='true']:hover {
+  transform: translate(3px, 3px);
   box-shadow: none;
-  background: var(--danger-tint);
 }
 
+/* A received gift in the "Received" section: still readable, but off the list. (#34) */
+/* The card that opens Received on My wishes: a linked card, like a group. */
+.received-link {
+  margin-top: var(--section);
+}
+.card-received {
+  background: var(--neutral-100);
+  border-style: dashed;
+}
 @media (max-width: 480px) {
-  .icon-actions {
-    flex-direction: column;
-  }
+  /* Three buttons would squeeze the title, so they move into a row under it, on the right. (#34) */
   .card-split {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .icon-actions {
+    align-self: flex-end;
     gap: 0.75rem;
   }
 }
