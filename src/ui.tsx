@@ -157,7 +157,7 @@ export function Done({ text, onClose }: { text: string | null; onClose: () => vo
         <span className="done-chip">
           {/* The tick in its own column, so wrapped text lines up beside it, never under it. */}
           <span className="done-body">
-            <Icon name="check" />
+            <Icon name="tick" />
             <span>{text}</span>
           </span>
           <button type="button" className="done-close" aria-label={t.closeMessage} onClick={onClose}>
@@ -345,6 +345,8 @@ const paths: Record<string, ReactNode> = {
   ),
   check: <path d="M20 6 9 17l-5-5" />,
   close: <path d="M18 6 6 18M6 6l12 12" />,
+  /** About as tall as it is wide, so it balances the × in the `Done` chip. */
+  tick: <path d="M6 13 10 17.5 18 6.25" />,
   // Arrow curling back to the left (Lucide undo-2).
   undo: (
     <>

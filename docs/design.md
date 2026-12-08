@@ -128,9 +128,12 @@ follow from that.
 - **A save that worked says so in a green chip**, in place next to or under
   its button (*Saved*, *New link made. The old one no longer works.*). It is
   shaped like *You're giving this*: as tall as a button, black outline, no
-  shadow, so it can't pass for one. The tick stays in its own column on the
-  left, so wrapped text never runs under it. An × on the right (44px, just
-  the icon, like the trash on a wish card) closes it; it also goes when the
+  shadow, so it can't pass for one. It is **green 300**, the step every chip
+  uses (*You're giving this* and the invite chip use 300 of their colour);
+  black text on it is 13.7:1. The tick stays in its own column on the left,
+  so wrapped text never runs under it, and is about as tall as it is wide.
+  Tick, first line and × share one centre line. The × (44px, just the icon,
+  like the trash on a wish card) closes it; it also goes when the
   person changes what was saved. On phones it spans the full width, like the
   button above it. Green here only ever means "that worked". (`Done` in
   `src/ui.tsx`)
