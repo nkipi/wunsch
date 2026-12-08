@@ -1,7 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
+import {
+  deviceLink,
+  makeNewDeviceLink,
+  resetAll,
+  setName,
+  signOutDevice,
+  switchPerson,
+  useDevices,
+  useStore,
+  useSwitchable,
+  type Device,
+} from '../store';
 import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveButton, SaveError, go, selectText, useSave, useT } from '../ui';
 import { QrCode } from '../qr';
+import { dayAndMonth, timeAgo } from '../device';
+import type { Lang } from '../i18n';
 
 /**
  * Drawn while the link is hidden. Blurring the real QR code is not enough
@@ -22,6 +35,9 @@ export function Profile() {
   const [shown, setShown] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [newLinkMade, setNewLinkMade] = useState(false);
+  const rotate = useSave();
   const switchable = useSwitchable(s);
   const naming = useSave();
   const reset = useSave();
@@ -130,7 +146,49 @@ export function Profile() {
             {t.saveFailed}
           </p>
         )}
+        {/* For a link that got out: outlined red asks, the filled red "Yes" does it. (#1) */}
+        <div className="new-link">
+          {rotating ? (
+            <Confirm
+              text={t.newLinkConfirm}
+              yes={t.yesNewLink}
+              yesBusy={t.creating}
+              no={t.noKeepLink}
+              busy={rotate.busy}
+              failed={rotate.failed}
+              onYes={async () => {
+                let url = '';
+                const ok = await rotate.save(async () => {
+                  url = await makeNewDeviceLink();
+                });
+                if (!ok) return;
+                setLink(url);
+                setLinkFailed(false);
+                setRotating(false);
+                setNewLinkMade(true);
+              }}
+              onNo={() => setRotating(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              className="btn btn-danger-outline"
+              disabled={!link}
+              onClick={() => {
+                setNewLinkMade(false);
+                setRotating(true);
+              }}
+            >
+              {t.newLink}
+            </button>
+          )}
+          <p className="saved" aria-live="polite">
+            {newLinkMade ? `✓ ${t.newLinkMade}` : ''}
+          </p>
+        </div>
       </section>
+
+      <Devices lang={s.lang} />
 
       {__SHOW_PROTOTYPE_TOOLS__ && (
         <section className="section proto" aria-labelledby="proto-title">
@@ -178,5 +236,73 @@ export function Profile() {
         </section>
       )}
     </main>
+  );
+}
+
+/**
+ * Profile → Your devices: every device the person is signed in on, with a
+ * Sign out for each one but this. (#1)
+ */
+function Devices({ lang }: { lang: Lang }) {
+  const t = useT();
+  const devices = useDevices();
+  if (!devices) return null;
+  const now = Date.now();
+  return (
+    <section className="section" aria-labelledby="devices-title">
+      <h2 className="section-title" id="devices-title">
+        {t.devicesTitle}
+      </h2>
+      <p className="section-text">{t.devicesText}</p>
+      <ul className="devices">
+        {devices.map((d) => (
+          <DeviceRow key={d.id} device={d} lang={lang} now={now} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function DeviceRow({ device: d, lang, now }: { device: Device; lang: Lang; now: number }) {
+  const t = useT();
+  const [asking, setAsking] = useState(false);
+  const out = useSave();
+  const name = d.earlier ? t.earlierDevices : (d.label ?? t.someDevice);
+  // Devices from before stand for the ones not opened since the update made this row.
+  const since = dayAndMonth(d.createdAt, lang);
+  return (
+    <li className="device">
+      <div className="device-row">
+        <div className="device-info">
+          <span className="device-name">{name}</span>
+          <span className="device-meta">
+            {d.current ? (
+              <span className="tag">{t.thisDevice}</span>
+            ) : d.earlier ? (
+              t.notOpenedSince(since)
+            ) : (
+              t.lastUsed(timeAgo(d.lastUsedAt, now, lang))
+            )}
+          </span>
+        </div>
+        {!d.current && !asking && (
+          <button type="button" className="btn btn-danger-outline" onClick={() => setAsking(true)}>
+            {t.signOut}
+          </button>
+        )}
+      </div>
+      {asking && (
+        <Confirm
+          text={d.earlier ? t.signOutEarlierConfirm(since) : t.signOutConfirm(name)}
+          yes={t.yesSignOut}
+          yesBusy={t.signingOut}
+          no={d.earlier ? t.noKeepDevices : t.noKeepDevice}
+          busy={out.busy}
+          failed={out.failed}
+          onYes={() => out.save(() => signOutDevice(d.id))}
+          onNo={() => setAsking(false)}
+        />
+      )}
+    </li>
   );
 }

@@ -857,6 +857,66 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
+/* Profile → Use on another device: "Make a new link" sits apart from Copy and Share. (#1) */
+.new-link {
+  margin-top: 1.5rem;
+}
+.new-link .saved {
+  margin: 0.75rem 0 0;
+}
+.new-link .saved:empty {
+  margin: 0;
+}
+
+/* Profile → Your devices: one flat card per device (not pressable, so no
+   shadow), the name and when it was last used, Sign out on the right. On
+   phones the button goes full width under the name, like every button. (#1) */
+.devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.device {
+  padding: 1rem;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+.device-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.device-info {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.device-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.device-meta {
+  color: var(--stone);
+}
+.device-meta .tag {
+  margin-left: 0;
+}
+
+/* The start screen of a device that was signed out from another one. (#1) */
+.notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--sky-100);
+  border: var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
 .section.proto {
   padding: 1.25rem;
   border: 2px dashed var(--ink);

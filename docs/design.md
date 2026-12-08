@@ -153,6 +153,33 @@ follow from that.
   *Show* / *Hide* pill on it. Copy and Share work while it is hidden. (#16)
 - Secrecy notes use an eye-off icon, not a lock.
 
+## Devices
+
+- **Every device has its own sign-in.** Opening the personal link signs that
+  device in as a device of its own; the link itself keeps working, so opening
+  it in WhatsApp and then Safari, from a bookmark or from the home-screen app
+  is fine. A device already signed in as that person stays the same device.
+  Nobody notices any of this. (#31)
+- **Profile → Your devices**, its own section under *Use on another device*,
+  lists them as flat cards: a name made from the browser (*iPhone · Safari*,
+  *Mac · Chrome*; brand names, the same in both languages) and *Last used
+  today* / *3 weeks ago*. Names are automatic; they can't be renamed. (#1)
+- **The device you're using is marked *This device*** (the black "selected"
+  tag) and has **no Sign out**, so nobody signs themselves out by mistake.
+  Every other device has an outlined red *Sign out*, which asks "Sign out
+  iPhone · Safari? To use Wunsch there again, you'll need your link." with
+  *No, keep it* / *Yes, sign out*. (#1)
+- **Signing out and a new link are two buttons.** *Sign out* only signs that
+  device out. *Make a new link* (outlined red, under *Copy link*) replaces the
+  link so the old one stops working; devices stay signed in. The section text
+  says to do both for a lost device: "Lost a device? Sign it out here. Then
+  make a new link above, so nobody can use the old one to come back." (#1)
+- A signed-out device shows the start page with a pale blue note: "You were
+  signed out on this device. Open your link again to come back." (#1)
+- Devices signed in before each device had its own sign-in show as one card,
+  *Devices from before*, "Not opened since 9 December". Each of them leaves
+  that card for one of its own the next time it opens the app. (#31)
+
 ## Empty states
 
 - The **call to action sits inside the empty state**: no wishes shows the
@@ -184,4 +211,3 @@ follow from that.
 - Adding a wish in steps: name in the list, then details, then the shop link.
   (#12)
 - How people get their account back after losing their device. (#4)
-- Cancelling a leaked personal link: the UX is to be agreed first. (#1)

@@ -3,13 +3,14 @@
  *
  *   npx convex run migrations:recolorAll
  *   npx convex run migrations:dropOrphanClaims
+ *   npx convex run migrations:devicesFromTokens
  *
  * They are internal, so the app can't call them.
  */
 import { internalMutation } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { GROUP_PALETTE, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
-import { deleteClaim } from './data';
+import { deleteClaim, hashToken } from './data';
 
 /**
  * Moves everyone to the current palettes and removes clashes: afterwards no two
@@ -99,5 +100,33 @@ export const dropOrphanClaims = internalMutation({
       }
     }
     return { removed };
+  },
+});
+
+/**
+ * Before #31 all of a person's devices shared the plain token in
+ * `people.token`. This turns it into one "earlier devices" row in `devices`,
+ * keeping only its hash, and removes the plain token. Nobody is signed out:
+ * each of those devices gets a token of its own the next time it opens the
+ * app (`openDevice`). Safe to run more than once.
+ */
+export const devicesFromTokens = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    let moved = 0;
+    for (const p of await ctx.db.query('people').collect()) {
+      if (p.token === undefined) continue;
+      const tokenHash = await hashToken(p.token);
+      const already = await ctx.db
+        .query('devices')
+        .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
+        .first();
+      if (!already) {
+        await ctx.db.insert('devices', { personId: p._id, tokenHash, earlier: true, lastUsedAt: Date.now() });
+      }
+      await ctx.db.patch(p._id, { token: undefined });
+      moved++;
+    }
+    return { moved };
   },
 });
