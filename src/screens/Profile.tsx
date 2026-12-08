@@ -273,16 +273,16 @@ function DeviceRow({ device: d, lang, now }: { device: Device; lang: Lang; now: 
     <li className="device">
       <div className="device-row">
         <div className="device-info">
-          <span className="device-name">{name}</span>
-          <span className="device-meta">
-            {d.current ? (
-              <span className="tag">{t.thisDevice}</span>
-            ) : d.earlier ? (
-              t.notOpenedSince(since)
-            ) : (
-              t.lastUsed(timeAgo(d.lastUsedAt, now, lang))
-            )}
+          {/* The tag sits beside the name, and goes under it only when there is no room. */}
+          <span className="device-title">
+            <span className="device-name">{name}</span>
+            {d.current && <span className="tag">{t.thisDevice}</span>}
           </span>
+          {!d.current && (
+            <span className="device-meta">
+              {d.earlier ? t.notOpenedSince(since) : t.lastUsed(timeAgo(d.lastUsedAt, now, lang))}
+            </span>
+          )}
         </div>
         {!d.current && !asking && (
           <button type="button" className="btn btn-danger-outline" onClick={() => setAsking(true)}>

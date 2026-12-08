@@ -181,7 +181,8 @@ follow from that.
   *Mac · Chrome*; brand names, the same in both languages) and *Last used
   today* / *3 weeks ago*. Names are automatic; they can't be renamed. (#1)
 - **The device you're using is marked *This device*** (the black "selected"
-  tag) and has **no Sign out**, so nobody signs themselves out by mistake.
+  tag, on the same line as the name, wrapping under it only when there is no
+  room) and has **no Sign out**, so nobody signs themselves out by mistake.
   Every other device has an outlined red *Sign out*, which asks "Sign out
   iPhone · Safari? To use Wunsch there again, you'll need your link." with
   *No, keep it* / *Yes, sign out*. (#1)

@@ -951,11 +951,17 @@ h1 + .note,
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.device-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.device-title .tag {
+  margin-left: 0;
+}
 .device-meta {
   color: var(--stone);
-}
-.device-meta .tag {
-  margin-left: 0;
 }
 
 /* The start screen of a device that was signed out from another one. (#1) */
