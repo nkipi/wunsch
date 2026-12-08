@@ -170,7 +170,7 @@ export function MyWishes() {
       {list.length === 0 ? (
         // Empty: the call to action lives inside the empty state.
         <div className="empty-state">
-          <Art name="manBlond" />
+          <Art name="gift" className="art art-sm" />
           <p className="empty">{t.noWishes}</p>
           <button
             type="button"
