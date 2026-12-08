@@ -31,6 +31,11 @@ follow from that.
   group's name and its first member). A short intro under the title belongs to
   it and stays close. This used to depend on the screen and its width (9 to
   25px). (#27)
+- **Phones narrower than 360px scale the page down** instead of squeezing it:
+  they lay it out at 360px and shrink it to fit (on a 320px phone everything
+  is 11% smaller; buttons stay above 44px). This goes by the phone's screen,
+  not the window, so someone who zoomed in or made text bigger keeps it, and
+  the narrow-screen rules below still apply to them. (`index.html`, #41)
 - Checked at 320, 375, 390, 768 and 1280px in both languages, with nothing
   overflowing sideways.
 - **German words are never hyphenated.** Headings wrap in balanced lines; the
@@ -100,6 +105,39 @@ follow from that.
   The other exception is *Save* (*Speichern*) for your name on Profile: it sits
   right beside the field headed *Your name*, so the longer *Save name* (*Namen
   speichern*) only repeated it.
+
+### Icons on buttons
+
+- **Every action has an icon before its word**, and the word always stays.
+  The one exception is the forward arrow on *Make my wish list* and *Join
+  group*, which goes after. Icons come from Lucide and live in `paths` in
+  `src/ui.tsx`; their colour follows the text. (#41)
+- **One icon, one meaning**, and the *Yes, …* answer repeats the icon of the
+  button that asked (`yesIcon` on `Confirm`):
+  - plus: add (*New wish*, *Add wish*, *Create group*)
+  - floppy disk: save (*Save*, *Save name*, *Save changes*). The issue argued
+    for a tick, since many people over 50 never used a floppy disk; we chose
+    the disk anyway.
+  - trash: delete (*Delete*, *Delete wish*, *Reset all data*, *Yes, delete*,
+    *Yes, reset*)
+  - door with an arrow out: leave or sign out (*Leave group*, *Sign out* and
+    their *Yes*)
+  - curved arrow: undo or put back (*Undo*, *Yes, undo*, *Put back on my list*)
+  - two arrows in a circle: a new link (*Make a new link*)
+  - gift: anything about a gift (*Wishes*, *I'll give this*, *Gift received*,
+    *Yes, got it*). We considered a box with a tick for *Gift received* and
+    kept one picture for giving and getting: colour and place tell them apart.
+  - copy, share, eye / eye-off, pencil, × (close a message) as before.
+- **"No, …" answers and *Cancel* stay text only.** Only the action has an
+  icon, so the two answers differ in more than their first word. We tried an
+  × on them: next to *No, keep* it read as "delete".
+- *Deutsch* / *English* stay text only: a choice, not an action.
+- **The icon has its own column.** When a label wraps (phones, German), the
+  text stays centred beside the icon, never under it, and the icon is centred
+  on the text's height.
+- While saving, the button shows only its busy label (*Saving…*), without the
+  icon: a tick or disk there would suggest it is already done. The busy label
+  takes the same space, so the button keeps its width.
 
 ### Where the main button goes
 

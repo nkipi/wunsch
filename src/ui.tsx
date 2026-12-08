@@ -114,9 +114,12 @@ export function Confirm({
   busy = false,
   failed = false,
   tone = 'danger',
+  yesIcon,
 }: {
   text: string;
   yes: string;
+  /** The icon of the button that asked, before "yes": the trash for "Yes, delete". (#41) */
+  yesIcon: string;
   /** What "yes" says while it is saving: "Deleting…". */
   yesBusy: string;
   no: string;
@@ -138,10 +141,11 @@ export function Confirm({
       {/* Short question: "no" first, the main action last (on the right), where the eye ends up. */}
       <div className="row">
         <button type="button" className="btn btn-secondary" onClick={onNo} disabled={busy}>
+          {/* Text only: an × here could read as "delete". Only the action has an icon. (#41) */}
           {no}
         </button>
         <SaveButton className={`btn btn-${tone}`} busy={busy} busyLabel={yesBusy} onClick={onYes}>
-          {yes}
+          <Icon name={yesIcon} /> {yes}
         </SaveButton>
       </div>
       {failed && <SaveError />}
@@ -393,6 +397,31 @@ const paths: Record<string, ReactNode> = {
     <>
       <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
       <path d="m15 5 4 4" />
+    </>
+  ),
+  // Floppy disk (Lucide save): every Save button. (#41)
+  save: (
+    <>
+      <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+      <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+    </>
+  ),
+  // Door with an arrow out (Lucide log-out): leaving a group, signing a device out. (#41)
+  logOut: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5" />
+      <path d="M21 12H9" />
+    </>
+  ),
+  // Two arrows in a circle (Lucide refresh-cw): a new link. Not the curved Undo arrow. (#41)
+  refresh: (
+    <>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
     </>
   ),
   trash: (
