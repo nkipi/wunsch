@@ -66,19 +66,41 @@ type Local = {
   lang: Lang;
   /** Token of the person using this device right now. */
   token: string | null;
-  /** personId -> token for everyone who has been signed in on this device (demo people too). */
+  /**
+   * Prototype only: personId -> token for everyone who has been signed in on
+   * this device (demo people too), for "View as". Always empty in production,
+   * so a shared family computer never keeps anyone's token but the current one.
+   */
   accounts: Record<string, string>;
 };
 
 const KEY = 'wunsch:device:v1';
+
+/** Adds a token to `accounts`, except in production, where nothing is kept. */
+const remember = (accounts: Record<string, string>, id: string, t: string) =>
+  __SHOW_PROTOTYPE_TOOLS__ ? { ...accounts, [id]: t } : {};
+
+function saveLocal(l: Local) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(l));
+  } catch {
+    /* ignore */
+  }
+}
 
 function loadLocal(): Local {
   const fresh: Local = { lang: detectLang(), token: null, accounts: {} };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const saved = { ...fresh, ...JSON.parse(raw) };
-      return isLang(saved.lang) ? saved : { ...saved, lang: fresh.lang };
+      const saved: Local = { ...fresh, ...JSON.parse(raw) };
+      if (!isLang(saved.lang)) saved.lang = fresh.lang;
+      // Older versions kept everyone's token in production too: forget them now.
+      if (!__SHOW_PROTOTYPE_TOOLS__ && Object.keys(saved.accounts).length > 0) {
+        saved.accounts = {};
+        saveLocal(saved);
+      }
+      return saved;
     }
   } catch {
     /* storage unavailable: start fresh */
@@ -91,11 +113,7 @@ const listeners = new Set<() => void>();
 
 function commitLocal(next: Local) {
   local = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(local));
-  } catch {
-    /* ignore */
-  }
+  saveLocal(local);
   document.documentElement.lang = local.lang;
   listeners.forEach((l) => l());
 }
@@ -230,7 +248,7 @@ export async function setLang(lang: Lang) {
   }
 }
 
-/** Creates the person on first call (with demo data), renames afterwards. */
+/** Creates the person on first call (with demo data outside production), renames afterwards. */
 export async function setName(name: string) {
   if (local.token) {
     await convex.mutation(api.data.setName, { token: local.token, name });
@@ -238,13 +256,18 @@ export async function setName(name: string) {
   }
   const t = newToken();
   const id = await convex.mutation(api.data.setName, { token: t, name });
-  const accounts: Record<string, string> = { ...local.accounts, [id]: t };
+  const accounts = remember(local.accounts, id, t);
   if (__SHOW_PROTOTYPE_TOOLS__) {
     const helgaToken = newToken();
     const paulToken = newToken();
-    const demo = await convex.mutation(api.data.seedDemo, { token: t, helgaToken, paulToken, lang: local.lang });
-    accounts[demo.helga] = helgaToken;
-    accounts[demo.paul] = paulToken;
+    try {
+      const demo = await convex.mutation(api.data.seedDemo, { token: t, helgaToken, paulToken, lang: local.lang });
+      accounts[demo.helga] = helgaToken;
+      accounts[demo.paul] = paulToken;
+    } catch {
+      // This backend has demo data turned off (no ALLOW_DEMO): start without
+      // Helga and Paul rather than lose the person just created.
+    }
   }
   commitLocal({ ...local, token: t, accounts });
   // Save the language separately, so signing up never depends on it working.
@@ -256,7 +279,7 @@ export async function signInWithLinkCode(code: string): Promise<boolean> {
   const clean = code.toLowerCase().replace(/[^a-z0-9]/g, '');
   const found = await convex.query(api.data.tokenForLinkCode, { code: clean });
   if (!found) return false;
-  commitLocal({ ...local, token: found.token, accounts: { ...local.accounts, [found.id]: found.token } });
+  commitLocal({ ...local, token: found.token, accounts: remember(local.accounts, found.id, found.token) });
   return true;
 }
 
@@ -264,7 +287,7 @@ export async function signInWithLinkCode(code: string): Promise<boolean> {
 export async function signInWithToken(t: string): Promise<boolean> {
   const id = await convex.query(api.data.checkToken, { token: t });
   if (!id) return false;
-  commitLocal({ ...local, token: t, accounts: { ...local.accounts, [id]: t } });
+  commitLocal({ ...local, token: t, accounts: remember(local.accounts, id, t) });
   return true;
 }
 
@@ -320,7 +343,11 @@ export function switchPerson(id: string) {
   if (t) commitLocal({ ...local, token: t });
 }
 
-/** Deletes every person this device has a token for, then forgets them. */
+/**
+ * Deletes every person this device has a token for, then forgets them. In
+ * production `accounts` is always empty, so this can only ever delete the
+ * person signed in right now.
+ */
 export async function resetAll() {
   const tokens = new Set(Object.values(local.accounts));
   if (local.token) tokens.add(local.token);

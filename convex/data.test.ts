@@ -1,12 +1,16 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { api, internal } from './_generated/api';
 import { GROUP_PALETTE, PALETTE, hueOf } from '../src/palette';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
 const tok = (n: string) => n.padEnd(40, 'x');
+
+// Dev and previews set ALLOW_DEMO=true; production leaves it out.
+const allowDemo = () => vi.stubEnv('ALLOW_DEMO', 'true');
+afterEach(() => vi.unstubAllEnvs());
 
 async function setup() {
   const t = convexTest(schema, modules);
@@ -188,6 +192,7 @@ describe('Wunsch data rules', () => {
   });
 
   test('demo data gives the new person a group with Helga and Paul', async () => {
+    allowDemo();
     const t = convexTest(schema, modules);
     await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
     const demo = await t.mutation(api.data.seedDemo, { token: tok('me'), helgaToken: tok('h'), paulToken: tok('p'), lang: 'de' });
@@ -195,6 +200,21 @@ describe('Wunsch data rules', () => {
     expect(view!.groups[0].memberIds).toHaveLength(3);
     expect(Object.values(view!.claims)).toEqual([demo.paul]);
     expect(await t.query(api.data.checkToken, { token: tok('h') })).toBe(demo.helga);
+  });
+
+  test('production refuses demo data: nobody new appears', async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
+    for (const value of [undefined, 'false', '1']) {
+      if (value !== undefined) vi.stubEnv('ALLOW_DEMO', value);
+      await expect(
+        t.mutation(api.data.seedDemo, { token: tok('me'), helgaToken: tok('h'), paulToken: tok('p'), lang: 'de' }),
+      ).rejects.toThrow('Demo data is turned off');
+    }
+    const view = await t.query(api.data.snapshot, { token: tok('me') });
+    expect(Object.keys(view!.people)).toHaveLength(1);
+    expect(view!.groups).toEqual([]);
+    expect(await t.query(api.data.checkToken, { token: tok('h') })).toBeNull();
   });
 
   test('short link codes sign in as the same person, and stay the same', async () => {
@@ -346,6 +366,7 @@ describe('colours', () => {
   });
 
   test('demo people and new groups get colours from the palette, different from the caller', async () => {
+    allowDemo();
     const t = convexTest(schema, modules);
     await t.mutation(api.data.setName, { token: tok('me'), name: 'Me' });
     await t.mutation(api.data.seedDemo, { token: tok('me'), helgaToken: tok('h'), paulToken: tok('p'), lang: 'en' });

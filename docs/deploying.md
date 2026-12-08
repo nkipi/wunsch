@@ -46,7 +46,7 @@ preview deployment, and in the Convex dashboard a deployment with the branch's n
 Good to know:
 
 - A preview backend **starts empty**. That's fine for Wunsch: sign up in the preview and the demo
-  people (Helga and Paul) are created, because demo data is on everywhere except production.
+  people (Helga and Paul) are created, as long as the preview has `ALLOW_DEMO=true` (see below).
 - Convex removes preview deployments by itself after a while, so nothing needs cleaning up.
 
 ## Previews on the dev backend: fallback
@@ -76,6 +76,20 @@ If you can't use preview deploy keys, previews can share your dev backend:
 Downside: all previews share one backend, which holds whichever branch's code you pushed last.
 Two open branches that change `convex/` will break each other's previews. This is what happened
 with the language change in pull request 24.
+
+## Demo data: `ALLOW_DEMO`
+
+The demo people Helga and Paul are made by `seedDemo`, and the backend only allows that where the
+Convex environment variable `ALLOW_DEMO` is `true`. Production must never have it, so nobody can
+fill the real app with demo people.
+
+- **Dev backend:** set it once with `npx convex env set ALLOW_DEMO true`.
+- **Preview backends:** Convex dashboard → your project → Settings → **Environment Variables** →
+  add `ALLOW_DEMO` = `true` under the defaults for **Preview** deployments. Every new preview
+  backend then starts with it.
+- **Production:** leave it out.
+
+Without it, signing up still works; the new person just starts without Helga and Paul.
 
 ## Merging to main
 

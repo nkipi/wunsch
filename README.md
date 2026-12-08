@@ -8,7 +8,7 @@ send the link, and others can promise to give a gift. You never see who is givin
 - Data is stored in [Convex](https://convex.dev), so lists, groups and invite links work across devices.
 - No passwords: each device keeps a secret token. **Profile → Use on another device** shows a personal
   link that signs a second device in as the same person.
-- A demo group with Helga and Paul is created on first start (not in production) so you can try giving gifts.
+- A demo group with Helga and Paul is created on first start (not in production) so you can try giving gifts. The backend needs `ALLOW_DEMO=true` for this; see [docs/deploying.md](docs/deploying.md).
 - **Profile → Prototype only** lets you view the app as another person, to check that claims stay secret.
 
 ## Run it

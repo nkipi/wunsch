@@ -8,7 +8,7 @@
  * wishes, so that information never leaves the server.
  */
 import { v } from 'convex/values';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { env, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { PALETTE, colorFor, groupShade, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
@@ -530,10 +530,14 @@ export const unclaim = mutation({
  * Creates two demo people (Helga and Paul) and a demo group with the caller,
  * so there is something to try right away. The caller's device gets the demo
  * people's tokens too, so "View as" in Profile can switch to them.
+ *
+ * Only on deployments that set ALLOW_DEMO=true (dev and previews, see
+ * `convex.config.ts`). Production refuses, so nobody can fill it with demo people.
  */
 export const seedDemo = mutation({
   args: { token: v.string(), helgaToken: v.string(), paulToken: v.string(), lang: v.string() },
   handler: async (ctx, { token, helgaToken, paulToken, lang }) => {
+    if (env.ALLOW_DEMO !== 'true') throw new Error('Demo data is turned off on this deployment');
     const me = await requireMe(ctx, token);
     if (helgaToken.length < 20 || paulToken.length < 20) throw new Error('Token too short');
     const de = lang === 'de';
