@@ -45,7 +45,10 @@ checks who is asking. You only receive your own groups, the people in them and t
 Claims on your own wishes are never sent to your device, so the "owner never sees who gives what"
 rule cannot be got around from the browser. `convex/data.test.ts` checks these rules.
 
-## Colours
+## Design
+
+How the app looks and behaves and why (button order, confirmations, empty states, wording):
+[docs/design.md](docs/design.md). Add to it when you make a design decision.
 
 The colour palette, what each shade is for and how to change it: [docs/colors.md](docs/colors.md).
 
