@@ -7,7 +7,7 @@ import {
   wishesOf,
   type Wish,
 } from "../store";
-import { BackLink, Confirm, Icon, go, useT } from "../ui";
+import { BackLink, Confirm, Icon, SaveError, go, useSave, useT } from "../ui";
 import { Art } from "../art";
 
 export function safeHref(link: string): string | null {
@@ -55,10 +55,12 @@ function WishForm({
   initial?: WishFields;
   submitLabel: string;
   submitIcon?: string;
-  onSubmit: (fields: WishFields) => void;
+  /** Saves the wish. The form stays filled in until this has worked. */
+  onSubmit: (fields: WishFields) => Promise<unknown>;
 }) {
   const t = useT();
   const id = useId();
+  const { busy, failed, save } = useSave();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [details, setDetails] = useState(initial?.details ?? "");
   const [link, setLink] = useState(initial?.link ?? "");
@@ -74,11 +76,13 @@ function WishForm({
         ?.focus();
       return;
     }
-    onSubmit({
-      title: title.trim(),
-      details: details.trim(),
-      link: link.trim(),
-    });
+    save(() =>
+      onSubmit({
+        title: title.trim(),
+        details: details.trim(),
+        link: link.trim(),
+      }),
+    );
   }
 
   return (
@@ -144,7 +148,8 @@ function WishForm({
           onChange={(e) => setLink(e.target.value)}
         />
       </div>
-      <button type="submit" className="btn btn-primary btn-block">
+      {failed && <SaveError />}
+      <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
         {submitIcon && <Icon name={submitIcon} />} {submitLabel}
       </button>
     </form>
@@ -156,6 +161,7 @@ export function MyWishes() {
   const s = useStore();
   const list = wishesOf(s, s.me!);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const removing = useSave();
 
   return (
     <main className="page">
@@ -206,9 +212,10 @@ export function MyWishes() {
                       aria-label={`${t.delete}: ${w.title}`}
                       title={t.delete}
                       aria-expanded={confirming === w.id}
-                      onClick={() =>
-                        setConfirming(confirming === w.id ? null : w.id)
-                      }
+                      onClick={() => {
+                        removing.clearFailed();
+                        setConfirming(confirming === w.id ? null : w.id);
+                      }}
                     >
                       <Icon name="trash" />
                     </button>
@@ -219,9 +226,12 @@ export function MyWishes() {
                     text={t.deleteConfirm}
                     yes={t.yesDelete}
                     no={t.noKeep}
-                    onYes={() => {
-                      removeWish(w.id);
-                      setConfirming(null);
+                    busy={removing.busy}
+                    failed={removing.failed}
+                    onYes={async () => {
+                      if (await removing.save(() => removeWish(w.id))) {
+                        setConfirming(null);
+                      }
                     }}
                     onNo={() => setConfirming(null)}
                   />
@@ -248,8 +258,8 @@ export function NewWish() {
       <WishForm
         submitLabel={t.add}
         submitIcon="plus"
-        onSubmit={(fields) => {
-          addWish(fields);
+        onSubmit={async (fields) => {
+          await addWish(fields);
           go("/wishes");
         }}
       />
@@ -278,8 +288,8 @@ export function EditWish({ id }: { id: string }) {
       <WishForm
         initial={wish}
         submitLabel={t.save}
-        onSubmit={(fields) => {
-          updateWish(id, fields);
+        onSubmit={async (fields) => {
+          await updateWish(id, fields);
           go("/wishes");
         }}
       />

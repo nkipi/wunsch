@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Icon } from '../ui';
+import { Icon, SaveError, useSave } from '../ui';
 
 /**
  * One field + one button. The placeholder says what to do; the button says what
@@ -17,20 +17,21 @@ export function InlineAdd({
   missing: string;
   /** Read by screen readers only. */
   label: string;
-  onAdd: (value: string) => void;
+  /** Saves the value. The field is cleared only once this has worked. */
+  onAdd: (value: string) => Promise<unknown>;
 }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState(false);
+  const { busy, failed, save } = useSave();
   const errId = useId();
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!value.trim()) {
       setError(true);
       return;
     }
-    onAdd(value);
-    setValue('');
+    if (await save(() => onAdd(value))) setValue('');
   }
 
   return (
@@ -48,7 +49,7 @@ export function InlineAdd({
             setError(false);
           }}
         />
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={busy}>
           <Icon name="plus" /> {button}
         </button>
       </div>
@@ -57,6 +58,7 @@ export function InlineAdd({
           {missing}
         </p>
       )}
+      {failed && <SaveError />}
     </form>
   );
 }

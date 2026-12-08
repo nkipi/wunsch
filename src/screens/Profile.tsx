@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { deviceLink, resetAll, setName, switchPerson, useStore, useSwitchable } from '../store';
-import { Avatar, Confirm, Icon, LangSwitch, LinkActions, go, selectText, useT } from '../ui';
+import { Avatar, Confirm, Icon, LangSwitch, LinkActions, SaveError, go, selectText, useSave, useT } from '../ui';
 import { QrCode } from '../qr';
 
 /**
@@ -23,6 +23,8 @@ export function Profile() {
   const [link, setLink] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
   const switchable = useSwitchable(s);
+  const naming = useSave();
+  const reset = useSave();
 
   // Fetched up front: Copy and Share must run straight from the tap (Safari
   // refuses both after waiting for the server), and they work while hidden.
@@ -46,7 +48,7 @@ export function Profile() {
       setError(true);
       return;
     }
-    setName(name).then(() => setSaved(true));
+    naming.save(() => setName(name)).then((ok) => setSaved(ok));
   }
 
   return (
@@ -73,8 +75,9 @@ export function Profile() {
           />
           {error && <span className="error">{t.nameMissing}</span>}
         </label>
+        {naming.failed && <SaveError />}
         <div className="actions">
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary" disabled={naming.busy}>
             {t.save}
           </button>
           <span className="saved" aria-live="polite">
@@ -158,8 +161,10 @@ export function Profile() {
                 text={t.resetConfirm}
                 yes={t.yesReset}
                 no={t.noKeepAll}
-                onYes={() => {
-                  resetAll().then(() => go('/'));
+                busy={reset.busy}
+                failed={reset.failed}
+                onYes={async () => {
+                  if (await reset.save(resetAll)) go('/');
                 }}
                 onNo={() => setResetting(false)}
               />

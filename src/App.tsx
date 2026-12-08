@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { joinGroup, signInWithLinkCode, signInWithToken, useInvite, useStore } from './store';
-import { Icon, LangSwitch, Link, Logo, RouteProvider, go, useT } from './ui';
+import { Icon, LangSwitch, Link, Logo, OfflineBanner, RouteProvider, SaveError, go, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish } from './screens/Wishes';
 import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
@@ -18,9 +18,21 @@ export function Redirect({ to }: { to: string }) {
 function JoinExisting({ code }: { code: string }) {
   const t = useT();
   const invite = useInvite(code);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (invite) joinGroup(code).then((id) => id && go(`/groups/${id}`));
+    if (invite) {
+      joinGroup(code)
+        .then((id) => id && go(`/groups/${id}`))
+        .catch(() => setFailed(true));
+    }
   }, [code, invite]);
+  if (failed) {
+    return (
+      <main className="page">
+        <SaveError />
+      </main>
+    );
+  }
   if (invite !== null) return null;
   return (
     <main className="page">
@@ -123,6 +135,7 @@ export default function App() {
 
   return (
     <RouteProvider value={route}>
+      <OfflineBanner />
       {/* Only before sign-in (landing, name and join screens): signed-in screens have the
           bottom bar instead, and the language switch lives in Profile. */}
       {s.ready && !showNav && (
