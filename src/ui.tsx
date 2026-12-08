@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useConvexConnectionState } from 'convex/react';
 import { dictionaries, type Dict } from './i18n';
 import { initials } from './palette';
@@ -174,26 +183,52 @@ export function SaveError() {
   );
 }
 
+/** The browser's own idea of being online: it knows at once when Wi-Fi goes off. */
+function useBrowserOnline(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener('online', cb);
+      window.addEventListener('offline', cb);
+      return () => {
+        window.removeEventListener('online', cb);
+        window.removeEventListener('offline', cb);
+      };
+    },
+    () => navigator.onLine,
+  );
+}
+
+/** True once `on` has stayed true for `ms`; false again as soon as it is not. */
+function useHeldFor(on: boolean, ms: number): boolean {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!on) {
+      setHeld(false);
+      return;
+    }
+    const id = setTimeout(() => setHeld(true), ms);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return held;
+}
+
 /**
- * True once the connection to the server has been lost for a few seconds
- * (or could not be made at all). The wait keeps a short reconnect from
- * flashing a message.
+ * True while Wunsch can't reach the server. Three signals, because each one
+ * alone misses cases:
+ * - the browser says it is offline (Wi-Fi off, flight mode);
+ * - the connection to Convex dropped or could never be made (Convex itself only
+ *   notices a silent connection after a minute);
+ * - a save has been waiting for 10 seconds (weak phone signal, where the
+ *   browser still thinks it is online).
+ * The first two wait 3 seconds, so a short reconnect doesn't flash a message.
  */
 export function useOffline(): boolean {
   const c = useConvexConnectionState();
-  const lost = !c.isWebSocketConnected && (c.hasEverConnected || c.connectionRetries > 0);
-  const [offline, setOffline] = useState(false);
-
-  useEffect(() => {
-    if (!lost) {
-      setOffline(false);
-      return;
-    }
-    const id = setTimeout(() => setOffline(true), 3000);
-    return () => clearTimeout(id);
-  }, [lost]);
-
-  return offline;
+  const browserOnline = useBrowserOnline();
+  const lost = !browserOnline || (!c.isWebSocketConnected && (c.hasEverConnected || c.connectionRetries > 0));
+  const lostAWhile = useHeldFor(lost, 3000);
+  const stuck = useHeldFor(c.inflightMutations > 0, 10000);
+  return lostAWhile || stuck;
 }
 
 /**

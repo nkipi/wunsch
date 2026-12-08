@@ -5,6 +5,7 @@ import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish } from './screens/Wishes';
 import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
 import { Profile } from './screens/Profile';
+import { Art } from './art';
 
 function parseHash(): string[] {
   return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -100,7 +101,8 @@ export default function App() {
     // Waiting for the first answer from the server: blank, unless it can't come.
     showNav = false;
     screen = offline ? (
-      <main className="page">
+      <main className="page page-center">
+        <Art name="manBlond" />
         <p className="empty" role="status">
           {t.offlineLoading}
         </p>
