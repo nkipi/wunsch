@@ -66,6 +66,20 @@ describe('Wunsch data rules', () => {
     expect(view!.wishes[0].title).toBe('Book');
   });
 
+  test('any member can rename a group; nobody else can, and the name cannot be empty', async () => {
+    const { t, groupId } = await setup();
+    await t.mutation(api.data.renameGroup, { token: tok('ben'), groupId: groupId as never, name: '  Christmas 2026  ' });
+    const annaView = await t.query(api.data.snapshot, { token: tok('anna') });
+    expect(annaView!.groups[0].name).toBe('Christmas 2026');
+
+    await expect(
+      t.mutation(api.data.renameGroup, { token: tok('carl'), groupId: groupId as never, name: 'Hacked' }),
+    ).rejects.toThrow();
+    await expect(t.mutation(api.data.renameGroup, { token: tok('anna'), groupId: groupId as never, name: '   ' })).rejects.toThrow();
+    const after = await t.query(api.data.snapshot, { token: tok('ben') });
+    expect(after!.groups[0].name).toBe('Christmas 2026');
+  });
+
   test('tokens are never sent to anyone', async () => {
     const { t } = await setup();
     const view = await t.query(api.data.snapshot, { token: tok('ben') });

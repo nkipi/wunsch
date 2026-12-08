@@ -26,6 +26,11 @@ follow from that.
 ## Layout
 
 - **One 680px column** on every screen.
+- **The same space under every page title**: 1.5rem (27px, `--title-gap`)
+  before the content (*Wishes* and *New wish*, *Groups* and the create field, a
+  group's name and its first member). A short intro under the title belongs to
+  it and stays close. This used to depend on the screen and its width (9 to
+  25px). (#27)
 - Checked at 320, 375, 390, 768 and 1280px in both languages, with nothing
   overflowing sideways.
 - **German words are never hyphenated.** Headings wrap in balanced lines; the
@@ -39,6 +44,10 @@ follow from that.
   question inside a card, at 320px) wraps onto two balanced lines rather than
   running out of the button. This is set once in the base styles, so new buttons
   get it too. (#21)
+- **Narrower than 340px** (small phones, or large zoom), a person's card on the
+  group page stacks: the avatar on top, the name and wish count under it, the
+  arrow still on the right. A count never breaks between number and word
+  ("1 Wunsch"). (#27)
 - Things stay where they are: the group page always lists people first and the
   invite below, even when you are the only member.
 
@@ -124,6 +133,11 @@ follow from that.
 
 - Wish cards have their actions on the right: edit (outlined pencil) and delete
   (red trash, no border).
+- **A name is renamed where it is shown.** The group name has a small outlined
+  pencil after it (44px, labelled *Rename group*). It turns the heading into a
+  large text field in the same place, with *Cancel* and *Save name* under it,
+  the main action on the right. Enter saves, Escape cancels, and any member can
+  rename. An empty name says "Please enter a group name." (#27)
 - **A promised wish that its owner deletes stays for the giver**, and only for
   them, on a grey dashed card: "Anna deleted this wish. You were going to give
   it." An outlined red *Delete* asks "Delete it for you too? Then it is gone for

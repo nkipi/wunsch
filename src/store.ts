@@ -290,6 +290,10 @@ export async function joinGroup(code: string): Promise<string | null> {
   return await convex.mutation(api.data.joinGroup, { token: token(), code });
 }
 
+export async function renameGroup(groupId: string, name: string) {
+  await convex.mutation(api.data.renameGroup, { token: token(), groupId: groupId as Id<'groups'>, name });
+}
+
 export async function leaveGroup(groupId: string) {
   await convex.mutation(api.data.leaveGroup, { token: token(), groupId: groupId as Id<'groups'> });
 }
