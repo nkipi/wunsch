@@ -4,7 +4,8 @@ const en = {
   // Welcome
   heroTitle: 'Gift wishes, without the guesswork.',
   heroText: 'Keep your birthday and Christmas wishes in one place and share them with your family or friends.',
-  getStarted: 'Get started',
+  makeList: 'Make my wish list',
+  goToWishes: 'My wishes',
   homeLabel: 'Wunsch, home',
 
   // Name
@@ -12,7 +13,7 @@ const en = {
   nameHint: 'Family and friends will see this name.',
   namePlaceholder: 'Enter your name',
   nameMissing: 'Please enter your name.',
-  continue: 'Continue',
+  joinGroup: 'Join group',
   invitedTo: (group: string) => `You're invited to “${group}”.`,
 
   // Navigation
@@ -24,7 +25,7 @@ const en = {
   myWishes: 'Wishes',
   wishPlaceholder: 'Enter a wish',
   wishMissing: 'Please enter a wish.',
-  add: 'Add',
+  addWish: 'Add wish',
   noWishes: 'Add the first thing you would love to receive.',
   secretNote: 'When someone gives you a gift from this list, you will not see it. The surprise stays safe.',
   edit: 'Edit',
@@ -45,13 +46,13 @@ const en = {
   detailsPlaceholder: 'Enter colour, size or anything helpful',
   linkLabel: 'Shop link (optional)',
   linkPlaceholder: 'Paste a shop link',
-  save: 'Save',
+  saveChanges: 'Save changes',
 
   // Groups
   groupsTitle: 'Groups',
   groupPlaceholder: 'Enter group name',
   groupMissing: 'Please enter a group name.',
-  create: 'Create',
+  createGroup: 'Create group',
   noGroups: 'Create a group, then send the link to your family or friends.',
   people: (n: number) => (n === 1 ? '1 person' : `${n} people`),
 
@@ -74,7 +75,7 @@ const en = {
   memberNoWishes: (name: string) => `${name} hasn't added any wishes yet.`,
   claim: "I'll give this",
   youGive: "You're giving this",
-  undo: 'Undo',
+  unclaim: "I won't give this",
   otherGives: (name: string) => `${name} is giving this`,
   taken: 'Taken',
   claimNote: (name: string) => `${name} can't see who gives what.`,
@@ -95,6 +96,7 @@ const en = {
   hideSecret: 'Hide QR code and link',
   deviceWarning: 'Keep this link to yourself. Anyone who opens it can use Wunsch as you.',
   deviceLinkInvalid: 'This link does not work any more. Open Profile on your other device and copy a new one.',
+  saveName: 'Save name',
   saveFailed: 'That did not work. Please check your internet connection and try again.',
   offline: "No internet connection. Your changes will be saved as soon as you're back online.",
   offlineLoading: "No internet connection. Wunsch will open as soon as you're back online.",
@@ -107,6 +109,15 @@ const en = {
   resetConfirm: 'Delete everything and start again?',
   yesReset: 'Yes, reset',
   noKeepAll: 'No, keep everything',
+
+  // While a save is running
+  saving: 'Saving…',
+  adding: 'Adding…',
+  creating: 'Creating…',
+  oneMoment: 'One moment…',
+  deleting: 'Deleting…',
+  leaving: 'Leaving…',
+  resetting: 'Resetting…',
 
   // Join
   joinNotFound: 'This invite link is not valid. Ask for a new one.',
@@ -121,14 +132,15 @@ type Dict = typeof en;
 const de: Dict = {
   heroTitle: 'Geschenkwünsche, ohne Rätselraten.',
   heroText: 'Sammle deine Geburtstags- und Weihnachtswünsche an einem Ort und teile sie mit Familie und Freunden.',
-  getStarted: 'Los geht’s',
+  makeList: 'Wunschliste anlegen',
+  goToWishes: 'Meine Wünsche',
   homeLabel: 'Wunsch, Startseite',
 
   nameTitle: 'Wie heißt du?',
   nameHint: 'Diesen Namen sehen deine Familie und Freunde.',
   namePlaceholder: 'Gib deinen Namen ein',
   nameMissing: 'Bitte gib deinen Namen ein.',
-  continue: 'Weiter',
+  joinGroup: 'Gruppe beitreten',
   invitedTo: (group) => `Du bist zu „${group}“ eingeladen.`,
 
   navWishes: 'Wünsche',
@@ -138,7 +150,7 @@ const de: Dict = {
   myWishes: 'Wünsche',
   wishPlaceholder: 'Gib einen Wunsch ein',
   wishMissing: 'Bitte gib einen Wunsch ein.',
-  add: 'Hinzufügen',
+  addWish: 'Wunsch hinzufügen',
   noWishes: 'Füge das Erste hinzu, worüber du dich freuen würdest.',
   secretNote: 'Wenn jemand dir etwas von dieser Liste schenkt, siehst du es nicht. Die Überraschung bleibt sicher.',
   edit: 'Bearbeiten',
@@ -158,12 +170,12 @@ const de: Dict = {
   detailsPlaceholder: 'Gib Farbe, Größe oder Hilfreiches ein',
   linkLabel: 'Shop-Link (optional)',
   linkPlaceholder: 'Füge einen Shop-Link ein',
-  save: 'Speichern',
+  saveChanges: 'Änderungen speichern',
 
   groupsTitle: 'Gruppen',
   groupPlaceholder: 'Gib einen Gruppennamen ein',
   groupMissing: 'Bitte gib einen Gruppennamen ein.',
-  create: 'Erstellen',
+  createGroup: 'Gruppe erstellen',
   noGroups: 'Erstelle eine Gruppe und schicke den Link an Familie oder Freunde.',
   people: (n) => (n === 1 ? '1 Person' : `${n} Personen`),
 
@@ -184,7 +196,7 @@ const de: Dict = {
   memberNoWishes: (name) => `${name} hat noch keine Wünsche hinzugefügt.`,
   claim: 'Das schenke ich',
   youGive: 'Das schenkst du',
-  undo: 'Rückgängig',
+  unclaim: 'Doch nicht schenken',
   otherGives: (name) => `${name} schenkt das`,
   taken: 'Vergeben',
   claimNote: (name) => `${name} sieht nicht, wer was schenkt.`,
@@ -204,6 +216,7 @@ const de: Dict = {
   hideSecret: 'QR-Code und Link verbergen',
   deviceWarning: 'Behalte diesen Link für dich. Wer ihn öffnet, kann Wunsch in deinem Namen nutzen.',
   deviceLinkInvalid: 'Dieser Link funktioniert nicht mehr. Öffne das Profil auf deinem anderen Gerät und kopiere einen neuen.',
+  saveName: 'Namen speichern',
   saveFailed: 'Das hat nicht geklappt. Bitte prüfe deine Internetverbindung und versuche es noch einmal.',
   offline: 'Keine Internetverbindung. Deine Änderungen werden gespeichert, sobald du wieder online bist.',
   offlineLoading: 'Keine Internetverbindung. Wunsch öffnet sich, sobald du wieder online bist.',
@@ -215,6 +228,14 @@ const de: Dict = {
   resetConfirm: 'Alles löschen und neu anfangen?',
   yesReset: 'Ja, zurücksetzen',
   noKeepAll: 'Nein, alles behalten',
+
+  saving: 'Wird gespeichert…',
+  adding: 'Wird hinzugefügt…',
+  creating: 'Wird erstellt…',
+  oneMoment: 'Einen Moment…',
+  deleting: 'Wird gelöscht…',
+  leaving: 'Wird verlassen…',
+  resetting: 'Wird zurückgesetzt…',
 
   joinNotFound: 'Dieser Einladungslink ist ungültig. Bitte frag nach einem neuen.',
   joined: (group) => `Du bist „${group}“ beigetreten.`,

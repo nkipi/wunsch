@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { joinGroup, setName, useInvite, useStore } from '../store';
 import { Art } from '../art';
-import { Icon, SaveError, go, usePageColor, useSave, useT } from '../ui';
+import { Icon, SaveButton, SaveError, go, usePageColor, useSave, useT } from '../ui';
 import { groupShade } from '../palette';
 
 export function Welcome() {
@@ -12,7 +12,7 @@ export function Welcome() {
       <h1 className="display">{t.heroTitle}</h1>
       <p className="lead">{t.heroText}</p>
       <button type="button" className="btn btn-primary" onClick={() => go(signedIn ? '/wishes' : '/name')}>
-        {t.getStarted} <Icon name="arrowRight" />
+        {signedIn ? t.goToWishes : t.makeList} <Icon name="arrowRight" />
       </button>
       <Art name="friends" className="hero-art" />
     </main>
@@ -74,9 +74,9 @@ export function NameStep({ inviteCode }: { inviteCode?: string }) {
           </p>
         )}
         {failed && <SaveError />}
-        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-          {t.continue} <Icon name="arrowRight" />
-        </button>
+        <SaveButton type="submit" className="btn btn-primary btn-block" busy={busy} busyLabel={t.oneMoment}>
+          {invite ? t.joinGroup : t.makeList} <Icon name="arrowRight" />
+        </SaveButton>
       </form>
     </main>
   );

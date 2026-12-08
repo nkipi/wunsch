@@ -7,7 +7,7 @@ import {
   wishesOf,
   type Wish,
 } from "../store";
-import { BackLink, Confirm, Icon, SaveError, go, useSave, useT } from "../ui";
+import { BackLink, Confirm, Icon, SaveButton, SaveError, go, useSave, useT } from "../ui";
 import { Art } from "../art";
 
 export function safeHref(link: string): string | null {
@@ -49,11 +49,14 @@ type WishFields = Pick<Wish, "title" | "details" | "link">;
 function WishForm({
   initial,
   submitLabel,
+  busyLabel,
   submitIcon,
   onSubmit,
 }: {
   initial?: WishFields;
   submitLabel: string;
+  /** What the button says while saving: "Adding…". */
+  busyLabel: string;
   submitIcon?: string;
   /** Saves the wish. The form stays filled in until this has worked. */
   onSubmit: (fields: WishFields) => Promise<unknown>;
@@ -149,9 +152,9 @@ function WishForm({
         />
       </div>
       {failed && <SaveError />}
-      <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+      <SaveButton type="submit" className="btn btn-primary btn-block" busy={busy} busyLabel={busyLabel}>
         {submitIcon && <Icon name={submitIcon} />} {submitLabel}
-      </button>
+      </SaveButton>
     </form>
   );
 }
@@ -225,6 +228,7 @@ export function MyWishes() {
                   <Confirm
                     text={t.deleteConfirm}
                     yes={t.yesDelete}
+                    yesBusy={t.deleting}
                     no={t.noKeep}
                     busy={removing.busy}
                     failed={removing.failed}
@@ -256,7 +260,8 @@ export function NewWish() {
       <BackLink to="/wishes" label={t.myWishes} />
       <h1>{t.newWish}</h1>
       <WishForm
-        submitLabel={t.add}
+        submitLabel={t.addWish}
+        busyLabel={t.adding}
         submitIcon="plus"
         onSubmit={async (fields) => {
           await addWish(fields);
@@ -287,7 +292,8 @@ export function EditWish({ id }: { id: string }) {
       <h1>{t.editWish}</h1>
       <WishForm
         initial={wish}
-        submitLabel={t.save}
+        submitLabel={t.saveChanges}
+        busyLabel={t.saving}
         onSubmit={async (fields) => {
           await updateWish(id, fields);
           go("/wishes");
