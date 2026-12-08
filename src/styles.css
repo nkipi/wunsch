@@ -932,7 +932,7 @@ h1 + .note,
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--ink);
 }
-/* Delete: red icon, no border or fill, like the other destructive actions. */
+/* Delete on a wish card: red trash icon, no border or fill. */
 .icon-btn-danger {
   border-color: transparent;
   background: none;
@@ -1071,6 +1071,12 @@ h1 + .note,
   font: 600 0.95rem var(--font);
   color: var(--ink);
   cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms;
+}
+/* Lifts on hover and presses in, like every button, scaled to its smaller shadow. */
+.reveal:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 .reveal:active {
   transform: translate(2px, 2px);
