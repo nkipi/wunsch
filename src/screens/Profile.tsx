@@ -109,9 +109,12 @@ export function Profile() {
         <LangSwitch />
       </section>
 
-      <section className="panel" aria-labelledby="device-title">
-        <h2 id="device-title">{t.deviceTitle}</h2>
-        <p>{t.deviceText}</p>
+      {/* A section like the others on this page, not a bordered card. */}
+      <section className="section" aria-labelledby="device-title">
+        <h2 className="section-title" id="device-title">
+          {t.deviceTitle}
+        </h2>
+        <p className="section-text">{t.deviceText}</p>
         <div className="secret">
           <button
             type="button"
@@ -130,23 +133,7 @@ export function Profile() {
             </p>
           </div>
         </div>
-        <p className="note">
-          <Icon name="lock" /> {t.deviceWarning}
-        </p>
-        <LinkActions
-          url={link}
-          shareTitle={t.deviceTitle}
-          onCopyFailed={() => {
-            setShown(true);
-            requestAnimationFrame(() => selectText('device-url'));
-          }}
-        />
-        {linkFailed && (
-          <p className="error" role="alert">
-            {t.saveFailed}
-          </p>
-        )}
-        {/* For a link that got out: outlined red asks, the filled red "Yes" does it. (#1) */}
+        {/* Right under the link it replaces. A plain button: it changes the link, it deletes nothing. (#1) */}
         <div className="new-link">
           {rotating ? (
             <Confirm
@@ -172,7 +159,7 @@ export function Profile() {
           ) : (
             <button
               type="button"
-              className="btn btn-danger-outline"
+              className="btn btn-secondary"
               disabled={!link}
               onClick={() => {
                 setNewLinkMade(false);
@@ -186,6 +173,22 @@ export function Profile() {
             {newLinkMade ? `✓ ${t.newLinkMade}` : ''}
           </p>
         </div>
+        <p className="note">
+          <Icon name="lock" /> {t.deviceWarning}
+        </p>
+        <LinkActions
+          url={link}
+          shareTitle={t.deviceTitle}
+          onCopyFailed={() => {
+            setShown(true);
+            requestAnimationFrame(() => selectText('device-url'));
+          }}
+        />
+        {linkFailed && (
+          <p className="error" role="alert">
+            {t.saveFailed}
+          </p>
+        )}
       </section>
 
       <Devices lang={s.lang} />

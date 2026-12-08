@@ -160,6 +160,10 @@ follow from that.
   it in WhatsApp and then Safari, from a bookmark or from the home-screen app
   is fine. A device already signed in as that person stays the same device.
   Nobody notices any of this. (#31)
+- **Profile has no bordered cards.** *Use on another device* is a plain
+  section with a heading, like *Your name* and *Language*; only the secret
+  link inside it keeps its dashed frame. (The invite on a group page is still
+  a card.)
 - **Profile → Your devices**, its own section under *Use on another device*,
   lists them as flat cards: a name made from the browser (*iPhone · Safari*,
   *Mac · Chrome*; brand names, the same in both languages) and *Last used
@@ -170,8 +174,11 @@ follow from that.
   iPhone · Safari? To use Wunsch there again, you'll need your link." with
   *No, keep it* / *Yes, sign out*. (#1)
 - **Signing out and a new link are two buttons.** *Sign out* only signs that
-  device out. *Make a new link* (outlined red, under *Copy link*) replaces the
-  link so the old one stops working; devices stay signed in. The section text
+  device out. *Make a new link* replaces the link so the old one stops
+  working; devices stay signed in. It is a white `btn-secondary` directly
+  under the link it replaces, not outlined red: it changes the link and
+  deletes nothing. Its question still answers with a filled red *Yes, make a
+  new link*, because the old link stops working for good. The section text
   says to do both for a lost device: "Lost a device? Sign it out here. Then
   make a new link above, so nobody can use the old one to come back." (#1)
 - A signed-out device shows the start page with a pale blue note: "You were

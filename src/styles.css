@@ -857,9 +857,9 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
-/* Profile → Use on another device: "Make a new link" sits apart from Copy and Share. (#1) */
+/* Profile → Use on another device: "Make a new link" right under the link it replaces. (#1) */
 .new-link {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 .new-link .saved {
   margin: 0.75rem 0 0;
