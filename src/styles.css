@@ -971,11 +971,13 @@ h1 + .note,
   color: var(--stone);
 }
 
-/* The start screen of a device that was signed out from another one. (#1) */
+/* The start screen of a device that was signed out from another one: red,
+   because access was taken away. Sky is a people and group colour, never a
+   message colour. (#1) */
 .notice {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  background: var(--sky-100);
+  background: var(--danger-tint);
   border: var(--line);
   border-radius: var(--radius);
   font-weight: 600;

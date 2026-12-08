@@ -207,8 +207,11 @@ follow from that.
 - **"Keep this link to yourself" is a quiet grey note** with the eye-off icon,
   under the link box. It is advice, not danger, so it is never a red callout:
   red means something gets deleted or stops working.
-- A signed-out device shows the start page with a pale blue note: "You were
-  signed out on this device. Open your link again to come back." (#1)
+- A signed-out device shows the start page with a light red note (red 100,
+  black text and outline, like the question boxes): "You were signed out on
+  this device. Open your link again to come back." Red, because access was
+  taken away. Not blue: sky is one of the people and group colours, and those
+  never carry a message. (#1)
 - Devices signed in before each device had its own sign-in show as one card,
   *Devices from before*, "Not opened since 9 December". Each of them leaves
   that card for one of its own the next time it opens the app. (#31)
