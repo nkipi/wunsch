@@ -190,17 +190,17 @@ follow from that.
   Every other device has an outlined red *Sign out*, which asks "Sign out
   iPhone · Safari? To use Wunsch there again, you'll need your link." with
   *No, keep it* / *Yes, sign out*. (#1)
-- **Signing out and a new link are two buttons, in that order.** *Sign out*
-  only signs that device out. *Make a new link* replaces the link so the old
-  one stops working; devices stay signed in. It sits **under the device list**,
-  as step two for a lost device, not next to *Copy link*: copying is everyday,
-  a new link is rare, and keeping them apart means nobody taps it by mistake.
-  The section text says to do both: "Lost a device? Sign it out here, then
-  make a new link below, so nobody can use the old one to come back." It is a
-  white `btn-secondary`, not outlined red: it changes the link and deletes
-  nothing. Its question answers with a filled red *Yes, make a new link*,
-  because the old link stops working for good, and it is the only red box on
-  the screen. (#1)
+- **A new link is the second step of signing a device out, not a button of
+  its own.** After *Yes, sign out*, a green chip says "Mac · Chrome is signed
+  out." and the next question opens under it: "Did it have your link? Then
+  make a new one, so it can't come back. Your old link stops working; your
+  other devices stay signed in." with *No, not needed* / *Yes, make a new
+  link* (filled red, because the old link stops working for good). The
+  sign-out question has closed by then, so there is only ever one red box.
+  The section text prepares for it: "Lost a device? Sign it out here. Right
+  after, you can make a new link, so it can't come back with the old one."
+  A link forwarded by mistake shows up as a device once someone opens it, so
+  it is handled the same way. (#1)
 - **"Keep this link to yourself" is a quiet grey note** with the eye-off icon,
   under the link box. It is advice, not danger, so it is never a red callout:
   red means something gets deleted or stops working.

@@ -149,7 +149,6 @@ export function Profile() {
 
       <Devices
         lang={s.lang}
-        linkReady={!!link}
         onNewLink={(url) => {
           setLink(url);
           setLinkFailed(false);
@@ -207,21 +206,21 @@ export function Profile() {
 
 /**
  * Profile → Your devices: every device the person is signed in on, with a
- * Sign out for each one but this, then Make a new link. (#1)
+ * Sign out for each one but this. Right after a sign-out it offers a new
+ * link, in case the device still has the old one. (#1)
  */
 function Devices({
   lang,
-  linkReady,
   onNewLink,
 }: {
   lang: Lang;
-  /** The current link has loaded, so a new one can replace it. */
-  linkReady: boolean;
   onNewLink: (url: string) => void;
 }) {
   const t = useT();
   const devices = useDevices();
-  const [rotating, setRotating] = useState(false);
+  /** "Mac · Chrome is signed out.", shown with the offer of a new link. */
+  const [signedOut, setSignedOut] = useState<string | null>(null);
+  const [offering, setOffering] = useState(false);
   const [newLinkMade, setNewLinkMade] = useState(false);
   const rotate = useSave();
   if (!devices) return null;
@@ -234,18 +233,29 @@ function Devices({
       <p className="section-text">{t.devicesText}</p>
       <ul className="devices">
         {devices.map((d) => (
-          <DeviceRow key={d.id} device={d} lang={lang} now={now} />
+          <DeviceRow
+            key={d.id}
+            device={d}
+            lang={lang}
+            now={now}
+            onSignedOut={(message) => {
+              setNewLinkMade(false);
+              rotate.clearFailed();
+              setSignedOut(message);
+              setOffering(true);
+            }}
+          />
         ))}
       </ul>
-      {/* Step two for a lost device, after signing it out. A plain button: it
-          changes the link and deletes nothing; only its question is red. (#1) */}
-      <div className="new-link">
-        {rotating ? (
+      {/* Step two, right after signing a device out: it may still have the link. (#1) */}
+      <div className="after-sign-out">
+        <Done text={signedOut} onClose={() => setSignedOut(null)} />
+        {offering && (
           <Confirm
-            text={t.newLinkConfirm}
+            text={t.newLinkAfterSignOut}
             yes={t.yesNewLink}
             yesBusy={t.creating}
-            no={t.noKeepLink}
+            no={t.noNewLink}
             busy={rotate.busy}
             failed={rotate.failed}
             onYes={async () => {
@@ -255,23 +265,12 @@ function Devices({
               });
               if (!ok) return;
               onNewLink(url);
-              setRotating(false);
+              setOffering(false);
+              setSignedOut(null);
               setNewLinkMade(true);
             }}
-            onNo={() => setRotating(false)}
+            onNo={() => setOffering(false)}
           />
-        ) : (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={!linkReady}
-            onClick={() => {
-              setNewLinkMade(false);
-              setRotating(true);
-            }}
-          >
-            {t.newLink}
-          </button>
         )}
         <Done text={newLinkMade ? t.newLinkMade : null} onClose={() => setNewLinkMade(false)} />
       </div>
@@ -279,7 +278,18 @@ function Devices({
   );
 }
 
-function DeviceRow({ device: d, lang, now }: { device: Device; lang: Lang; now: number }) {
+function DeviceRow({
+  device: d,
+  lang,
+  now,
+  onSignedOut,
+}: {
+  device: Device;
+  lang: Lang;
+  now: number;
+  /** Called once the device is signed out, with the message to show. */
+  onSignedOut: (message: string) => void;
+}) {
   const t = useT();
   const [asking, setAsking] = useState(false);
   const out = useSave();
@@ -315,7 +325,11 @@ function DeviceRow({ device: d, lang, now }: { device: Device; lang: Lang; now: 
           no={d.earlier ? t.noKeepDevices : t.noKeepDevice}
           busy={out.busy}
           failed={out.failed}
-          onYes={() => out.save(() => signOutDevice(d.id))}
+          onYes={async () => {
+            if (await out.save(() => signOutDevice(d.id))) {
+              onSignedOut(d.earlier ? t.earlierSignedOut : t.deviceSignedOut(name));
+            }
+          }}
           onNo={() => setAsking(false)}
         />
       )}

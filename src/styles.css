@@ -908,15 +908,12 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
-/* Profile → Your devices: "Make a new link" under the list, step two for a lost device. (#1) */
-.new-link {
-  margin-top: 1rem;
-}
-.new-link .done-slot {
+/* Profile → Your devices: after a sign-out, "…is signed out" and the offer of a new link. (#1) */
+.after-sign-out .done-slot {
   display: block;
 }
-.new-link .done-chip {
-  margin-top: 0.75rem;
+.after-sign-out .done-chip {
+  margin-top: 1rem;
 }
 
 /* Profile → Your devices: one flat card per device (not pressable, so no
