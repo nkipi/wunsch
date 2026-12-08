@@ -174,8 +174,9 @@ follow from that.
   Nobody notices any of this. (#31)
 - **Profile has no bordered cards.** *Use on another device* is a plain
   section with a heading, like *Your name* and *Language*. The hidden QR code
-  and link inside it sit in a box with a solid black frame; only the link
-  itself has a dashed one, because a dashed line marks text to copy. (The
+  and link inside it sit in a white box with a solid black frame, coloured
+  like the invite card on a group page: only the link itself is grey with a
+  dashed line, because a dashed line marks text to copy. (The
   invite on a group page is still a card.)
 - **Profile → Your devices**, its own section under *Use on another device*,
   lists them as flat cards: a name made from the browser (*iPhone · Safari*,

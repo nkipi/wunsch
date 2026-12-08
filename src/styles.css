@@ -1253,13 +1253,11 @@ h1 + .note,
   isolation: isolate;
   overflow: hidden;
   padding: 3.75rem 1rem 0.25rem;
-  background: var(--paper);
-  /* A solid frame; only the link inside it has the dashed one. */
+  /* Like the invite card on a group page: white, with a solid frame. The link
+     inside keeps its own grey fill and dashed line. */
+  background: var(--card);
   border: var(--line);
   border-radius: var(--radius);
-}
-.secret .invite-url {
-  background: var(--card);
 }
 .secret-body.is-hidden {
   filter: blur(9px);
