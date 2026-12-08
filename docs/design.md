@@ -35,7 +35,9 @@ follow from that.
   and the join screen. Signed-in screens have the bottom navigation only, and the
   language switch is in Profile. (#18)
 - **On phones up to 480px, every button is full width**, and buttons side by side
-  stack, in the same order. This is set once in the base styles, so new buttons
+  stack, in the same order. A label too long for its button (German, in a
+  question inside a card, at 320px) wraps onto two balanced lines rather than
+  running out of the button. This is set once in the base styles, so new buttons
   get it too. (#21)
 - Things stay where they are: the group page always lists people first and the
   invite below, even when you are the only member.
@@ -69,12 +71,15 @@ follow from that.
 - Every button is one of four kinds, defined in `src/styles.css` with all their
   states (hover, pressed, focus, disabled, saving): **yellow** `btn-primary` for
   the action, **white** `btn-secondary` for the other choice (*No, …*, *Share
-  link*, *I won't give this*), **filled red** `btn-danger` and **outlined red**
+  link*, *Undo*), **filled red** `btn-danger` and **outlined red**
   `btn-danger-outline`. (#30)
 - **Labels say what happens**, in one to three words: *Make my wish list*, *Add
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
-  own. Taking back a promise is *I won't give this*, the pair of *I'll give
-  this*. (#30)
+  own. The one exception is *Undo* (*Rückgängig*) for taking back a promise:
+  next to "You're giving this" it is clear, it is a word everyone knows, and
+  the question it opens says what happens. We tried *I won't give this* (#30),
+  but saying it as a negative made the question confusing ("Not give this?
+  Yes, I won't"). (#23)
 
 ### Where the main button goes
 
@@ -96,6 +101,12 @@ follow from that.
   nobody has to work out which one is "no": *Yes, delete* / *No, keep*,
   *Ja, löschen* / *Nein, behalten*. (#13)
 - Wishes are **deleted**, not "removed".
+- **Taking back a promise asks first**: *Undo* (a white button with a curved
+  arrow, as tall as the "You're giving this" label beside it) opens "Undo? Then someone else
+  can give this.", answered *No, I'll give it* / *Yes, undo* (*Nein, ich
+  schenke es* / *Ja, rückgängig*). The giver may have bought the gift already,
+  and a freed wish can be promised by someone else. Questions are asked
+  positively, never "Not …?". (#23)
 
 ### Saving
 
@@ -113,6 +124,12 @@ follow from that.
 
 - Wish cards have their actions on the right: edit (outlined pencil) and delete
   (red trash, no border).
+- **A promised wish that its owner deletes stays for the giver**, and only for
+  them, on a grey dashed card: "Anna deleted this wish. You were going to give
+  it." An outlined red *Delete* asks "Delete it for you too? Then it is gone for
+  good." The owner and the rest of the group see it disappear as usual and never
+  learn it was kept. It also goes when the giver stops sharing a group with the
+  owner. (#23)
 - **Copy link** and **Share link** look and work the same on the invite card and
   under "Use on another device". Share only appears where the browser has a share
   sheet; we tried a fallback menu (email, WhatsApp, SMS) and took it out again.
@@ -152,7 +169,5 @@ follow from that.
 
 - Adding a wish in steps: name in the list, then details, then the shop link.
   (#12)
-- Asking before *I won't give this* on a gift you promised, and keeping a deleted wish for its
-  giver. (#23)
 - How people get their account back after losing their device. (#4)
 - Cancelling a leaked personal link: the UX is to be agreed first. (#1)

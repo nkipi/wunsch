@@ -130,6 +130,21 @@ async function deleteClaimsOn(ctx: MutationCtx, wishId: Id<'wishes'>) {
 }
 
 /**
+ * Deletes a promise. If its wish was already deleted by the owner and was only
+ * kept for this giver, the wish goes for good too.
+ */
+export async function deleteClaim(ctx: MutationCtx, c: Doc<'claims'>) {
+  await ctx.db.delete(c._id);
+  const w = await ctx.db.get(c.wishId);
+  if (!w || w.deletedAt === undefined) return;
+  const another = await ctx.db
+    .query('claims')
+    .withIndex('by_wish', (q) => q.eq('wishId', w._id))
+    .first();
+  if (!another) await ctx.db.delete(w._id);
+}
+
+/**
  * Removes promises between `personId` and people they no longer share any
  * group with, in both directions: their promises on those people's wishes,
  * and those people's promises on their wishes. Otherwise a wish would stay
@@ -143,7 +158,7 @@ async function dropClaimsWithoutSharedGroup(ctx: MutationCtx, personId: Id<'peop
     .collect()) {
     const w = await ctx.db.get(c.wishId);
     if (!w || !(await sharesGroup(ctx, personId, w.ownerId))) {
-      await ctx.db.delete(c._id);
+      await deleteClaim(ctx, c);
       removed++;
     }
   }
@@ -156,7 +171,7 @@ async function dropClaimsWithoutSharedGroup(ctx: MutationCtx, personId: Id<'peop
       .withIndex('by_wish', (q) => q.eq('wishId', w._id))
       .collect()) {
       if (!(await sharesGroup(ctx, personId, c.giverId))) {
-        await ctx.db.delete(c._id);
+        await deleteClaim(ctx, c);
         removed++;
       }
     }
@@ -215,6 +230,18 @@ export const snapshot = query({
         .withIndex('by_owner', (q) => q.eq('ownerId', personId))
         .collect();
       for (const w of rows) {
+        const deleted = w.deletedAt !== undefined;
+        // A deleted wish is gone for its owner, and nobody may learn it was promised.
+        if (deleted && w.ownerId === me._id) continue;
+        const c =
+          w.ownerId === me._id
+            ? null
+            : await ctx.db
+                .query('claims')
+                .withIndex('by_wish', (q) => q.eq('wishId', w._id))
+                .first();
+        // A deleted wish is only kept for the person who promised it.
+        if (deleted && c?.giverId !== me._id) continue;
         wishes.push({
           id: w._id as string,
           ownerId: w.ownerId as string,
@@ -222,13 +249,9 @@ export const snapshot = query({
           details: w.details,
           link: w.link,
           createdAt: w._creationTime,
+          deleted,
         });
         // The secret: claims on my own wishes are never sent to me.
-        if (w.ownerId === me._id) continue;
-        const c = await ctx.db
-          .query('claims')
-          .withIndex('by_wish', (q) => q.eq('wishId', w._id))
-          .first();
         if (!c) continue;
         // The giver can be someone the caller shares no group with (Anna and
         // Ben share a group, Carl only shares one with Ben, and Carl promised
@@ -342,7 +365,7 @@ export const deleteAccount = mutation({
       .query('claims')
       .withIndex('by_giver', (q) => q.eq('giverId', me._id))
       .collect()) {
-      await ctx.db.delete(c._id);
+      await deleteClaim(ctx, c);
     }
     for (const m of await ctx.db
       .query('memberships')
@@ -379,20 +402,32 @@ export const updateWish = mutation({
   handler: async (ctx, { token, id, ...fields }) => {
     const me = await requireMe(ctx, token);
     const w = await ctx.db.get(id);
-    if (!w || w.ownerId !== me._id) return;
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined) return;
     const f = cleanWish(fields);
     if (!f.title) throw new Error('Title missing');
     await ctx.db.patch(id, f);
   },
 });
 
+/**
+ * Deletes a wish. A wish someone promised is only marked as deleted, so the
+ * giver still sees it (and what became of it) until they let it go. The owner
+ * can't tell the difference: either way the wish is gone for them.
+ */
 export const removeWish = mutation({
   args: { token: v.string(), id: v.id('wishes') },
   handler: async (ctx, { token, id }) => {
     const me = await requireMe(ctx, token);
     const w = await ctx.db.get(id);
-    if (!w || w.ownerId !== me._id) return;
-    await deleteClaimsOn(ctx, id);
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined) return;
+    const promised = await ctx.db
+      .query('claims')
+      .withIndex('by_wish', (q) => q.eq('wishId', id))
+      .first();
+    if (promised) {
+      await ctx.db.patch(id, { deletedAt: Date.now() });
+      return;
+    }
     await ctx.db.delete(id);
   },
 });
@@ -453,7 +488,7 @@ export const claim = mutation({
   handler: async (ctx, { token, wishId }) => {
     const me = await requireMe(ctx, token);
     const w = await ctx.db.get(wishId);
-    if (!w || w.ownerId === me._id) return;
+    if (!w || w.ownerId === me._id || w.deletedAt !== undefined) return;
     if (!(await sharesGroup(ctx, me._id, w.ownerId))) return;
     const taken = await ctx.db
       .query('claims')
@@ -472,7 +507,8 @@ export const unclaim = mutation({
       .query('claims')
       .withIndex('by_wish', (q) => q.eq('wishId', wishId))
       .first();
-    if (c && c.giverId === me._id) await ctx.db.delete(c._id);
+    // On a wish the owner deleted, this is the giver letting it go: it goes for good.
+    if (c && c.giverId === me._id) await deleteClaim(ctx, c);
   },
 });
 

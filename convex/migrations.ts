@@ -9,6 +9,7 @@
 import { internalMutation } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { GROUP_PALETTE, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
+import { deleteClaim } from './data';
 
 /**
  * Moves everyone to the current palettes and removes clashes: afterwards no two
@@ -93,7 +94,7 @@ export const dropOrphanClaims = internalMutation({
     for (const c of await ctx.db.query('claims').collect()) {
       const w = await ctx.db.get(c.wishId);
       if (!w || !share(c.giverId, w.ownerId)) {
-        await ctx.db.delete(c._id);
+        await deleteClaim(ctx, c);
         removed++;
       }
     }

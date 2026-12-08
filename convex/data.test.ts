@@ -200,6 +200,85 @@ describe('Wunsch data rules', () => {
   });
 });
 
+describe('deleting a promised wish', () => {
+  async function promised() {
+    const s = await setup();
+    await s.t.mutation(api.data.joinGroup, { token: tok('carl'), code: s.code });
+    await s.t.mutation(api.data.claim, { token: tok('ben'), wishId: s.wishId });
+    await s.t.mutation(api.data.removeWish, { token: tok('anna'), id: s.wishId });
+    const view = (who: string) => s.t.query(api.data.snapshot, { token: tok(who) });
+    const rowExists = () => s.t.run(async (ctx) => (await ctx.db.get(s.wishId)) !== null);
+    return { ...s, view, rowExists };
+  }
+
+  test('the owner and the group stop seeing it, the giver still sees it, marked as deleted', async () => {
+    const { wishId, ben, view } = await promised();
+    expect((await view('anna'))!.wishes).toEqual([]);
+    const carl = (await view('carl'))!;
+    expect(carl.wishes).toEqual([]);
+    expect(carl.claims).toEqual({});
+
+    const benView = (await view('ben'))!;
+    expect(benView.wishes).toHaveLength(1);
+    expect(benView.wishes[0]).toMatchObject({ id: wishId, title: 'Book', deleted: true });
+    expect(benView.claims[wishId]).toBe(ben);
+  });
+
+  test('a wish nobody promised is deleted as before', async () => {
+    const { t, wishId } = await setup();
+    await t.mutation(api.data.removeWish, { token: tok('anna'), id: wishId });
+    expect(await t.run(async (ctx) => ctx.db.get(wishId))).toBeNull();
+    expect((await t.query(api.data.snapshot, { token: tok('ben') }))!.wishes).toEqual([]);
+  });
+
+  test('when the giver lets it go, it is gone for good', async () => {
+    const { t, wishId, view, rowExists } = await promised();
+    await t.mutation(api.data.unclaim, { token: tok('ben'), wishId });
+    expect((await view('ben'))!.wishes).toEqual([]);
+    expect(await rowExists()).toBe(false);
+  });
+
+  test('nobody but the giver can let it go, claim it or change it', async () => {
+    const { t, wishId, ben, view, rowExists } = await promised();
+    await t.mutation(api.data.unclaim, { token: tok('carl'), wishId });
+    await t.mutation(api.data.unclaim, { token: tok('anna'), wishId });
+    await t.mutation(api.data.claim, { token: tok('carl'), wishId });
+    await t.mutation(api.data.updateWish, { token: tok('anna'), id: wishId, title: 'Back', details: '', link: '' });
+    await t.mutation(api.data.removeWish, { token: tok('anna'), id: wishId });
+    expect(await rowExists()).toBe(true);
+    expect((await view('anna'))!.wishes).toEqual([]);
+    expect((await view('carl'))!.wishes).toEqual([]);
+    const benView = (await view('ben'))!;
+    expect(benView.wishes[0]).toMatchObject({ title: 'Book', deleted: true });
+    expect(benView.claims[wishId]).toBe(ben);
+  });
+
+  test('the giver sees the latest version of a wish they promised', async () => {
+    const { t, wishId } = await setup();
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.updateWish, { token: tok('anna'), id: wishId, title: 'Book, hardcover', details: '', link: '' });
+    await t.mutation(api.data.removeWish, { token: tok('anna'), id: wishId });
+    const benView = (await t.query(api.data.snapshot, { token: tok('ben') }))!;
+    expect(benView.wishes[0]).toMatchObject({ title: 'Book, hardcover', deleted: true });
+  });
+
+  test('it goes for good when the giver leaves or deletes their account', async () => {
+    const left = await promised();
+    await left.t.mutation(api.data.leaveGroup, { token: tok('ben'), groupId: left.groupId as never });
+    expect(await left.rowExists()).toBe(false);
+
+    const gone = await promised();
+    await gone.t.mutation(api.data.deleteAccount, { token: tok('ben') });
+    expect(await gone.rowExists()).toBe(false);
+  });
+
+  test('wishes still on the list are never marked as deleted', async () => {
+    const { t, wishId } = await setup();
+    const view = (await t.query(api.data.snapshot, { token: tok('ben') }))!;
+    expect(view.wishes.find((w) => w.id === wishId)!.deleted).toBe(false);
+  });
+});
+
 describe('colours', () => {
   async function colorsInGroup(t: ReturnType<typeof convexTest>, token: string) {
     const view = await t.query(api.data.snapshot, { token });
