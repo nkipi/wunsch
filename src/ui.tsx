@@ -126,12 +126,13 @@ export function Confirm({
   return (
     <div className="confirm" role="alert">
       <p>{text}</p>
+      {/* Short question: "no" first, the main action last (on the right), where the eye ends up. */}
       <div className="row">
-        <button type="button" className="btn btn-danger" onClick={onYes} disabled={busy}>
-          {yes}
-        </button>
         <button type="button" className="btn btn-secondary" onClick={onNo} disabled={busy}>
           {no}
+        </button>
+        <button type="button" className="btn btn-danger" onClick={onYes} disabled={busy}>
+          {yes}
         </button>
       </div>
       {failed && <SaveError />}
