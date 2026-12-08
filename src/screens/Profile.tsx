@@ -35,9 +35,6 @@ export function Profile() {
   const [shown, setShown] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
-  const [rotating, setRotating] = useState(false);
-  const [newLinkMade, setNewLinkMade] = useState(false);
-  const rotate = useSave();
   const switchable = useSwitchable(s);
   const naming = useSave();
   const reset = useSave();
@@ -146,49 +143,18 @@ export function Profile() {
           )}
         </div>
         <p className="note">
-          <Icon name="lock" /> {t.deviceWarning}
+          <Icon name="eyeOff" /> {t.deviceWarning}
         </p>
-        {/* Under the warning about keeping the link secret. A plain button: it changes the link, it deletes nothing. (#1) */}
-        <div className="new-link">
-          {rotating ? (
-            <Confirm
-              text={t.newLinkConfirm}
-              yes={t.yesNewLink}
-              yesBusy={t.creating}
-              no={t.noKeepLink}
-              busy={rotate.busy}
-              failed={rotate.failed}
-              onYes={async () => {
-                let url = '';
-                const ok = await rotate.save(async () => {
-                  url = await makeNewDeviceLink();
-                });
-                if (!ok) return;
-                setLink(url);
-                setLinkFailed(false);
-                setRotating(false);
-                setNewLinkMade(true);
-              }}
-              onNo={() => setRotating(false)}
-            />
-          ) : (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={!link}
-              onClick={() => {
-                setNewLinkMade(false);
-                setRotating(true);
-              }}
-            >
-              {t.newLink}
-            </button>
-          )}
-          <Done text={newLinkMade ? t.newLinkMade : null} onClose={() => setNewLinkMade(false)} />
-        </div>
       </section>
 
-      <Devices lang={s.lang} />
+      <Devices
+        lang={s.lang}
+        linkReady={!!link}
+        onNewLink={(url) => {
+          setLink(url);
+          setLinkFailed(false);
+        }}
+      />
 
       {__SHOW_PROTOTYPE_TOOLS__ && (
         <section className="section proto" aria-labelledby="proto-title">
@@ -241,11 +207,23 @@ export function Profile() {
 
 /**
  * Profile → Your devices: every device the person is signed in on, with a
- * Sign out for each one but this. (#1)
+ * Sign out for each one but this, then Make a new link. (#1)
  */
-function Devices({ lang }: { lang: Lang }) {
+function Devices({
+  lang,
+  linkReady,
+  onNewLink,
+}: {
+  lang: Lang;
+  /** The current link has loaded, so a new one can replace it. */
+  linkReady: boolean;
+  onNewLink: (url: string) => void;
+}) {
   const t = useT();
   const devices = useDevices();
+  const [rotating, setRotating] = useState(false);
+  const [newLinkMade, setNewLinkMade] = useState(false);
+  const rotate = useSave();
   if (!devices) return null;
   const now = Date.now();
   return (
@@ -259,6 +237,44 @@ function Devices({ lang }: { lang: Lang }) {
           <DeviceRow key={d.id} device={d} lang={lang} now={now} />
         ))}
       </ul>
+      {/* Step two for a lost device, after signing it out. A plain button: it
+          changes the link and deletes nothing; only its question is red. (#1) */}
+      <div className="new-link">
+        {rotating ? (
+          <Confirm
+            text={t.newLinkConfirm}
+            yes={t.yesNewLink}
+            yesBusy={t.creating}
+            no={t.noKeepLink}
+            busy={rotate.busy}
+            failed={rotate.failed}
+            onYes={async () => {
+              let url = '';
+              const ok = await rotate.save(async () => {
+                url = await makeNewDeviceLink();
+              });
+              if (!ok) return;
+              onNewLink(url);
+              setRotating(false);
+              setNewLinkMade(true);
+            }}
+            onNo={() => setRotating(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!linkReady}
+            onClick={() => {
+              setNewLinkMade(false);
+              setRotating(true);
+            }}
+          >
+            {t.newLink}
+          </button>
+        )}
+        <Done text={newLinkMade ? t.newLinkMade : null} onClose={() => setNewLinkMade(false)} />
+      </div>
     </section>
   );
 }

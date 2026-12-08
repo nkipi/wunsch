@@ -190,15 +190,20 @@ follow from that.
   Every other device has an outlined red *Sign out*, which asks "Sign out
   iPhone · Safari? To use Wunsch there again, you'll need your link." with
   *No, keep it* / *Yes, sign out*. (#1)
-- **Signing out and a new link are two buttons.** *Sign out* only signs that
-  device out. *Make a new link* replaces the link so the old one stops
-  working; devices stay signed in. The section reads: the link, *Copy link*
-  and *Share link* right under it, the note "Keep this link to yourself…",
-  then *Make a new link*. It is a white `btn-secondary`, not outlined red: it
-  changes the link and deletes nothing. Its question still answers with a filled red *Yes, make a
-  new link*, because the old link stops working for good. The section text
-  says to do both for a lost device: "Lost a device? Sign it out here. Then
-  make a new link above, so nobody can use the old one to come back." (#1)
+- **Signing out and a new link are two buttons, in that order.** *Sign out*
+  only signs that device out. *Make a new link* replaces the link so the old
+  one stops working; devices stay signed in. It sits **under the device list**,
+  as step two for a lost device, not next to *Copy link*: copying is everyday,
+  a new link is rare, and keeping them apart means nobody taps it by mistake.
+  The section text says to do both: "Lost a device? Sign it out here, then
+  make a new link below, so nobody can use the old one to come back." It is a
+  white `btn-secondary`, not outlined red: it changes the link and deletes
+  nothing. Its question answers with a filled red *Yes, make a new link*,
+  because the old link stops working for good, and it is the only red box on
+  the screen. (#1)
+- **"Keep this link to yourself" is a quiet grey note** with the eye-off icon,
+  under the link box. It is advice, not danger, so it is never a red callout:
+  red means something gets deleted or stops working.
 - A signed-out device shows the start page with a pale blue note: "You were
   signed out on this device. Open your link again to come back." (#1)
 - Devices signed in before each device had its own sign-in show as one card,
