@@ -40,7 +40,8 @@
 }
 
 html {
-  font-size: 112.5%; /* 18px */
+  /* 16px, the browser default, and it follows the person's own text-size setting. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -69,8 +70,14 @@ h2,
 .section-title {
   overflow-wrap: break-word;
 }
+/*
+ * Headings are only moderately bigger than the 16px text: older people often
+ * enlarge text on their phone too, and that multiplies these sizes. Page
+ * titles are 28px on phones and up to 35px on wide screens, section
+ * headings 20px.
+ */
 h1 {
-  font-size: clamp(2rem, 7.5vw, 2.8rem);
+  font-size: clamp(1.75rem, 7.5vw, 2.2rem);
   line-height: 1.05;
   letter-spacing: -0.035em;
   margin-bottom: var(--title-gap);
@@ -80,7 +87,7 @@ h1:has(+ .lead) {
   margin-bottom: 0.5em;
 }
 h2 {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin-top: var(--section);
@@ -713,7 +720,7 @@ select.input {
   border-radius: 4px;
   background: var(--ink);
   color: var(--card);
-  font-size: 0.8rem;
+  font-size: 0.875rem; /* 14px: the smallest real text */
   font-weight: 700;
   vertical-align: middle;
 }
@@ -902,7 +909,7 @@ h1 + .note,
 }
 .section-title {
   display: block;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;

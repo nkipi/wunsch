@@ -12,8 +12,18 @@ The numbers in brackets are GitHub issues.
 Families and friends, with people over 50 in mind. Most of the decisions below
 follow from that.
 
-- **18px text, 56px tall buttons**, and darker helper text (neutral 700) than
-  usual.
+- **16px text, the browser default, and 56px tall buttons**, with darker
+  helper text (neutral 700) than usual. Many older people enlarge text on
+  their phone, and that multiplies every size we set: at 130%, our earlier
+  18px text was 23px and 50px titles became 65px, filling the first screen.
+  So the text starts at the default and grows with their own setting. We
+  never shrink text to undo it. The bigger tap areas, darker text and
+  contrast are what we do for them on top.
+- One catch: Safari on the iPhone ignores the text size in iPhone Settings.
+  People there enlarge with Safari's aA page zoom, which works the same way.
+- **Headings stay only moderately bigger than the text**: page titles 28px
+  on phones and up to 35px on wide screens, section headings 20px, wish and
+  group names 19px.
 - Tap areas are at least 44×44px, with visible focus, and real `<button>`s.
 - An icon that is not obvious on its own (an eye, for example) gets a word next
   to it. (#16)
@@ -26,7 +36,7 @@ follow from that.
 ## Layout
 
 - **One 680px column** on every screen.
-- **The same space under every page title**: 1.5rem (27px, `--title-gap`)
+- **The same space under every page title**: 1.5rem (24px, `--title-gap`)
   before the content (*Wishes* and *New wish*, *Groups* and the create field, a
   group's name and its first member). A short intro under the title belongs to
   it and stays close. This used to depend on the screen and its width (9 to
