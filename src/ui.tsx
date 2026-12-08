@@ -175,29 +175,39 @@ export function SaveError() {
 }
 
 /**
- * Shown while the connection to the server is lost. Writes made meanwhile wait
- * and are sent once it is back, so the person should know why nothing moves.
- * Waits a few seconds first, so a short reconnect doesn't flash it.
+ * True once the connection to the server has been lost for a few seconds
+ * (or could not be made at all). The wait keeps a short reconnect from
+ * flashing a message.
+ */
+export function useOffline(): boolean {
+  const c = useConvexConnectionState();
+  const lost = !c.isWebSocketConnected && (c.hasEverConnected || c.connectionRetries > 0);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    if (!lost) {
+      setOffline(false);
+      return;
+    }
+    const id = setTimeout(() => setOffline(true), 3000);
+    return () => clearTimeout(id);
+  }, [lost]);
+
+  return offline;
+}
+
+/**
+ * Shown on top of a loaded page while the connection is lost. Writes made
+ * meanwhile wait and are sent once it is back, so the person should know why
+ * nothing moves.
  */
 export function OfflineBanner() {
   const t = useT();
-  const c = useConvexConnectionState();
-  const offline = !c.isWebSocketConnected && (c.hasEverConnected || c.connectionRetries > 0);
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    if (!offline) {
-      setShow(false);
-      return;
-    }
-    const id = setTimeout(() => setShow(true), 3000);
-    return () => clearTimeout(id);
-  }, [offline]);
-
+  const offline = useOffline();
   return (
     // Always in the page (empty while online), so screen readers announce it when it fills.
     <div className="offline-banner" role="status" aria-live="polite">
-      {show ? t.offline : ''}
+      {offline ? t.offline : ''}
     </div>
   );
 }

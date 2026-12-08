@@ -97,6 +97,7 @@ const en = {
   deviceLinkInvalid: 'This link does not work any more. Open Profile on your other device and copy a new one.',
   saveFailed: 'That did not work. Please check your internet connection and try again.',
   offline: "No internet connection. Your changes will be saved as soon as you're back online.",
+  offlineLoading: "No internet connection. Wunsch will open as soon as you're back online.",
 
   // Prototype tools
   protoTitle: 'Prototype only',
@@ -205,6 +206,7 @@ const de: Dict = {
   deviceLinkInvalid: 'Dieser Link funktioniert nicht mehr. Öffne das Profil auf deinem anderen Gerät und kopiere einen neuen.',
   saveFailed: 'Das hat nicht geklappt. Bitte prüfe deine Internetverbindung und versuche es noch einmal.',
   offline: 'Keine Internetverbindung. Deine Änderungen werden gespeichert, sobald du wieder online bist.',
+  offlineLoading: 'Keine Internetverbindung. Wunsch öffnet sich, sobald du wieder online bist.',
 
   protoTitle: 'Nur im Prototyp',
   protoText: 'Probiere die App als jemand anderes aus, um zu prüfen, dass Geschenke geheim bleiben.',
