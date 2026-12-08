@@ -180,8 +180,8 @@ function useWishQuestions() {
     isAsking(w.id, kind) && (
       <Confirm
         {...(kind === "received"
-          ? { text: t.gotItConfirm, yes: t.yesGotIt, yesBusy: t.saving, no: t.noNotYet, tone: "success" as const }
-          : { text: t.deleteConfirm, yes: t.yesDelete, yesBusy: t.deleting, no: t.noKeep })}
+          ? { text: t.gotItConfirm, yes: t.yesGotIt, yesIcon: "gift", yesBusy: t.saving, no: t.noNotYet, tone: "success" as const }
+          : { text: t.deleteConfirm, yes: t.yesDelete, yesIcon: "trash", yesBusy: t.deleting, no: t.noKeep })}
         busy={answering.busy}
         failed={answering.failed}
         onYes={async () => {
@@ -212,7 +212,7 @@ function useWishQuestions() {
       aria-expanded={isAsking(w.id, "delete")}
       onClick={() => toggle(w.id, "delete")}
     >
-      {t.deleteWish}
+      <Icon name="trash" /> {t.deleteWish}
     </button>
   );
   return { isAsking, toggle, question, deleteButton, deleteTextButton };
@@ -402,6 +402,7 @@ export function EditWish({ id }: { id: string }) {
         initial={wish}
         submitLabel={t.saveChanges}
         busyLabel={t.saving}
+        submitIcon="save"
         onSubmit={async (fields) => {
           await updateWish(id, fields);
           go("/wishes");

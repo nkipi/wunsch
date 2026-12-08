@@ -94,7 +94,7 @@ export function Profile() {
             }}
           />
           <SaveButton type="submit" busy={naming.busy} busyLabel={t.saving}>
-            {t.save}
+            <Icon name="save" /> {t.save}
           </SaveButton>
         </div>
         {error && (
@@ -194,6 +194,7 @@ export function Profile() {
               <Confirm
                 text={t.resetConfirm}
                 yes={t.yesReset}
+                yesIcon="trash"
                 yesBusy={t.resetting}
                 no={t.noKeepAll}
                 busy={reset.busy}
@@ -205,7 +206,7 @@ export function Profile() {
               />
             ) : (
               <button type="button" className="btn btn-danger-outline" onClick={() => setResetting(true)}>
-                {t.resetData}
+                <Icon name="trash" /> {t.resetData}
               </button>
             )}
           </div>
@@ -277,7 +278,7 @@ function Devices({
               setNewLinkMade(true);
             }}
           >
-            {t.newLink}
+            <Icon name="refresh" /> {t.newLink}
           </SaveButton>
         </div>
       )}
@@ -323,7 +324,7 @@ function DeviceRow({
         </div>
         {!d.current && !asking && (
           <button type="button" className="btn btn-danger-outline" onClick={() => setAsking(true)}>
-            {t.signOut}
+            <Icon name="logOut" /> {t.signOut}
           </button>
         )}
       </div>
@@ -331,6 +332,7 @@ function DeviceRow({
         <Confirm
           text={d.earlier ? t.signOutEarlierConfirm(since) : t.signOutConfirm(name)}
           yes={t.yesSignOut}
+          yesIcon="logOut"
           yesBusy={t.signingOut}
           no={d.earlier ? t.noKeepDevices : t.noKeepDevice}
           busy={out.busy}

@@ -189,6 +189,7 @@ export function GroupDetail({ id }: { id: string }) {
           <Confirm
             text={t.leaveConfirm}
             yes={t.yesLeave}
+            yesIcon="logOut"
             yesBusy={t.leaving}
             no={t.noStay}
             busy={leave.busy}
@@ -207,7 +208,7 @@ export function GroupDetail({ id }: { id: string }) {
               setLeaving(true);
             }}
           >
-            {t.leaveGroup}
+            <Icon name="logOut" /> {t.leaveGroup}
           </button>
         )}
       </div>
@@ -313,7 +314,7 @@ function GroupTitle({ groupId, name }: { groupId: string; name: string }) {
           {t.cancel}
         </button>
         <SaveButton type="submit" busy={busy} busyLabel={t.saving}>
-          {t.saveName}
+          <Icon name="save" /> {t.saveName}
         </SaveButton>
       </div>
       {failed && <SaveError />}
@@ -462,6 +463,7 @@ function UnclaimButton({ wishId }: { wishId: string }) {
         <Confirm
           text={t.unclaimConfirm}
           yes={t.yesUnclaim}
+          yesIcon="undo"
           yesBusy={t.saving}
           no={t.noUnclaim}
           busy={busy}
@@ -511,6 +513,7 @@ function LetGoButton({
         <Confirm
           text={received ? t.deleteReceivedConfirm : t.deleteForMeConfirm}
           yes={t.yesDelete}
+          yesIcon="trash"
           yesBusy={t.deleting}
           no={t.noKeep}
           busy={busy}
@@ -530,7 +533,7 @@ function LetGoButton({
               setAsking(true);
             }}
           >
-            {t.delete}
+            <Icon name="trash" /> {t.delete}
           </button>
         </div>
       )}
