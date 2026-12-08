@@ -27,6 +27,11 @@ export type Wish = {
   details: string;
   link: string;
   createdAt: number;
+  /**
+   * The owner deleted it after I promised it. Only ever sent to the giver;
+   * it stays until they let it go.
+   */
+  deleted: boolean;
 };
 export type Group = { id: string; name: string; code: string; memberIds: string[]; color?: string };
 
@@ -154,8 +159,13 @@ export const personColor = (p: Person) => p.color ?? colorFor(p.id);
 /** A group's pale colour (step 50) for its card and page; older colours keep their hue. */
 export const groupColor = (g: Group) => groupShade(g.color, g.id);
 
+/** Includes wishes the owner deleted after I promised them (see `Wish.deleted`). */
 export const wishesOf = (s: State, ownerId: string) =>
   s.wishes.filter((w) => w.ownerId === ownerId).sort((a, b) => a.createdAt - b.createdAt);
+
+/** The wishes still on the owner's list, for counts. */
+export const liveWishCount = (s: State, ownerId: string) =>
+  s.wishes.filter((w) => w.ownerId === ownerId && !w.deleted).length;
 
 export const groupsOf = (s: State, personId: string) =>
   s.groups.filter((g) => g.memberIds.includes(personId));

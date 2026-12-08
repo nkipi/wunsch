@@ -307,7 +307,7 @@ a {
  * Variants. Each one has the states of .btn: hover lifts it, active presses it
  * in, focus shows the blue ring, disabled is grey, saving keeps its colour.
  *   .btn-primary         yellow: the action
- *   .btn-secondary       white: the other choice ("No, …", Share link, I won't give this)
+ *   .btn-secondary       white: the other choice ("No, …", Share link, Undo)
  *   .btn-danger          filled red: does the destructive thing ("Yes, delete")
  *   .btn-danger-outline  outlined red: opens the destructive question ("Leave group")
  * Only links are underlined; a button never is.
@@ -611,6 +611,21 @@ select.input {
 .card-taken .card-text {
   color: var(--stone);
 }
+/* A wish the owner deleted after you promised it: still readable, but clearly no longer on the list. */
+.card-deleted {
+  background: var(--neutral-100);
+  border-style: dashed;
+}
+.status-deleted {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 0;
+  color: var(--ink);
+}
+.status-deleted .icon {
+  flex: none;
+  margin-top: 0.2em;
+}
 .card-mine {
   /* Your own colour: pale tint for the card, full colour for the status. */
   background: var(--me-tint, var(--green-100));
@@ -652,7 +667,15 @@ select.input {
   background: var(--me, var(--green));
   border: var(--line);
   border-radius: var(--radius);
-  padding: 0.5rem 0.9rem;
+  /* As tall as the Undo button next to it; no shadow, so it can't pass for a button. */
+  min-height: var(--tap);
+  /* Same breathing room as a button when the text wraps onto two lines. */
+  padding: 0.6rem 0.9rem;
+  line-height: 1.25;
+}
+.status-label .icon {
+  vertical-align: -0.25em;
+  margin-right: 0.25em;
 }
 .saved {
   font-weight: 600;
@@ -1083,10 +1106,25 @@ h1 + .note,
   box-shadow: none;
 }
 
-/* Small phones: every button spans the full width, and buttons side by side stack. */
+/*
+ * Small phones: every button spans the full width, and buttons side by side stack.
+ * A long label (German, inside a question inside a card) wraps onto balanced
+ * lines instead of running out of its button.
+ */
 @media (max-width: 480px) {
   .btn {
     width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding-block: 0.6rem;
+    text-wrap: balance;
+  }
+  /* Stacked full width like the buttons under it, so centred like them too. */
+  .status-row .status {
+    justify-content: center;
+    text-align: center;
+    text-wrap: balance;
   }
   .row,
   .status-row,
@@ -1104,5 +1142,18 @@ h1 + .note,
   }
   .topbar .logo {
     font-size: 1.7rem;
+  }
+  /* Less padding in nested boxes, so short labels like "Das schenkst du" stay on one line. */
+  .card {
+    padding-inline: 1rem;
+  }
+  .card .confirm {
+    padding: 0.75rem;
+  }
+  .status-mine {
+    padding-inline: 0.75rem;
+  }
+  .btn {
+    padding-inline: 1rem;
   }
 }

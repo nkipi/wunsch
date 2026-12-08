@@ -25,6 +25,12 @@ export default defineSchema({
     title: v.string(),
     details: v.string(),
     link: v.string(),
+    /**
+     * Set when the owner deleted a wish someone had promised. The wish then
+     * stays only for its giver, so they know what happened to a gift they may
+     * have bought already. It goes for good once the promise goes.
+     */
+    deletedAt: v.optional(v.number()),
   }).index('by_owner', ['ownerId']),
 
   groups: defineTable({

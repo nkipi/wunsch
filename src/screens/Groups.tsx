@@ -6,6 +6,7 @@ import {
   groupColor,
   groupsOf,
   leaveGroup,
+  liveWishCount,
   personColor,
   sharesGroup,
   unclaim,
@@ -171,7 +172,7 @@ export function GroupDetail({ id }: { id: string }) {
               <span className="card-body">
                 <span className="card-title">{s.people[pid]?.name}</span>
                 <span className="card-meta">
-                  {t.wishCount(wishesOf(s, pid).length)}
+                  {t.wishCount(liveWishCount(s, pid))}
                 </span>
               </span>
               <Icon name="chevron" />
@@ -261,6 +262,14 @@ export function PersonWishes({
       ) : (
         <ul className="cards">
           {list.map((w) => {
+            if (w.deleted) {
+              return (
+                <li key={w.id} className="card card-deleted">
+                  <WishBody wish={w} />
+                  <LetGoButton wishId={w.id} title={w.title} ownerName={person.name} />
+                </li>
+              );
+            }
             const taken = claimFor(s, w, meId);
             const giver = taken?.giver ?? null;
             const mine = giver?.id === meId;
@@ -310,26 +319,94 @@ function ClaimButton({ wishId }: { wishId: string }) {
   );
 }
 
-/** "You're giving this", with "I won't give this" to take the promise back. */
+/**
+ * "You're giving this", with "Undo" to take the promise back.
+ * It asks first: the giver may have bought the gift already, and once the
+ * wish is free someone else could buy it too. (#23)
+ */
 function UnclaimButton({ wishId }: { wishId: string }) {
   const t = useT();
-  const { busy, failed, save } = useSave();
+  const [asking, setAsking] = useState(false);
+  const { busy, failed, save, clearFailed } = useSave();
   return (
     <>
       <div className="status-row">
         <span className="status status-mine">
-          <Icon name="check" /> {t.youGive}
+          {/* One piece, so when it wraps the tick stays with the first word. */}
+          <span className="status-label">
+            <Icon name="check" /> {t.youGive}
+          </span>
         </span>
-        <SaveButton
-          className="btn btn-secondary"
-          busy={busy}
-          busyLabel={t.saving}
-          onClick={() => save(() => unclaim(wishId))}
-        >
-          {t.unclaim}
-        </SaveButton>
+        {!asking && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              clearFailed();
+              setAsking(true);
+            }}
+          >
+            <Icon name="undo" /> {t.unclaim}
+          </button>
+        )}
       </div>
-      {failed && <SaveError />}
+      {asking && (
+        <Confirm
+          text={t.unclaimConfirm}
+          yes={t.yesUnclaim}
+          yesBusy={t.saving}
+          no={t.noUnclaim}
+          busy={busy}
+          failed={failed}
+          // Once it worked the card turns back into "I'll give this", so there is nothing to close.
+          onYes={() => save(() => unclaim(wishId))}
+          onNo={() => setAsking(false)}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * A wish the owner deleted after you promised it. It stays here so you know
+ * what happened to a gift you may have bought, until you delete it too. (#23)
+ */
+function LetGoButton({ wishId, title, ownerName }: { wishId: string; title: string; ownerName: string }) {
+  const t = useT();
+  const [asking, setAsking] = useState(false);
+  const { busy, failed, save, clearFailed } = useSave();
+  return (
+    <>
+      <p className="status status-deleted">
+        <Icon name="trash" /> {t.ownerDeleted(ownerName)}
+      </p>
+      {asking ? (
+        <Confirm
+          text={t.deleteForMeConfirm}
+          yes={t.yesDelete}
+          yesBusy={t.deleting}
+          no={t.noKeep}
+          busy={busy}
+          failed={failed}
+          // Deleting removes the card itself, so there is nothing to close.
+          onYes={() => save(() => unclaim(wishId))}
+          onNo={() => setAsking(false)}
+        />
+      ) : (
+        <div className="row">
+          <button
+            type="button"
+            className="btn btn-danger-outline"
+            aria-label={`${t.delete}: ${title}`}
+            onClick={() => {
+              clearFailed();
+              setAsking(true);
+            }}
+          >
+            {t.delete}
+          </button>
+        </div>
+      )}
     </>
   );
 }
