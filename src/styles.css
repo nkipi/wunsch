@@ -857,7 +857,7 @@ h1 + .note,
   gap: 1rem;
   margin-top: 1rem;
 }
-/* Profile → Use on another device: "Make a new link" right under the link it replaces. (#1) */
+/* Profile → Use on another device: "Make a new link" under the note about keeping the link secret. (#1) */
 .new-link {
   margin-top: 1rem;
 }

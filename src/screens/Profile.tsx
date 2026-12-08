@@ -133,7 +133,23 @@ export function Profile() {
             </p>
           </div>
         </div>
-        {/* Right under the link it replaces. A plain button: it changes the link, it deletes nothing. (#1) */}
+        <LinkActions
+          url={link}
+          shareTitle={t.deviceTitle}
+          onCopyFailed={() => {
+            setShown(true);
+            requestAnimationFrame(() => selectText('device-url'));
+          }}
+        />
+        {linkFailed && (
+          <p className="error" role="alert">
+            {t.saveFailed}
+          </p>
+        )}
+        <p className="note">
+          <Icon name="lock" /> {t.deviceWarning}
+        </p>
+        {/* Under the warning about keeping the link secret. A plain button: it changes the link, it deletes nothing. (#1) */}
         <div className="new-link">
           {rotating ? (
             <Confirm
@@ -173,22 +189,6 @@ export function Profile() {
             {newLinkMade ? `✓ ${t.newLinkMade}` : ''}
           </p>
         </div>
-        <p className="note">
-          <Icon name="lock" /> {t.deviceWarning}
-        </p>
-        <LinkActions
-          url={link}
-          shareTitle={t.deviceTitle}
-          onCopyFailed={() => {
-            setShown(true);
-            requestAnimationFrame(() => selectText('device-url'));
-          }}
-        />
-        {linkFailed && (
-          <p className="error" role="alert">
-            {t.saveFailed}
-          </p>
-        )}
       </section>
 
       <Devices lang={s.lang} />

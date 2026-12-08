@@ -175,9 +175,10 @@ follow from that.
   *No, keep it* / *Yes, sign out*. (#1)
 - **Signing out and a new link are two buttons.** *Sign out* only signs that
   device out. *Make a new link* replaces the link so the old one stops
-  working; devices stay signed in. It is a white `btn-secondary` directly
-  under the link it replaces, not outlined red: it changes the link and
-  deletes nothing. Its question still answers with a filled red *Yes, make a
+  working; devices stay signed in. The section reads: the link, *Copy link*
+  and *Share link* right under it, the note "Keep this link to yourself…",
+  then *Make a new link*. It is a white `btn-secondary`, not outlined red: it
+  changes the link and deletes nothing. Its question still answers with a filled red *Yes, make a
   new link*, because the old link stops working for good. The section text
   says to do both for a lost device: "Lost a device? Sign it out here. Then
   make a new link above, so nobody can use the old one to come back." (#1)
