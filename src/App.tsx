@@ -102,7 +102,7 @@ export default function App() {
     showNav = false;
     screen = offline ? (
       <main className="page page-center">
-        <Art name="manBlond" />
+        <Art name="noInternet" />
         <p className="empty" role="status">
           {t.offlineLoading}
         </p>
