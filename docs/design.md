@@ -317,6 +317,8 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   what. Their title and details go stone grey. **Your own promise is said
   like anyone else's**: your avatar, "Anna is giving this" (*Anna schenkt
   das*) and the black *You* (*Du*) tag the group page puts after your name,
+  here the same 30px box as the small avatar before it (wider only when the
+  word needs it, as *You* does),
   with *Undo* under it, at the bottom of the card like *I'll give this*
   (beside the words it made a crowded line). It was a chip in your colour with a tick, "You're
   giving this" (*Das schenkst du*), which looked unlike everyone else's.
