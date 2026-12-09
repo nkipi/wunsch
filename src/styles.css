@@ -684,6 +684,9 @@ textarea.input-bare {
 .card.card-with-photo {
   display: flex;
   align-items: stretch;
+  /* One height for most cards, on your own list and on other people's, so a
+     list of photos lines up; more words or a shop link make a card taller. */
+  min-height: 10.5rem;
   padding: 0;
   overflow: hidden;
 }
@@ -726,6 +729,7 @@ textarea.input-bare {
 @media (max-width: 480px) {
   .card.card-with-photo {
     flex-direction: column;
+    min-height: 0;
   }
   /* Across the card and as tall as wide. */
   .card-photo {
@@ -736,7 +740,7 @@ textarea.input-bare {
   }
   .card-photo-empty {
     aspect-ratio: auto;
-    height: 4.5rem;
+    height: 9rem;
   }
   .card-taken .card-photo,
   .card-deleted .card-photo,

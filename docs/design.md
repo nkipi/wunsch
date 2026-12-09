@@ -327,8 +327,11 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
   under the words stays the one way to the shop. Without a photo (no link,
   the shop refused, or the page is still being read) a grey gift holds the
-  place, on phones as a low 72px band, so a list keeps one shape without
-  empty squares. The same card shows on the owner's list, on other people's
+  place, on phones as a 144px band, so a list keeps one shape without
+  empty squares. On wider screens every wish card with this column is at
+  least 168px tall, on the owner's list and on other people's alike, so a
+  list lines up whatever each card holds; more words, or a shop link and a
+  button, make a card taller. The same card shows on the owner's list, on other people's
   lists, on received gifts and on grey dashed cards. Two earlier tries were
   dropped: a separate card under the details with the shop page's title and
   the shop's name (a card inside a card, repeating the wish's own title),
