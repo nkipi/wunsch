@@ -220,9 +220,6 @@ a {
   flex-direction: column;
   gap: 1.25rem;
 }
-.stack > .status-row {
-  margin-top: 0;
-}
 
 /* ---------- illustrations ---------- */
 
@@ -1055,13 +1052,6 @@ textarea.input-bare {
   vertical-align: middle;
 }
 
-.status-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1rem;
-}
 .status {
   /* A line of its own, as wide as its words: after "Open shop link" on a wide card it stayed on the link's line. */
   display: flex;
@@ -1072,14 +1062,11 @@ textarea.input-bare {
   font-weight: 600;
   color: var(--stone);
 }
-.status-row .status {
-  margin-top: 0;
-}
 .status .tag {
   margin-left: 0;
 }
-/* A save that worked (`Done`): a green chip shaped like "You're giving this",
-   as tall as a button but flat, so it can't pass for one, with an × to close it. */
+/* A save that worked (`Done`): a green chip as tall as a button but flat, so it
+   can't pass for one, with an × to close it. */
 .done-chip {
   /* Tick, first line of text and × all share one centre line: the 44px close
      button sets it, and the text gets the same room above its first line.
@@ -1720,14 +1707,7 @@ h1 + .note,
     width: 100%;
     justify-content: space-between;
   }
-  /* Stacked full width like the buttons under it, so centred like them too. */
-  .status-row .status {
-    justify-content: center;
-    text-align: center;
-    text-wrap: balance;
-  }
   .row,
-  .status-row,
   .section .actions {
     flex-direction: column;
     align-items: stretch;

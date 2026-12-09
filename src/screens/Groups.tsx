@@ -485,11 +485,12 @@ function UnclaimButton({ wishId, me }: { wishId: string; me: Person }) {
   const { busy, failed, save, clearFailed } = useSave();
   return (
     <>
-      <div className="status-row">
-        <span className="status">
-          <Avatar person={me} size="sm" /> {t.otherGives(me.name)} <span className="tag">{t.you}</span>
-        </span>
-        {!asking && (
+      <span className="status">
+        <Avatar person={me} size="sm" /> {t.otherGives(me.name)} <span className="tag">{t.you}</span>
+      </span>
+      {/* Under who gives it, at the bottom of the card, like "I'll give this". */}
+      {!asking && (
+        <div className="row">
           <button
             type="button"
             className="btn btn-secondary"
@@ -500,8 +501,8 @@ function UnclaimButton({ wishId, me }: { wishId: string; me: Person }) {
           >
             <Icon name="undo" /> {t.unclaim}
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {asking && (
         <Confirm
           text={t.unclaimConfirm}

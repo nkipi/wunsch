@@ -116,7 +116,7 @@ follow from that.
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
   own. Between the steps of a new wish, *Continue* says where it goes: *Continue
   with details*, *Continue with link* (*Weiter mit Details*, *Weiter mit Link*). (#12) The one exception is *Undo* (*Rückgängig*) for taking back a promise:
-  next to "Anna is giving this [You]" it is clear, it is a word everyone knows, and
+  under "Anna is giving this [You]" it is clear, it is a word everyone knows, and
   the question it opens says what happens. We tried *I won't give this* (#30),
   but saying it as a negative made the question confusing ("Not give this?
   Yes, I won't"). (#23)
@@ -259,7 +259,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   *Ja, löschen* / *Nein, behalten*. (#13)
 - Wishes are **deleted**, not "removed".
 - **Taking back a promise asks first**: *Undo* (a white button with a curved
-  arrow, beside "Anna is giving this [You]") opens "Undo? Then someone else
+  arrow, under "Anna is giving this [You]") opens "Undo? Then someone else
   can give this.", answered *No, I'll give it* / *Yes, undo* (*Nein, ich
   schenke es* / *Ja, rückgängig*). The giver may have bought the gift already,
   and a freed wish can be promised by someone else. Questions are asked
@@ -317,7 +317,8 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   what. Their title and details go stone grey. **Your own promise is said
   like anyone else's**: your avatar, "Anna is giving this" (*Anna schenkt
   das*) and the black *You* (*Du*) tag the group page puts after your name,
-  with *Undo* beside it. It was a chip in your colour with a tick, "You're
+  with *Undo* under it, at the bottom of the card like *I'll give this*
+  (beside the words it made a crowded line). It was a chip in your colour with a tick, "You're
   giving this" (*Das schenkst du*), which looked unlike everyone else's.
   When you can't see who gives it
   (*Taken*, *Vergeben*: the giver shares no group with you) the card stays
