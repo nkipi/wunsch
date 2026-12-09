@@ -32,17 +32,30 @@ export function safeHref(link: string): string | null {
   }
 }
 
-export function WishBody({ wish }: { wish: Wish }) {
+/**
+ * A wish's words: title, details and the shop link. With `actions` (the
+ * owner's gift, edit and delete), the link and the buttons share the last
+ * line, so the title and details keep the card's full width. (#14)
+ */
+export function WishBody({ wish, actions }: { wish: Wish; actions?: ReactNode }) {
   const t = useT();
   const href = safeHref(wish.link);
+  const link = href && (
+    <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">
+      {t.openLink} <Icon name="link" />
+    </a>
+  );
   return (
     <>
       <h3 className="card-title">{wish.title}</h3>
       {wish.details && <p className="card-text">{wish.details}</p>}
-      {href && (
-        <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">
-          {t.openLink} <Icon name="link" />
-        </a>
+      {actions ? (
+        <div className="wish-foot">
+          {link}
+          {actions}
+        </div>
+      ) : (
+        link
       )}
     </>
   );
@@ -179,66 +192,92 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           >
             {photo.img ?? <Icon name="image" />}
           </button>
-          <div className="photo-input-actions">
-            {canAskShop && (
+        </div>
+        {/* Under the photo: where it came from, the buttons beside it, and the delete question in the same box. */}
+        <div className="photo-input-foot">
+          <div className="photo-input-row">
+            {/* Says what is going on while uploading, for everyone. */}
+            <p className="photo-input-source" aria-live="polite">
+              {uploading
+                ? t.uploading
+                : asking
+                  ? t.askingShop
+                  : wish.shopPhoto === "nothing" && wish.link
+                    ? photo.own
+                      ? t.shopSentNothingOwn
+                      : t.shopSentNothing
+                    : photo.url
+                      ? photo.own
+                        ? t.photoOwn
+                        : t.photoFromShop
+                      : t.photoNone}
+            </p>
+            <div className="photo-input-actions">
+              {canAskShop && (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={t.askShop}
+                  title={t.askShop}
+                  aria-busy={asking || undefined}
+                  disabled={asking || uploading}
+                  onClick={askShop}
+                >
+                  <Icon name="refresh" />
+                </button>
+              )}
               <button
                 type="button"
                 className="icon-btn"
-                aria-label={t.askShop}
-                title={t.askShop}
-                aria-busy={asking || undefined}
-                disabled={asking || uploading}
-                onClick={askShop}
-              >
-                <Icon name="refresh" />
-              </button>
-            )}
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
-              title={photo.url ? t.changePhoto : t.uploadPhoto}
-              aria-busy={uploading || undefined}
-              disabled={uploading}
-              onClick={choose}
-            >
-              <Icon name="upload" />
-            </button>
-            {photo.url && (
-              <button
-                type="button"
-                className="icon-btn icon-btn-danger"
-                aria-label={t.deletePhoto}
-                title={t.deletePhoto}
-                aria-expanded={confirming}
+                aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
+                title={photo.url ? t.changePhoto : t.uploadPhoto}
+                aria-busy={uploading || undefined}
                 disabled={uploading}
-                onClick={() => {
-                  deleting.clearFailed();
-                  setProblem(null);
-                  setConfirming((a) => !a);
-                }}
+                onClick={choose}
               >
-                <Icon name="trash" />
+                <Icon name="upload" />
               </button>
-            )}
+              {photo.url && (
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-danger"
+                  aria-label={t.deletePhoto}
+                  title={t.deletePhoto}
+                  aria-expanded={confirming}
+                  disabled={uploading}
+                  onClick={() => {
+                    deleting.clearFailed();
+                    setProblem(null);
+                    setConfirming((a) => !a);
+                  }}
+                >
+                  <Icon name="trash" />
+                </button>
+              )}
+            </div>
           </div>
+          {problem === "notAPhoto" && (
+            <p className="error" role="alert">
+              {t.notAPhoto}
+            </p>
+          )}
+          {problem === "failed" && <SaveError />}
+          {confirming && (
+            <Confirm
+              text={t.deletePhotoConfirm}
+              yes={t.yesDelete}
+              yesIcon="trash"
+              yesBusy={t.deleting}
+              no={t.noKeep}
+              busy={deleting.busy}
+              failed={deleting.failed}
+              onYes={async () => {
+                if (await deleting.save(() => deleteWishPhoto(wish.id))) setConfirming(false);
+              }}
+              onNo={() => setConfirming(false)}
+            />
+          )}
         </div>
-        {/* Says what is going on while uploading, for everyone. */}
-        <p className="photo-input-source" aria-live="polite">
-          {uploading
-            ? t.uploading
-            : asking
-              ? t.askingShop
-              : wish.shopPhoto === "nothing" && wish.link
-                ? photo.own
-                  ? t.shopSentNothingOwn
-                  : t.shopSentNothing
-                : photo.url
-                  ? photo.own
-                    ? t.photoOwn
-                    : t.photoFromShop
-                  : t.photoNone}
-        </p>
         <input
           ref={picker}
           type="file"
@@ -247,27 +286,6 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           onChange={(e) => upload(e.target.files?.[0])}
         />
       </div>
-      {problem === "notAPhoto" && (
-        <p className="error" role="alert">
-          {t.notAPhoto}
-        </p>
-      )}
-      {problem === "failed" && <SaveError />}
-      {confirming && (
-        <Confirm
-          text={t.deletePhotoConfirm}
-          yes={t.yesDelete}
-          yesIcon="trash"
-          yesBusy={t.deleting}
-          no={t.noKeep}
-          busy={deleting.busy}
-          failed={deleting.failed}
-          onYes={async () => {
-            if (await deleting.save(() => deleteWishPhoto(wish.id))) setConfirming(false);
-          }}
-          onNo={() => setConfirming(false)}
-        />
-      )}
     </div>
   );
 }
@@ -506,12 +524,11 @@ export function MyWishes() {
           <ul className="cards">
             {list.map((w) => (
               <WishCard key={w.id} wish={w}>
-                <div className="card-split">
-                  <div className="card-body">
-                    <WishBody wish={w} />
-                  </div>
-                  {/* Gift received, edit, delete: delete stays last. (#34) */}
-                  <div className="icon-actions">
+                <WishBody
+                  wish={w}
+                  actions={
+                    // Gift received, edit, delete: delete stays last. (#34)
+                    <div className="icon-actions">
                     <button
                       type="button"
                       className="icon-btn icon-btn-success"
@@ -533,7 +550,8 @@ export function MyWishes() {
                     </button>
                     {deleteButton(w)}
                   </div>
-                </div>
+                  }
+                />
                 {question(w, "received")}
                 {question(w, "delete")}
               </WishCard>

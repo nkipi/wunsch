@@ -300,11 +300,13 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   with a 20px icon and a 2px hard shadow, in this order: *Gift received*
   (green gift), edit (black pencil), delete (red trash). Delete stays last.
   Each says its name in `aria-label` and `title`. While a button's question
-  is open, it stays pressed in, so it's clear which card is asking. On wider
-  screens they sit on the right of the card, at the top; **at 480px and
-  narrower they move into a row under the wish, at the bottom right**, so
-  the title keeps the full width. They stay out of the photo: laid on it
-  (tried in #14) they read as part of the picture, not of the wish. (#34)
+  is open, it stays pressed in, so it's clear which card is asking. **From
+  640px they share the last line with *Open shop link***, on the right
+  (the link is never longer than that line), so the title and details keep
+  the card's full width; **below 640px they sit in a row under the link, at
+  the right**. An earlier layout put them on the right at the top, beside
+  the title, which then had less room. They stay out of the photo: laid on it
+  (tried in #14) they read as part of the picture, not of the wish. (#34, #14)
   **Every icon button in the app is this one size** (`.icon-btn`): the wish
   card's, Edit wish's photo buttons and the pencil after a group's name, all
   0.5rem apart. (#14)
@@ -326,14 +328,16 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
 - **Every wish card has a photo place.** On wider screens it is a column on
   the card's left, from top to bottom, edge to edge, 104px wide, with a black
   line on its right as a full separator from the words and buttons. Below
-  640px (sm) it goes on top instead: across the card and as
-  tall as it is wide, a square, with the line under it. The line is dashed
+  640px (sm) it goes on top instead, with the line under it: across the card,
+  **4:3 and at most 240px tall, the same place on every card** (the owner's
+  and other people's, with a photo or without) and in Edit wish's photo
+  field. A square was tried first and was too tall. The line is dashed
   on grey dashed cards. The photo fills its place (cover), cropped at its
   edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
   under the words stays the one way to the shop. Without a photo (no link,
   the shop refused, or the page is still being read) a grey gift holds the
-  place, on phones as a 144px band, so a list keeps one shape without
-  empty squares. A card is as tall as what it holds, and the photo
+  same place, so a list keeps one shape; a lower band for an empty place was
+  tried and dropped, since cards then had two shapes. A card is as tall as what it holds, and the photo
   column with it: a minimum height to line cards up was tried and dropped,
   since long details make a card taller anyway and short cards were left
   with empty room. The same card shows on the owner's list, on other people's
@@ -360,11 +364,14 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
     photo came from or what is going on: *From the shop link*, *Your own
     photo*, "Uploading…", "Asking the shop…", "The shop didn't send a photo.
     You can upload one." (or "… Your own stays."), or "Upload one, or a shop
-    link brings one along." Without a photo the top is a lower grey place
-    (160px) with a picture icon.
-  - **Small icon buttons in the photo's bottom right corner** (0.75rem in),
-    on every screen, the same 44px icon buttons as on a wish card, in
-    this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
+    link brings one along." Without a photo the top is a grey place of the
+    same size with a picture icon.
+  - **Small icon buttons on the right of that line**, under the photo, the
+    same 44px icon buttons as on a wish card. The delete question and errors
+    open under them, inside the same box, so they stay with the photo they
+    are about; below the whole box they looked like a separate thing. The
+    buttons sat in the photo's bottom right corner first, which put them far
+    from that question. In this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
     the two circling arrows), upload (*Upload photo*, or *Change photo* once
     there is one) and delete (outlined red trash, *Delete photo*). The names
     are for screen readers and the tooltip. *Get photo* shows only when the

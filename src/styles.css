@@ -676,10 +676,11 @@ textarea.input-bare {
 /*
  * The photo from a wish's shop page (#14): it fills the card's left side from
  * top to bottom, edge to edge, with a black line on its right. Below 640px
- * (sm) it goes on top instead, a square, with the line under it. The photo
+ * (sm) it goes on top instead, with the line under it: 4:3 and at most 15rem
+ * tall, the same place on every wish card (yours and other people's, with a
+ * photo or without) and in Edit wish's photo field. The photo
  * fills its place, cropped at its edges if need be. Without a photo, a gift
- * holds the place (on top, a lower band), so every wish card has the same
- * shape.
+ * holds the place, so every wish card has the same shape.
  */
 .card.card-with-photo {
   display: flex;
@@ -727,16 +728,13 @@ textarea.input-bare {
   .card.card-with-photo {
     flex-direction: column;
   }
-  /* Across the card and as tall as wide. */
+  /* Across the card, the same shape as Edit wish's photo: 4:3, at most 15rem tall. */
   .card-photo {
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
+    max-height: 15rem;
     border-right: 0;
     border-bottom: var(--line);
-  }
-  .card-photo-empty {
-    aspect-ratio: auto;
-    height: 9rem;
   }
   .card-taken .card-photo,
   .card-deleted .card-photo,
@@ -750,9 +748,10 @@ textarea.input-bare {
  * every screen: a white box with the field's black line, as wide as the
  * other fields, the photo on top filling a 4:3 place (cropped at its edges
  * if need be, at most 15rem tall), a black line under it, and where the
- * photo came from below. Small icon buttons lie in the photo's bottom
- * right corner, on every screen. A file dragged over it gets the gold focus
- * ring.
+ * photo came from below, with the small icon buttons on its right. The
+ * delete question and errors open in the same box, under that line. Without
+ * a photo, a grey place of the same size. A file dragged over it gets the
+ * gold focus ring.
  */
 .photo-input {
   position: relative;
@@ -768,7 +767,6 @@ textarea.input-bare {
   box-shadow: 0 0 0 4px var(--gold);
 }
 .photo-input-top {
-  position: relative;
   border-bottom: var(--line);
 }
 .photo-input-photo {
@@ -791,12 +789,10 @@ textarea.input-bare {
   height: 100%;
   object-fit: cover;
 }
-/* No photo yet: a lower grey place with a picture icon. */
+/* No photo yet: the same place, grey, with a picture icon. */
 .photo-input-empty {
   display: grid;
   place-items: center;
-  aspect-ratio: auto;
-  height: 10rem;
   background: var(--neutral-100);
 }
 .photo-input-empty .icon {
@@ -806,17 +802,27 @@ textarea.input-bare {
 .photo-input-photo:disabled {
   cursor: progress;
 }
-.photo-input-actions {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 0.75rem;
+.photo-input-foot {
+  padding: 0.75rem 1rem;
+}
+.photo-input-row {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.photo-input-actions {
+  display: flex;
+  flex: none;
   gap: 0.5rem;
 }
 .photo-input-source {
+  min-width: 0;
   margin: 0;
-  padding: 0.85rem 1rem;
   color: var(--stone);
+}
+.photo-input-foot .confirm {
+  margin-top: 0.75rem;
 }
 
 .icon {
@@ -1459,10 +1465,28 @@ h1 + .note,
   }
 }
 
-.card-split {
+/*
+ * The last line of the owner's wish card: the shop link on the left, gift,
+ * edit and delete on the right, so the title and details keep the card's
+ * full width. Below 640px (sm) the buttons go into a row of their own under
+ * the link, on the right. (#34, #14)
+ */
+.wish-foot {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
+  margin-top: 0.5rem;
+}
+.wish-foot .icon-actions {
+  margin-left: auto;
+}
+@media (max-width: 639px) {
+  .wish-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 }
 .icon-actions {
   display: flex;
@@ -1544,16 +1568,6 @@ h1 + .note,
 .card-received {
   background: var(--neutral-100);
   border-style: dashed;
-}
-@media (max-width: 480px) {
-  /* Three buttons would squeeze the title, so they move into a row under it, on the right. (#34) */
-  .card-split {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .icon-actions {
-    align-self: flex-end;
-  }
 }
 
 /* Page shell: header + content fill at least the full screen height. */
