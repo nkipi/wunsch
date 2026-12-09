@@ -297,12 +297,15 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
 ### Smaller patterns
 
 - **Wish cards have three icon buttons**, all the same 44px outlined square
-  with a 20px icon and a 2px hard shadow, in this order: *Gift received* (green gift), edit (black
-  pencil), delete (red trash). Delete stays last. Each says its name in
-  `aria-label` and `title`. While a button's question is open, it stays pressed
-  in, so it's clear which card is asking. On wider screens they sit on the
-  right of the card; **at 480px and narrower they move into a row under the
-  wish, at the bottom right**, so the title keeps the full width. (#34)
+  with a 20px icon and a 2px hard shadow, in this order: *Gift received*
+  (green gift), edit (black pencil), delete (red trash). Delete stays last.
+  Each says its name in `aria-label` and `title`. While a button's question
+  is open, it stays pressed in, so it's clear which card is asking. From
+  640px (sm) they sit on the right of the card, at the top; **below 640px
+  they lie in the bottom right corner of the photo on top of the card**
+  (0.75rem in), so the title keeps the full width. On a card without a
+  photo they sit in the grey band the same way, and the gift moves up into
+  the room above them. (#34, #14)
   **Every icon button in the app is this one size** (`.icon-btn`): the wish
   card's, Edit wish's photo buttons and the pencil after a group's name, all
   0.5rem apart. (#14)
@@ -323,8 +326,8 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   out, like everyone else's. (#34)
 - **Every wish card has a photo place.** On wider screens it is a column on
   the card's left, from top to bottom, edge to edge, 104px wide, with a black
-  line on its right as a full separator from the words and buttons. On
-  phones (480px and less) it goes on top instead: across the card and as
+  line on its right as a full separator from the words and buttons. Below
+  640px (sm) it goes on top instead: across the card and as
   tall as it is wide, a square, with the line under it. The line is dashed
   on grey dashed cards. The photo fills its place (cover), cropped at its
   edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
@@ -360,8 +363,8 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
     You can upload one." (or "… Your own stays."), or "Upload one, or a shop
     link brings one along." Without a photo the top is a lower grey place
     (160px) with a picture icon.
-  - **Small icon buttons on the photo, at its top right**, the same 44px
-    icon buttons as on a wish card, in
+  - **Small icon buttons in the photo's bottom right corner** (0.75rem in),
+    on every screen, the same 44px icon buttons as on a wish card, in
     this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
     the two circling arrows), upload (*Upload photo*, or *Change photo* once
     there is one) and delete (outlined red trash, *Delete photo*). The names

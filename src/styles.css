@@ -675,13 +675,17 @@ textarea.input-bare {
 
 /*
  * The photo from a wish's shop page (#14): it fills the card's left side from
- * top to bottom, edge to edge, with a black line on its right. On phones it
- * goes on top instead, a square, with the line under it. The photo fills its
- * place, cropped at its edges if need be. Without a photo, a
- * gift holds the place (on phones a lower band), so every wish card has the
- * same shape.
+ * top to bottom, edge to edge, with a black line on its right. Below 640px
+ * (sm) it goes on top instead, a square, with the line under it, and the
+ * card's icon buttons lie in the photo's bottom right corner. The photo
+ * fills its place, cropped at its edges if need be. Without a photo, a gift
+ * holds the place (on top, a lower band), so every wish card has the same
+ * shape.
  */
 .card.card-with-photo {
+  position: relative;
+  /* The photo on top is as tall as the card is wide: 100cqw places the buttons on it. */
+  container-type: inline-size;
   display: flex;
   align-items: stretch;
   padding: 0;
@@ -723,7 +727,7 @@ textarea.input-bare {
   min-width: 0;
   padding: 1.1rem 1.2rem;
 }
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .card.card-with-photo {
     flex-direction: column;
   }
@@ -743,6 +747,19 @@ textarea.input-bare {
   .card-received .card-photo {
     border-bottom-style: dashed;
   }
+  /* Gift received, edit, delete: in the photo's bottom right corner, 0.75rem in. */
+  .card-with-photo .icon-actions {
+    position: absolute;
+    right: 0.75rem;
+    top: calc(100cqw - 44px - 0.75rem);
+  }
+  .card-with-photo:has(> .card-photo-empty) .icon-actions {
+    top: calc(9rem - 44px - 0.75rem);
+  }
+  /* The gift then sits in the middle of the room above the buttons. */
+  .card-with-photo:has(.icon-actions) > .card-photo-empty {
+    padding-bottom: calc(44px + 0.75rem);
+  }
 }
 
 /*
@@ -750,9 +767,9 @@ textarea.input-bare {
  * every screen: a white box with the field's black line, as wide as the
  * other fields, the photo on top filling a 4:3 place (cropped at its edges
  * if need be, at most 15rem tall), a black line under it, and where the
- * photo came from below. Small
- * icon buttons lie on the photo at its top right: upload and delete. A file
- * dragged over it gets the gold focus ring.
+ * photo came from below. Small icon buttons lie in the photo's bottom
+ * right corner, on every screen. A file dragged over it gets the gold focus
+ * ring.
  */
 .photo-input {
   position: relative;
@@ -767,7 +784,12 @@ textarea.input-bare {
 .photo-input-drop {
   box-shadow: 0 0 0 4px var(--gold);
 }
+.photo-input-top {
+  position: relative;
+  border-bottom: var(--line);
+}
 .photo-input-photo {
+  display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -775,7 +797,6 @@ textarea.input-bare {
   max-height: 15rem;
   padding: 0;
   border: 0;
-  border-bottom: var(--line);
   background: var(--card);
   color: var(--stone);
   cursor: pointer;
@@ -787,7 +808,7 @@ textarea.input-bare {
   height: 100%;
   object-fit: cover;
 }
-/* No photo yet: a lower grey place with a picture icon, clear of the button. */
+/* No photo yet: a lower grey place with a picture icon. */
 .photo-input-empty {
   display: grid;
   place-items: center;
@@ -804,7 +825,7 @@ textarea.input-bare {
 }
 .photo-input-actions {
   position: absolute;
-  top: 0.75rem;
+  bottom: 0.75rem;
   right: 0.75rem;
   display: flex;
   gap: 0.5rem;

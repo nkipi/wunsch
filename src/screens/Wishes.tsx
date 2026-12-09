@@ -95,9 +95,8 @@ function usePhoto(wish: Wish) {
 
 /**
  * Edit wish's photo field (#14), drawn like a wish's card on a phone, on
- * every screen: the photo on top, filling a square, with a black line under
- * it; where it came from below. Small icon buttons on the photo at its top
- * right: *Get photo from the shop link* (only when the wish has a saved link
+ * every screen: the photo on top, with a black line under it; where it came
+ * from below. Small icon buttons in the photo's bottom right corner: *Get photo from the shop link* (only when the wish has a saved link
  * and shows another photo or none), upload (*Upload photo*, *Change photo*
  * once there is one) and an outlined red trash that asks first. The line
  * under the photo says where it came from, or what is going on. Both act at once, apart from *Save changes*.
@@ -168,59 +167,61 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           upload(e.dataTransfer.files[0]);
         }}
       >
-        {/* The same as Upload photo, for a tap on the photo; the button is the one for keyboards and screen readers. */}
-        <button
-          type="button"
-          className={`photo-input-photo${photo.img ? "" : " photo-input-empty"}`}
-          tabIndex={-1}
-          aria-hidden="true"
-          onClick={choose}
-          disabled={uploading}
-        >
-          {photo.img ?? <Icon name="image" />}
-        </button>
-        <div className="photo-input-actions">
-          {canAskShop && (
+        <div className="photo-input-top">
+          {/* The same as Upload photo, for a tap on the photo; the button is the one for keyboards and screen readers. */}
+          <button
+            type="button"
+            className={`photo-input-photo${photo.img ? "" : " photo-input-empty"}`}
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={choose}
+            disabled={uploading}
+          >
+            {photo.img ?? <Icon name="image" />}
+          </button>
+          <div className="photo-input-actions">
+            {canAskShop && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t.askShop}
+                title={t.askShop}
+                aria-busy={asking || undefined}
+                disabled={asking || uploading}
+                onClick={askShop}
+              >
+                <Icon name="refresh" />
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn"
-              aria-label={t.askShop}
-              title={t.askShop}
-              aria-busy={asking || undefined}
-              disabled={asking || uploading}
-              onClick={askShop}
-            >
-              <Icon name="refresh" />
-            </button>
-          )}
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
-            title={photo.url ? t.changePhoto : t.uploadPhoto}
-            aria-busy={uploading || undefined}
-            disabled={uploading}
-            onClick={choose}
-          >
-            <Icon name="upload" />
-          </button>
-          {photo.url && (
-            <button
-              type="button"
-              className="icon-btn icon-btn-danger"
-              aria-label={t.deletePhoto}
-              title={t.deletePhoto}
-              aria-expanded={confirming}
+              aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
+              title={photo.url ? t.changePhoto : t.uploadPhoto}
+              aria-busy={uploading || undefined}
               disabled={uploading}
-              onClick={() => {
-                deleting.clearFailed();
-                setProblem(null);
-                setConfirming((a) => !a);
-              }}
+              onClick={choose}
             >
-              <Icon name="trash" />
+              <Icon name="upload" />
             </button>
-          )}
+            {photo.url && (
+              <button
+                type="button"
+                className="icon-btn icon-btn-danger"
+                aria-label={t.deletePhoto}
+                title={t.deletePhoto}
+                aria-expanded={confirming}
+                disabled={uploading}
+                onClick={() => {
+                  deleting.clearFailed();
+                  setProblem(null);
+                  setConfirming((a) => !a);
+                }}
+              >
+                <Icon name="trash" />
+              </button>
+            )}
+          </div>
         </div>
         {/* Says what is going on while uploading, for everyone. */}
         <p className="photo-input-source" aria-live="polite">
