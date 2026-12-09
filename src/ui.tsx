@@ -453,6 +453,22 @@ const paths: Record<string, ReactNode> = {
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </>
   ),
+  // Arrow up out of a tray (Lucide upload): Upload photo. (#14)
+  upload: (
+    <>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m17 8-5-5-5 5" />
+      <path d="M12 3v12" />
+    </>
+  ),
+  // A picture with a sun and a hill (Lucide image): the empty photo place in Edit wish. (#14)
+  image: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+    </>
+  ),
 };
 
 export function Icon({ name }: { name: keyof typeof paths | string }) {

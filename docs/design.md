@@ -318,6 +318,71 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   owner still never learns it was promised, and the rest of the group simply
   stops seeing it. Your own wish count on a group page leaves received gifts
   out, like everyone else's. (#34)
+- **Every wish card has a photo place.** On wider screens it is a column on
+  the card's left, from top to bottom, edge to edge, 104px wide, with a black
+  line on its right as a full separator from the words and buttons. On
+  phones (480px and less) it goes on top instead: across the card and as
+  tall as it is wide, a square, with the line under it. The line is dashed
+  on grey dashed cards. The photo fills its place (cover), cropped at its
+  edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
+  under the words stays the one way to the shop. Without a photo (no link,
+  the shop refused, or the page is still being read) a grey gift holds the
+  place, on phones as a low 72px band, so a list keeps one shape without
+  empty squares. The same card shows on the owner's list, on other people's
+  lists, on received gifts and on grey dashed cards. Two earlier tries were
+  dropped: a separate card under the details with the shop page's title and
+  the shop's name (a card inside a card, repeating the wish's own title),
+  and a framed square photo beside the words (a box inside the card,
+  unbalanced next to wishes without one). (#14)
+  - The server reads the page once, when the link is saved, and **copies the
+    photo into our own storage**, so the photo can't break or change and the
+    shop never sees who looks at a list. It is deleted with the wish, or when
+    the link changes. It prefers the product photo shops give search engines
+    (schema.org), then the Open Graph and Twitter photo.
+  - **Without a photo** (the shop refuses automated requests, as Amazon,
+    Thalia, Etsy, Galaxus and Uniqlo do, or the page is gone) the card shows
+    the grey gift. While the page is being read, a few seconds, there is no
+    photo yet; Edit wish says "Asking the shop…".
+  - **Edit wish has a photo field** under the link field, *Photo
+    (optional)* (*Foto (optional)*), drawn like a wish's card on a phone, on
+    every screen: a white box with the field's black line, as wide as the
+    other fields, the photo on top **filling a 4:3 place** (at most 240px
+    tall, so a wider, lower strip on larger screens; cropped at its edges if
+    need be), a black line under it, and below that a line saying where the
+    photo came from or what is going on: *From the shop link*, *Your own
+    photo*, "Uploading…", "Asking the shop…", "The shop didn't send a photo.
+    You can upload one." (or "… Your own stays."), or "Upload one, or a shop
+    link brings one along." Without a photo the top is a lower grey place
+    (160px) with a picture icon.
+  - **Small icon buttons on the photo, at its top right**, 44px square, in
+    this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
+    the two circling arrows), upload (*Upload photo*, or *Change photo* once
+    there is one) and delete (outlined red trash, *Delete photo*). The names
+    are for screen readers and the tooltip. *Get photo* shows only when the
+    wish has a saved link and its photo is the owner's own or none (after a
+    delete, or when the shop sent nothing); it hides while the link field
+    holds another link, since it asks for the saved one. It waits while the
+    shop is being asked. A tap on the photo or a file dropped on the box
+    uploads too; a dragged file gets the gold focus ring. All three act at
+    once, apart from *Save changes*.
+  - **Uploading:** the browser makes the photo small first (at most 1200px,
+    a JPEG of about 150 KB, on white where it was see-through), so a 10 MB
+    phone photo uploads quickly. A file the browser can't open says "That
+    file can't be opened as a photo. Please choose a JPEG, PNG or similar."
+    The server only keeps JPEG, PNG, WebP, GIF or AVIF up to 5 MB.
+  - **The owner's own photo comes first.** It replaces the shop's photo,
+    which is deleted, and it stays when the link changes; the shop is then
+    not asked for a photo. *Delete photo* asks "Delete the photo? The shop
+    link stays." with *No, keep* / *Yes, delete*, and deletes both. The wish
+    then has none until the owner uploads one, gets the shop's or changes
+    the link.
+  - **Getting the shop's photo again** is the one way to ask the same shop
+    again: saving the wish doesn't, so a deleted photo never comes back by
+    surprise. The owner's own photo stays until the shop sends one; then the
+    shop's replaces it. A shop that hasn't answered after 45 seconds counts
+    as having sent nothing (a late answer is still taken). An upload or a
+    delete while the shop is being asked wins: the shop's answer is thrown
+    away.
 - **A name is renamed where it is shown.** The group name has a small outlined
   pencil after it (44px, labelled *Rename group*). It turns the heading into a
   large text field in the same place, with *Cancel* and *Save name* under it,

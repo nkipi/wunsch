@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
   addWish,
+  deleteWishPhoto,
   me,
   personColor,
   markReceived,
@@ -10,6 +11,9 @@ import {
   updateWish,
   useStore,
   wishesOf,
+  uploadWishPhoto,
+  askShopAgain,
+  NotAPhoto,
   type Wish,
 } from "../store";
 import { BackLink, Confirm, Icon, Link, SaveButton, SaveError, go, goNow, useSave, useT } from "../ui";
@@ -36,16 +40,234 @@ export function WishBody({ wish }: { wish: Wish }) {
       <h3 className="card-title">{wish.title}</h3>
       {wish.details && <p className="card-text">{wish.details}</p>}
       {href && (
-        <a
-          className="text-link"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">
           {t.openLink} <Icon name="link" />
         </a>
       )}
     </>
+  );
+}
+
+/**
+ * A wish's card: on the left, from top to bottom, the photo from its shop
+ * page (#14) with a black line on its right; everything else beside it.
+ * Without a photo (no link, the shop refused, or it is still being read) the
+ * same place holds a gift, so every card has the same shape.
+ */
+export function WishCard({
+  wish,
+  className,
+  style,
+  children,
+}: {
+  wish: Wish;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const photo = usePhoto(wish);
+  return (
+    <li className={`card card-with-photo${className ? ` ${className}` : ""}`} style={style}>
+      {photo.img ? (
+        <span className="card-photo">{photo.img}</span>
+      ) : (
+        <span className="card-photo card-photo-empty" aria-hidden="true">
+          <Icon name="gift" />
+        </span>
+      )}
+      <div className="card-main">{children}</div>
+    </li>
+  );
+}
+
+/**
+ * The wish's photo (#14), or nothing: it has none, or it won't load (deleted
+ * meanwhile, or offline), and the place stays empty.
+ */
+function usePhoto(wish: Wish) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const url = wish.photo && wish.photo.url !== broken ? wish.photo.url : null;
+  const img = url && (
+    <img src={url} alt="" loading="lazy" decoding="async" onError={() => setBroken(url)} />
+  );
+  return { url, own: !!wish.photo?.own, img };
+}
+
+/**
+ * Edit wish's photo field (#14), drawn like a wish's card on a phone, on
+ * every screen: the photo on top, filling a square, with a black line under
+ * it; where it came from below. Small icon buttons on the photo at its top
+ * right: *Get photo from the shop link* (only when the wish has a saved link
+ * and shows another photo or none), upload (*Upload photo*, *Change photo*
+ * once there is one) and an outlined red trash that asks first. The line
+ * under the photo says where it came from, or what is going on. Both act at once, apart from *Save changes*.
+ * A tap on the photo, or a file dropped on the field, uploads too.
+ */
+function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean }) {
+  const t = useT();
+  const id = useId();
+  const picker = useRef<HTMLInputElement>(null);
+  const photo = usePhoto(wish);
+  const [uploading, setUploading] = useState(false);
+  const [problem, setProblem] = useState<"notAPhoto" | "failed" | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const deleting = useSave();
+  // Between the tap and the server saying it is asking, the button already waits.
+  const [requested, setRequested] = useState(false);
+  const asking = requested || wish.shopPhoto === "asking";
+  // The shop's photo for the saved link, when the wish shows another or none.
+  const canAskShop = !!wish.link && !linkChanged && !(photo.url && !photo.own);
+
+  async function askShop() {
+    setConfirming(false);
+    setProblem(null);
+    setRequested(true);
+    try {
+      await askShopAgain(wish.id);
+    } catch {
+      setProblem("failed");
+    } finally {
+      setRequested(false);
+    }
+  }
+
+  async function upload(file: File | undefined) {
+    if (!file || uploading) return;
+    setConfirming(false);
+    setProblem(null);
+    setUploading(true);
+    try {
+      await uploadWishPhoto(wish.id, file);
+    } catch (e) {
+      setProblem(e instanceof NotAPhoto ? "notAPhoto" : "failed");
+    } finally {
+      setUploading(false);
+      if (picker.current) picker.current.value = "";
+    }
+  }
+
+  const choose = () => picker.current?.click();
+  return (
+    <div className="field">
+      <span className="label" id={`${id}-label`}>
+        {t.photoLabel}
+      </span>
+      <div
+        className={`photo-input${dropping ? " photo-input-drop" : ""}`}
+        role="group"
+        aria-labelledby={`${id}-label`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDropping(true);
+        }}
+        onDragLeave={() => setDropping(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDropping(false);
+          upload(e.dataTransfer.files[0]);
+        }}
+      >
+        {/* The same as Upload photo, for a tap on the photo; the button is the one for keyboards and screen readers. */}
+        <button
+          type="button"
+          className={`photo-input-photo${photo.img ? "" : " photo-input-empty"}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={choose}
+          disabled={uploading}
+        >
+          {photo.img ?? <Icon name="image" />}
+        </button>
+        <div className="photo-input-actions">
+          {canAskShop && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm btn-icon"
+              aria-label={t.askShop}
+              title={t.askShop}
+              aria-busy={asking || undefined}
+              disabled={asking || uploading}
+              onClick={askShop}
+            >
+              <Icon name="refresh" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm btn-icon"
+            aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
+            title={photo.url ? t.changePhoto : t.uploadPhoto}
+            aria-busy={uploading || undefined}
+            disabled={uploading}
+            onClick={choose}
+          >
+            <Icon name="upload" />
+          </button>
+          {photo.url && (
+            <button
+              type="button"
+              className="btn btn-danger-outline btn-sm btn-icon"
+              aria-label={t.deletePhoto}
+              title={t.deletePhoto}
+              aria-expanded={confirming}
+              disabled={uploading}
+              onClick={() => {
+                deleting.clearFailed();
+                setProblem(null);
+                setConfirming((a) => !a);
+              }}
+            >
+              <Icon name="trash" />
+            </button>
+          )}
+        </div>
+        {/* Says what is going on while uploading, for everyone. */}
+        <p className="photo-input-source" aria-live="polite">
+          {uploading
+            ? t.uploading
+            : asking
+              ? t.askingShop
+              : wish.shopPhoto === "nothing" && wish.link
+                ? photo.own
+                  ? t.shopSentNothingOwn
+                  : t.shopSentNothing
+                : photo.url
+                  ? photo.own
+                    ? t.photoOwn
+                    : t.photoFromShop
+                  : t.photoNone}
+        </p>
+        <input
+          ref={picker}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => upload(e.target.files?.[0])}
+        />
+      </div>
+      {problem === "notAPhoto" && (
+        <p className="error" role="alert">
+          {t.notAPhoto}
+        </p>
+      )}
+      {problem === "failed" && <SaveError />}
+      {confirming && (
+        <Confirm
+          text={t.deletePhotoConfirm}
+          yes={t.yesDelete}
+          yesIcon="trash"
+          yesBusy={t.deleting}
+          no={t.noKeep}
+          busy={deleting.busy}
+          failed={deleting.failed}
+          onYes={async () => {
+            if (await deleting.save(() => deleteWishPhoto(wish.id))) setConfirming(false);
+          }}
+          onNo={() => setConfirming(false)}
+        />
+      )}
+    </div>
   );
 }
 
@@ -75,12 +297,15 @@ export function shortName(name: string): string | null {
 /** Shared by "add a wish" and "edit wish": name and details are required, the link is optional. */
 function WishForm({
   initial,
+  wish,
   submitLabel,
   busyLabel,
   submitIcon,
   onSubmit,
 }: {
   initial?: WishFields;
+  /** The saved wish, when editing: its photo field shows under the link field. (#14) */
+  wish?: Wish;
   submitLabel: string;
   /** What the button says while saving: "Adding…". */
   busyLabel: string;
@@ -178,6 +403,7 @@ function WishForm({
           onChange={(e) => setLink(e.target.value)}
         />
       </div>
+      {wish && <PhotoField wish={wish} linkChanged={link.trim() !== wish.link} />}
       {failed && <SaveError />}
       <SaveButton type="submit" className="btn btn-primary btn-block" busy={busy} busyLabel={busyLabel}>
         {submitIcon && <Icon name={submitIcon} />} {submitLabel}
@@ -278,7 +504,7 @@ export function MyWishes() {
           </div>
           <ul className="cards">
             {list.map((w) => (
-              <li key={w.id} className="card">
+              <WishCard key={w.id} wish={w}>
                 <div className="card-split">
                   <div className="card-body">
                     <WishBody wish={w} />
@@ -309,7 +535,7 @@ export function MyWishes() {
                 </div>
                 {question(w, "received")}
                 {question(w, "delete")}
-              </li>
+              </WishCard>
             ))}
           </ul>
         </>
@@ -349,12 +575,12 @@ export function ReceivedWishes() {
       ) : (
         <ul className="cards">
           {got.map((w) => (
-            <li key={w.id} className="card card-received">
+            <WishCard key={w.id} wish={w} className="card-received">
               <WishBody wish={w} />
               {/* Side by side; on phones they stack, full width, in the same order. */}
               <PutBackButton wishId={w.id}>{deleteTextButton(w)}</PutBackButton>
               {question(w, "delete")}
-            </li>
+            </WishCard>
           ))}
         </ul>
       )}
@@ -576,6 +802,7 @@ export function EditWish({ id }: { id: string }) {
       <h1>{t.editWish}</h1>
       <WishForm
         initial={wish}
+        wish={wish}
         submitLabel={t.saveChanges}
         busyLabel={t.saving}
         submitIcon="save"

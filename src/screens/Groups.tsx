@@ -32,7 +32,7 @@ import {
 } from "../ui";
 import { Art } from "../art";
 import { Question } from "./Question";
-import { WishBody } from "./Wishes";
+import { WishBody, WishCard } from "./Wishes";
 import { tintOf } from "../palette";
 
 export function GroupList() {
@@ -412,19 +412,20 @@ export function PersonWishes({
             // Only sent to me because I promised it: the owner got it, or deleted it.
             if (w.deleted || w.received) {
               return (
-                <li key={w.id} className="card card-deleted">
+                <WishCard key={w.id} wish={w} className="card-deleted">
                   <WishBody wish={w} />
                   <LetGoButton wishId={w.id} title={w.title} ownerName={person.name} received={w.received} />
-                </li>
+                </WishCard>
               );
             }
             const taken = claimFor(s, w, meId);
             const giver = taken?.giver ?? null;
             const mine = giver?.id === meId;
             return (
-              <li
+              <WishCard
                 key={w.id}
-                className={`card${taken && !mine ? " card-taken" : ""}${mine ? " card-mine" : ""}`}
+                wish={w}
+                className={`${taken && !mine ? "card-taken" : ""}${mine ? "card-mine" : ""}`}
                 style={mine ? myColors : undefined}
               >
                 <WishBody wish={w} />
@@ -442,7 +443,7 @@ export function PersonWishes({
                     )}
                   </span>
                 )}
-              </li>
+              </WishCard>
             );
           })}
         </ul>

@@ -673,6 +673,192 @@ textarea.input-bare {
   text-underline-offset: 4px;
 }
 
+/*
+ * The photo from a wish's shop page (#14): it fills the card's left side from
+ * top to bottom, edge to edge, with a black line on its right. On phones it
+ * goes on top instead, a square, with the line under it. The photo fills its
+ * place, cropped at its edges if need be. Without a photo, a
+ * gift holds the place (on phones a lower band), so every wish card has the
+ * same shape.
+ */
+.card.card-with-photo {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+.card-photo {
+  flex: none;
+  position: relative;
+  width: 6.5rem;
+  background: var(--card);
+  border-right: var(--line);
+}
+/* No photo: the same place, pale, with a gift in the middle. */
+.card-photo-empty {
+  display: grid;
+  place-items: center;
+  background: var(--neutral-100);
+  color: var(--stone);
+}
+.card-photo-empty .icon {
+  width: 2rem;
+  height: 2rem;
+}
+/* On a grey dashed card the line beside the photo is dashed too (only that line: the card draws the rest). */
+.card-taken .card-photo,
+.card-deleted .card-photo,
+.card-received .card-photo {
+  border-right-style: dashed;
+}
+.card-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.1rem 1.2rem;
+}
+@media (max-width: 480px) {
+  .card.card-with-photo {
+    flex-direction: column;
+  }
+  /* Across the card and as tall as wide. */
+  .card-photo {
+    width: 100%;
+    aspect-ratio: 1;
+    border-right: 0;
+    border-bottom: var(--line);
+  }
+  .card-photo-empty {
+    aspect-ratio: auto;
+    height: 4.5rem;
+  }
+  .card-taken .card-photo,
+  .card-deleted .card-photo,
+  .card-received .card-photo {
+    border-bottom-style: dashed;
+  }
+}
+
+/*
+ * Edit wish's photo field (#14), drawn like a wish's card on a phone, on
+ * every screen: a white box with the field's black line, as wide as the
+ * other fields, the photo on top filling a 4:3 place (cropped at its edges
+ * if need be, at most 15rem tall), a black line under it, and where the
+ * photo came from below. Small
+ * icon buttons lie on the photo at its top right: upload and delete. A file
+ * dragged over it gets the gold focus ring.
+ */
+.photo-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.photo-input-drop {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+.photo-input-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  /* Lower on wider screens, where 4:3 of the whole field would be very tall. */
+  max-height: 15rem;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--line);
+  background: var(--card);
+  color: var(--stone);
+  cursor: pointer;
+}
+.photo-input-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* No photo yet: a lower grey place with a picture icon, clear of the button. */
+.photo-input-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: auto;
+  height: 10rem;
+  background: var(--neutral-100);
+}
+.photo-input-empty .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.photo-input-photo:disabled {
+  cursor: progress;
+}
+.photo-input-actions {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+}
+.photo-input-source {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  color: var(--stone);
+}
+/* Small buttons: still 44px to tap. */
+.btn.btn-sm {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.btn.btn-sm:hover {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.btn-sm:active {
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn.btn-sm.btn-danger-outline {
+  box-shadow: 2px 2px 0 var(--red-700);
+}
+.btn.btn-sm.btn-danger-outline:hover {
+  box-shadow: 3px 3px 0 var(--red-700);
+}
+.btn.btn-sm.btn-danger-outline:active {
+  box-shadow: 0 0 0 var(--red-700);
+}
+/* An icon alone: square. While uploading it keeps its colour and waits. */
+.btn.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+.btn.btn-icon[aria-busy='true'] {
+  background: var(--card);
+  border-color: var(--ink);
+  color: var(--ink);
+  cursor: progress;
+}
+@media (max-width: 480px) {
+  /* Small buttons keep their size, where every other button spans the width. */
+  .btn.btn-sm {
+    width: auto;
+    padding-block: 0;
+  }
+  .btn.btn-sm.btn-icon {
+    width: 44px;
+  }
+}
+
 .icon {
   width: 1.2em;
   height: 1.2em;
