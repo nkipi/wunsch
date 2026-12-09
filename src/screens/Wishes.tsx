@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
   addWish,
@@ -16,7 +16,7 @@ import {
   NotAPhoto,
   type Wish,
 } from "../store";
-import { BackLink, Confirm, Icon, Link, SaveButton, SaveError, go, goNow, useSave, useT } from "../ui";
+import { BackLink, Confirm, Done, Icon, Link, SaveButton, SaveError, go, goNow, useSave, useT } from "../ui";
 import { Art } from "../art";
 import { Question } from "./Question";
 
@@ -321,6 +321,7 @@ function WishForm({
   busyLabel,
   submitIcon,
   onSubmit,
+  onEdit,
 }: {
   initial?: WishFields;
   /** The saved wish, when editing: its photo field shows under the link field. (#14) */
@@ -331,6 +332,8 @@ function WishForm({
   submitIcon?: string;
   /** Saves the wish. The form stays filled in until this has worked. */
   onSubmit: (fields: WishFields) => Promise<unknown>;
+  /** Any field changed: Edit wish closes its "Saved" chip, like Profile. */
+  onEdit?: () => void;
 }) {
   const t = useT();
   const id = useId();
@@ -376,6 +379,7 @@ function WishForm({
           onChange={(e) => {
             setTitle(e.target.value);
             setErrors((x) => ({ ...x, title: false }));
+            onEdit?.();
           }}
         />
         {errors.title && (
@@ -400,6 +404,7 @@ function WishForm({
           onChange={(e) => {
             setDetails(e.target.value);
             setErrors((x) => ({ ...x, details: false }));
+            onEdit?.();
           }}
         />
         {errors.details && (
@@ -419,7 +424,10 @@ function WishForm({
           inputMode="url"
           placeholder={t.linkPlaceholder}
           value={link}
-          onChange={(e) => setLink(e.target.value)}
+          onChange={(e) => {
+            setLink(e.target.value);
+            onEdit?.();
+          }}
         />
       </div>
       {wish && <PhotoField wish={wish} linkChanged={link.trim() !== wish.link} />}
@@ -805,6 +813,15 @@ export function EditWish({ id }: { id: string }) {
   const s = useStore();
   // A received wish can't be edited; it has to go back on the list first.
   const wish = s.wishes.find((w) => w.id === id && w.ownerId === s.me && !w.received);
+  const [saved, setSaved] = useState(false);
+
+  // Bring the "Saved" chip into view: it appears under the button, often below
+  // the screen's edge on a phone. Gently, unless the person asked for less motion.
+  useEffect(() => {
+    if (!saved) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: still ? "auto" : "smooth" });
+  }, [saved]);
 
   if (!wish) {
     return (
@@ -825,11 +842,17 @@ export function EditWish({ id }: { id: string }) {
         submitLabel={t.saveChanges}
         busyLabel={t.saving}
         submitIcon="save"
+        // Stays on the page and says so, like Profile; the back link or the bottom bar leads on.
         onSubmit={async (fields) => {
           await updateWish(id, fields);
-          go("/wishes");
+          setSaved(true);
         }}
+        onEdit={() => setSaved(false)}
       />
+      {/* As wide as Save changes, the button that brings it. */}
+      <div className="saved-below done-block">
+        <Done text={saved ? t.saved : null} onClose={() => setSaved(false)} />
+      </div>
     </main>
   );
 }

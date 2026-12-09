@@ -1263,6 +1263,16 @@ h1 + .note,
 .saved-below .done-chip {
   margin-top: 1rem;
 }
+/* Under a full-width button (`btn-block`, Edit wish's Save changes) the chip
+   is full width too, on every screen, like it is under every button on phones. */
+.done-block .done-slot,
+.done-block .done-chip {
+  display: flex;
+}
+.done-block .done-chip {
+  width: 100%;
+  justify-content: space-between;
+}
 
 /* Profile → Your devices: one flat card per device (not pressable, so no
    shadow), the name and when it was last used, Sign out on the right. On

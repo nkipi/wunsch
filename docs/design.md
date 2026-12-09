@@ -292,6 +292,13 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   person changes what was saved. On phones it spans the full width, like the
   button above it. Green only ever means "that worked" (or, on a wish card,
   "you got it", #34). (`Done` in `src/ui.tsx`)
+- **Edit wish stays on the page after *Save changes*** and shows *Saved*
+  under the button, like *Your name* on Profile, as wide as the button
+  (full width, on every screen). The page then scrolls gently to the bottom,
+  so the chip is in view even when it lands below the screen's edge on a
+  phone (at once, without the glide, for people who ask for less motion).
+  It used to go back to *Wishes* without a word. The back link or the
+  bottom bar leads on.
 - Without internet, a banner says so. Opened offline, the app shows an
   illustration and "Wunsch will open as soon as you're back online" instead of an
   empty page.
