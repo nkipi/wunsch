@@ -309,7 +309,7 @@ function GroupTitle({ groupId, name }: { groupId: string; name: string }) {
         <button
           ref={pencil}
           type="button"
-          className="icon-btn icon-btn-sm"
+          className="icon-btn"
           aria-label={`${t.renameGroup}: ${name}`}
           title={t.renameGroup}
           onClick={open}

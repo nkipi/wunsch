@@ -183,7 +183,7 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           {canAskShop && (
             <button
               type="button"
-              className="btn btn-secondary btn-sm btn-icon"
+              className="icon-btn"
               aria-label={t.askShop}
               title={t.askShop}
               aria-busy={asking || undefined}
@@ -195,7 +195,7 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           )}
           <button
             type="button"
-            className="btn btn-secondary btn-sm btn-icon"
+            className="icon-btn"
             aria-label={photo.url ? t.changePhoto : t.uploadPhoto}
             title={photo.url ? t.changePhoto : t.uploadPhoto}
             aria-busy={uploading || undefined}
@@ -207,7 +207,7 @@ function PhotoField({ wish, linkChanged }: { wish: Wish; linkChanged: boolean })
           {photo.url && (
             <button
               type="button"
-              className="btn btn-danger-outline btn-sm btn-icon"
+              className="icon-btn icon-btn-danger"
               aria-label={t.deletePhoto}
               title={t.deletePhoto}
               aria-expanded={confirming}

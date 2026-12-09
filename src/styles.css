@@ -726,6 +726,19 @@ textarea.input-bare {
   min-width: 0;
   padding: 1.1rem 1.2rem;
 }
+/* A card ending in a status ("Paul is giving this"): the status sits in the
+   middle of the room under the words, as far from them as from the card's edge. */
+.card-with-photo .card-main:has(> .status:last-child) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 0;
+}
+.card-with-photo .card-main > .status:last-child {
+  margin-block: auto;
+  /* Less on top by the 0.2rem under the details, so both gaps look the same. */
+  padding-block: 0.9rem 1.1rem;
+}
 @media (max-width: 480px) {
   .card.card-with-photo {
     flex-direction: column;
@@ -817,50 +830,6 @@ textarea.input-bare {
   margin: 0;
   padding: 0.85rem 1rem;
   color: var(--stone);
-}
-/* Small buttons: still 44px to tap. */
-.btn.btn-sm {
-  min-height: 44px;
-  padding: 0 0.85rem;
-  gap: 0.4rem;
-  font-size: 0.95rem;
-  box-shadow: 2px 2px 0 var(--ink);
-}
-.btn.btn-sm:hover {
-  box-shadow: 3px 3px 0 var(--ink);
-}
-.btn.btn-sm:active {
-  box-shadow: 0 0 0 var(--ink);
-}
-.btn.btn-sm.btn-danger-outline {
-  box-shadow: 2px 2px 0 var(--red-700);
-}
-.btn.btn-sm.btn-danger-outline:hover {
-  box-shadow: 3px 3px 0 var(--red-700);
-}
-.btn.btn-sm.btn-danger-outline:active {
-  box-shadow: 0 0 0 var(--red-700);
-}
-/* An icon alone: square. While uploading it keeps its colour and waits. */
-.btn.btn-icon {
-  width: 44px;
-  padding: 0;
-}
-.btn.btn-icon[aria-busy='true'] {
-  background: var(--card);
-  border-color: var(--ink);
-  color: var(--ink);
-  cursor: progress;
-}
-@media (max-width: 480px) {
-  /* Small buttons keep their size, where every other button spans the width. */
-  .btn.btn-sm {
-    width: auto;
-    padding-block: 0;
-  }
-  .btn.btn-sm.btn-icon {
-    width: 44px;
-  }
 }
 
 .icon {
@@ -1514,39 +1483,36 @@ h1 + .note,
   flex: none;
 }
 .icon-btn {
+  flex: none;
   display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: var(--line);
   border-radius: var(--radius);
   background: var(--card);
   color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
   transition: transform 80ms, box-shadow 80ms;
 }
 .icon-btn .icon {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .icon-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 .icon-btn:active {
-  transform: translate(3px, 3px);
+  transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--ink);
 }
-/* Smaller, for next to a heading: still the 44px tap area. */
-.icon-btn-sm {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.icon-btn-sm .icon {
-  width: 20px;
-  height: 20px;
+/* Waiting (uploading, asking the shop): it keeps its look and doesn't move. */
+.icon-btn:disabled {
+  cursor: progress;
+  transform: none;
 }
 /*
  * Delete on a wish card: the same shape as edit, outlined in red like
@@ -1556,10 +1522,10 @@ h1 + .note,
 .icon-btn-danger {
   border-color: var(--red-700);
   color: var(--red-700);
-  box-shadow: 3px 3px 0 var(--red-700);
+  box-shadow: 2px 2px 0 var(--red-700);
 }
 .icon-btn-danger:hover {
-  box-shadow: 4px 4px 0 var(--red-700);
+  box-shadow: 3px 3px 0 var(--red-700);
 }
 .icon-btn-danger:active {
   box-shadow: 0 0 0 var(--red-700);
@@ -1568,10 +1534,10 @@ h1 + .note,
 .icon-btn-success {
   border-color: var(--green-700);
   color: var(--green-700);
-  box-shadow: 3px 3px 0 var(--green-700);
+  box-shadow: 2px 2px 0 var(--green-700);
 }
 .icon-btn-success:hover {
-  box-shadow: 4px 4px 0 var(--green-700);
+  box-shadow: 3px 3px 0 var(--green-700);
 }
 .icon-btn-success:active {
   box-shadow: 0 0 0 var(--green-700);
@@ -1579,7 +1545,7 @@ h1 + .note,
 /* While its question is open, the button stays pressed in, so it's clear which card is asking. */
 .icon-btn[aria-expanded='true'],
 .icon-btn[aria-expanded='true']:hover {
-  transform: translate(3px, 3px);
+  transform: translate(2px, 2px);
   box-shadow: none;
 }
 
@@ -1600,7 +1566,6 @@ h1 + .note,
   }
   .icon-actions {
     align-self: flex-end;
-    gap: 0.75rem;
   }
 }
 

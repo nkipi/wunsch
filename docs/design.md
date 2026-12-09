@@ -296,13 +296,16 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
 
 ### Smaller patterns
 
-- **Wish cards have three icon buttons**, all the same 52px outlined shape with
-  a hard shadow, in this order: *Gift received* (green gift), edit (black
+- **Wish cards have three icon buttons**, all the same 44px outlined square
+  with a 20px icon and a 2px hard shadow, in this order: *Gift received* (green gift), edit (black
   pencil), delete (red trash). Delete stays last. Each says its name in
   `aria-label` and `title`. While a button's question is open, it stays pressed
   in, so it's clear which card is asking. On wider screens they sit on the
   right of the card; **at 480px and narrower they move into a row under the
   wish, at the bottom right**, so the title keeps the full width. (#34)
+  **Every icon button in the app is this one size** (`.icon-btn`): the wish
+  card's, Edit wish's photo buttons and the pencil after a group's name, all
+  0.5rem apart. (#14)
 - **A received gift leaves the group's lists** and moves to a page of its own,
   *Received* (*Bekommen*, `/wishes/received`). On *Wishes*, under the list, a
   linked card like a group or person card opens it: the title *Received* and
@@ -331,7 +334,9 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   empty squares. On wider screens every wish card with this column is at
   least 168px tall, on the owner's list and on other people's alike, so a
   list lines up whatever each card holds; more words, or a shop link and a
-  button, make a card taller. The same card shows on the owner's list, on other people's
+  button, make a card taller. A status at the end of a card ("Paul is giving
+  this") sits in the middle of the room under the words, as far from them
+  as from the card's edge. The same card shows on the owner's list, on other people's
   lists, on received gifts and on grey dashed cards. Two earlier tries were
   dropped: a separate card under the details with the shop page's title and
   the shop's name (a card inside a card, repeating the wish's own title),
@@ -357,7 +362,8 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
     You can upload one." (or "… Your own stays."), or "Upload one, or a shop
     link brings one along." Without a photo the top is a lower grey place
     (160px) with a picture icon.
-  - **Small icon buttons on the photo, at its top right**, 44px square, in
+  - **Small icon buttons on the photo, at its top right**, the same 44px
+    icon buttons as on a wish card, in
     this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
     the two circling arrows), upload (*Upload photo*, or *Change photo* once
     there is one) and delete (outlined red trash, *Delete photo*). The names
