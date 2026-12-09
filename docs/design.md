@@ -382,7 +382,10 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   - **Small icon buttons on the right of that line**, under the photo, the
     same 44px icon buttons as on a wish card. The delete question and errors
     open under them, inside the same box, so they stay with the photo they
-    are about; below the whole box they looked like a separate thing. The
+    are about; below the whole box they looked like a separate thing. On
+    phones up to 480px the line gets the full width and the buttons go
+    under it, on the right: beside them a long line ("The shop didn't send
+    a photo. Your own stays.") broke after every word. The
     buttons sat in the photo's bottom right corner first, which put them far
     from that question. In this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
     the two circling arrows), upload (*Upload photo*, or *Change photo* once
