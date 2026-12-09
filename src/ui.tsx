@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useConvexConnectionState } from 'convex/react';
 import { dictionaries, type Dict } from './i18n';
 import { initials } from './palette';
@@ -25,6 +26,18 @@ export const useRoute = () => useContext(RouteCtx);
 
 export function go(path: string) {
   window.location.hash = path;
+  window.scrollTo(0, 0);
+}
+
+/**
+ * Like `go`, but shows the new page before this tap's handler returns. A page
+ * that focuses its field when it appears then gets the phone keyboard too:
+ * iOS only opens it for focus that happens during the tap itself. The browser's
+ * own `hashchange` follows a moment later and changes nothing. (#12)
+ */
+export function goNow(path: string) {
+  window.location.hash = path;
+  flushSync(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
   window.scrollTo(0, 0);
 }
 
@@ -346,6 +359,8 @@ const paths: Record<string, ReactNode> = {
   arrowLeft: <path d="M19 12H5M12 19l-7-7 7-7" />,
   arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
   chevron: <path d="M9 18l6-6-6-6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  chevronUp: <path d="m18 15-6-6-6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   link: (
     <>

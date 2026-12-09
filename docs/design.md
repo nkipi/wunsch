@@ -35,9 +35,11 @@ follow from that.
 
 ## Layout
 
-- **One 680px column** on every screen.
+- **One 680px column** on every screen, with **24px (1.5rem) on each side**,
+  phones included. It was 16px, which felt cramped on phones; the same 24px on
+  every width keeps the layout from jumping between sizes.
 - **The same space under every page title**: 1.5rem (24px, `--title-gap`)
-  before the content (*Wishes* and *New wish*, *Groups* and the create field, a
+  before the content (*Wishes* and its list, *Groups* and its list, a
   group's name and its first member). A short intro under the title belongs to
   it and stays close. This used to depend on the screen and its width (9 to
   25px). (#27)
@@ -50,7 +52,12 @@ follow from that.
   overflowing sideways.
 - **German words are never hyphenated.** Headings wrap in balanced lines; the
   welcome headline is sized so "Geschenkwünsche," fits on one line. Names and wish
-  titles never break.
+  titles never break, unless a single word is wider than its card (a pasted
+  link, or letters typed without spaces): then it wraps inside the card rather
+  than running out of it (`overflow-wrap: anywhere`).
+- **The wish name field wraps** onto more lines as it grows, like the details,
+  so a long name stays in view. It stays one line of text: Enter moves on and a
+  pasted line break becomes a space.
 - The **top bar** (logo and DE / EN) is only on the landing page, the name step
   and the join screen. Signed-in screens have the bottom navigation only, and the
   language switch is in Profile. (#18)
@@ -105,9 +112,10 @@ follow from that.
   link*, *Undo*), **filled red** `btn-danger`, **outlined red**
   `btn-danger-outline`, and **filled green** `btn-success`, only for saying yes
   to good news (*Yes, got it*). (#30, #34)
-- **Labels say what happens**, in one to three words: *Make my wish list*, *Add
+- **Labels say what happens**, in one to three words: *Make my wish list*, *Save
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
-  own. The one exception is *Undo* (*Rückgängig*) for taking back a promise:
+  own. Between the steps of a new wish, *Continue* says where it goes: *Continue
+  with details*, *Continue with link* (*Weiter mit Details*, *Weiter mit Link*). (#12) The one exception is *Undo* (*Rückgängig*) for taking back a promise:
   next to "You're giving this" it is clear, it is a word everyone knows, and
   the question it opens says what happens. We tried *I won't give this* (#30),
   but saying it as a negative made the question confusing ("Not give this?
@@ -119,13 +127,13 @@ follow from that.
 ### Icons on buttons
 
 - **Every action has an icon before its word**, and the word always stays.
-  The one exception is the forward arrow on *Make my wish list* and *Join
-  group*, which goes after. Icons come from Lucide and live in `paths` in
+  The one exception is the forward arrow on *Make my wish list*, *Join
+  group* and *Continue with …*, which goes after. Icons come from Lucide and live in `paths` in
   `src/ui.tsx`; their colour follows the text. (#41)
 - **One icon, one meaning**, and the *Yes, …* answer repeats the icon of the
   button that asked (`yesIcon` on `Confirm`):
-  - plus: add (*New wish*, *Add wish*, *Create group*)
-  - floppy disk: save (*Save*, *Save name*, *Save changes*). The issue argued
+  - plus: add (*New wish*, *New group*, *Create group*)
+  - floppy disk: save (*Save*, *Save name*, *Save changes*, *Save wish*). The issue argued
     for a tick, since many people over 50 never used a floppy disk; we chose
     the disk anyway.
   - trash: delete (*Delete*, *Delete wish*, *Reset all data*, *Yes, delete*,
@@ -159,11 +167,89 @@ follow from that.
 - **Long forms** (several fields on top of each other): **the main button on the
   left**, lined up with the fields, and any cancel or back after it. The eye moves
   down the left edge of the fields, so a button pushed to the right feels cut off
-  from the form. Today's longer form, adding or editing a wish, has one full-width
+  from the form. Today's longer form, editing a wish, has one full-width
   button under the fields.
-- **One field and its button** (adding a wish or a group, your name on Profile):
-  the button sits **right of the field**, on the same line (`.input-row`). On
-  phones up to 480px it goes under the field, full width, like every button.
+- **One field and its button** (your name on Profile): the button sits **right
+  of the field**, on the same line (`.input-row`). On phones up to 480px it goes
+  under the field, full width, like every button.
+- **A list's main action** (*+ New wish*, *+ New group*) sits on the same line as
+  the list's title, on the right, centred on it. On phones up to 480px it goes
+  under the title, full width. On an empty list it sits inside the empty state
+  instead (see below). (#12)
+
+### Adding a wish or a group: one question per page
+
+Both lists start from a button, and the button opens a page that asks **one
+question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
+
+- **The question is the page title and the field's label at once** (a
+  `<label>` inside the `<h1>`), so screen readers read them together.
+- **The field has no border or box**: large text, as wide as the column, with
+  only the placeholder (helper-text grey) until someone types.
+- **The field has focus, and the phone keyboard is open, as soon as the step
+  appears.** iOS only opens the keyboard for focus that happens during the tap
+  itself, so the *New …* buttons show the page within the tap (`goNow` in
+  `src/ui.tsx`), and steps change with `flushSync`. Nothing waits for a timer
+  or the server before focusing. Tapping anywhere on the empty page puts focus
+  back in the field.
+- **A yellow glow around the screen edge is the focus indicator** for this
+  borderless field, in place of the yellow ring other fields get. It is the same
+  yellow (`--gold`), always on (the field always has focus), never animated, and
+  a fixed layer that never moves the content or takes taps. It ends at the
+  bottom bar's top edge, so it frames the page on all four sides, including
+  where the page meets the bar, and never covers the bar. The bar's height is
+  measured, since it grows with the person's text size. Only these pages have
+  it.
+- The keyboard fits the field: *next* on the Enter key when there is a next
+  step, *done* on the last; the shop link gets the URL keyboard. Enter does what
+  the button does (Shift+Enter starts a new line in the details).
+- The button sits under the field, on the left; on phones full width. A back
+  link above returns to the previous step, or to the list from the first, and
+  keeps what was typed.
+- **New group** is one step: *What is the group called?* (*Wie heißt die
+  Gruppe?*), *e.g. Family*, and *Create group* opens the new group's page.
+- **New wish** is three steps: *What do you wish for?*, then *What should
+  others know about [Scarf]?* (required), then *Where can [Scarf] be bought?*,
+  which is optional and says "You can also save without a link." under the
+  field. German: *Was sollten andere über [Schal] wissen?*, *Wo gibt es
+  [Schal]?*
+- **Where you are sits on the back link's line, on the right, as three small
+  dots** and nothing else: light green (green 300) with a black outline up to
+  this step, like the *Saved* chip, and outlined grey after. Screen readers
+  hear *Step 2 of 3*. Nothing sits between the back link and the question. We
+  tried a "Step 2 of 3" line above the title, a bar of three outlined green
+  pills there, and dark green dots with *2 of 3* beside them; all felt like
+  too much. Never yellow, which is only for actions.
+- **Later steps name the wish inside the question, in a chip** of the person's
+  own avatar colour with a black outline, like *You're giving this*. A long name
+  wraps, each line keeping its chip edges. A name with a word over 20
+  characters (letters typed without spaces) may break anywhere, so it starts
+  right after the question's words instead of jumping to its own line;
+  ordinary names still only break between words. Unlike other titles, these
+  fill each line rather than balance the line lengths, which left the chip
+  lines well short of the column's edge. These titles get more room
+  between lines (line height 1.55, about 5px between chip lines; at 1.35 the
+  lines touched and looked like double borders).
+- **A name over 40 characters is cut short in the question**, at the last
+  space if there is one, with "…" and a small round chevron button at the end
+  of the chip (*Show the whole name* / *Show less*) that opens and closes the
+  rest. The button keeps focus, and the phone keyboard, in the field, and
+  always stays on a line with the name's last letter. Because a button can't
+  sit inside a `<label>`, these titles are plain headings and the field gets
+  the whole question, full name included, as its accessible name. Cards always
+  show the full name. We first showed the name as a small line of its own above the
+  title; with the step line over it, three lines stacked above the question and
+  it looked cluttered. One *Save wish* button
+  saves with or without a link; there is no skip button.
+- **The wish is saved when leaving step 2**, once name and details are there,
+  so closing the app on the link step loses nothing, and the list never shows
+  a wish without details. Step 3 only adds the link. That save runs while step
+  3 is already showing, the one place the screen moves on before the server
+  answers, because waiting would cost the keyboard. If it fails, step 3 says so
+  and *Save wish* tries again; going back and changing something updates the
+  same wish rather than adding a second one.
+- **Editing a wish keeps all three fields on one page**, and a group is still
+  renamed in place on its page (#27).
 
 ### Confirming
 
@@ -306,7 +392,7 @@ follow from that.
 ## Empty states
 
 - The **call to action sits inside the empty state**: no wishes shows the
-  *New wish* button there, no groups shows the create-group field there. Once
+  *New wish* button there, no groups the *New group* button. Once
   there is something in the list, the action moves back to the top.
 - Empty states use **small** drawings, so the button stays on screen without
   scrolling.
@@ -331,6 +417,4 @@ follow from that.
 
 ## Not decided yet
 
-- Adding a wish in steps: name in the list, then details, then the shop link.
-  (#12)
 - How people get their account back after losing their device. (#4)

@@ -23,9 +23,7 @@ const en = {
 
   // Wishes
   myWishes: 'Wishes',
-  wishPlaceholder: 'Enter a wish',
   wishMissing: 'Please enter a wish.',
-  addWish: 'Add wish',
   noWishes: 'Add the first thing you would love to receive.',
   secretNote: 'When someone gives you a gift from this list, you will not see it. The surprise stays safe.',
   edit: 'Edit',
@@ -56,6 +54,25 @@ const en = {
   linkLabel: 'Shop link (optional)',
   linkPlaceholder: 'Paste a shop link',
   saveChanges: 'Save changes',
+
+  // Adding a wish or a group, one question at a time (#12)
+  stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+  wishQuestion: 'What do you wish for?',
+  wishExample: 'e.g. a warm scarf',
+  continueDetails: 'Continue with details',
+  // The question names the wish (in a chip between the two parts), so people
+  // remember what they are describing.
+  detailsQuestion: ['What should others know about', '?'] as [string, string],
+  detailsExample: 'Colour, size or anything helpful',
+  continueLink: 'Continue with link',
+  linkQuestion: ['Where can', 'be bought?'] as [string, string],
+  linkNote: 'You can also save without a link.',
+  saveWish: 'Save wish',
+  showWholeName: 'Show the whole name',
+  showLess: 'Show less',
+  newGroup: 'New group',
+  groupQuestion: 'What is the group called?',
+  groupExample: 'e.g. Family',
 
   // Groups
   groupsTitle: 'Groups',
@@ -155,7 +172,6 @@ const en = {
 
   // While a save is running
   saving: 'Saving…',
-  adding: 'Adding…',
   creating: 'Creating…',
   oneMoment: 'One moment…',
   deleting: 'Deleting…',
@@ -191,9 +207,7 @@ const de: Dict = {
   navProfile: 'Profil',
 
   myWishes: 'Wünsche',
-  wishPlaceholder: 'Gib einen Wunsch ein',
   wishMissing: 'Bitte gib einen Wunsch ein.',
-  addWish: 'Wunsch hinzufügen',
   noWishes: 'Füge das Erste hinzu, worüber du dich freuen würdest.',
   secretNote: 'Wenn jemand dir etwas von dieser Liste schenkt, siehst du es nicht. Die Überraschung bleibt sicher.',
   edit: 'Bearbeiten',
@@ -223,6 +237,22 @@ const de: Dict = {
   linkLabel: 'Shop-Link (optional)',
   linkPlaceholder: 'Füge einen Shop-Link ein',
   saveChanges: 'Änderungen speichern',
+
+  stepOf: (n, total) => `Schritt ${n} von ${total}`,
+  wishQuestion: 'Was wünschst du dir?',
+  wishExample: 'z.\u00a0B. ein warmer Schal',
+  continueDetails: 'Weiter mit Details',
+  detailsQuestion: ['Was sollten andere über', 'wissen?'],
+  detailsExample: 'Farbe, Größe oder was sonst hilft',
+  continueLink: 'Weiter mit Link',
+  linkQuestion: ['Wo gibt es', '?'],
+  linkNote: 'Du kannst auch ohne Link speichern.',
+  saveWish: 'Wunsch speichern',
+  showWholeName: 'Ganzen Namen zeigen',
+  showLess: 'Weniger zeigen',
+  newGroup: 'Neue Gruppe',
+  groupQuestion: 'Wie heißt die Gruppe?',
+  groupExample: 'z.\u00a0B. Familie',
 
   groupsTitle: 'Gruppen',
   groupPlaceholder: 'Gib einen Gruppennamen ein',
@@ -316,7 +346,6 @@ const de: Dict = {
   noKeepAll: 'Nein, alles behalten',
 
   saving: 'Wird gespeichert…',
-  adding: 'Wird hinzugefügt…',
   creating: 'Wird erstellt…',
   oneMoment: 'Einen Moment…',
   deleting: 'Wird gelöscht…',

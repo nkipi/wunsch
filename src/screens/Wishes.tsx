@@ -1,6 +1,9 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   addWish,
+  me,
+  personColor,
   markReceived,
   putBackWish,
   removeWish,
@@ -9,8 +12,9 @@ import {
   wishesOf,
   type Wish,
 } from "../store";
-import { BackLink, Confirm, Icon, Link, SaveButton, SaveError, go, useSave, useT } from "../ui";
+import { BackLink, Confirm, Icon, Link, SaveButton, SaveError, go, goNow, useSave, useT } from "../ui";
 import { Art } from "../art";
+import { Question } from "./Question";
 
 export function safeHref(link: string): string | null {
   const v = link.trim();
@@ -46,6 +50,27 @@ export function WishBody({ wish }: { wish: Wish }) {
 }
 
 type WishFields = Pick<Wish, "title" | "details" | "link">;
+
+/**
+ * A word longer than this can't fit on a phone line in a question anyway, so
+ * the chip may break it anywhere and starts right after the words before it.
+ */
+const LONG_WORD = 20;
+const hasLongWord = (name: string) => name.split(/\s+/).some((w) => w.length > LONG_WORD);
+
+/** Names longer than this are cut short inside a question. */
+const SHORT_NAME = 40;
+
+/**
+ * The name cut to about 40 characters, at the last space if there is one not
+ * too far back, with "…"; null if it is short enough already.
+ */
+export function shortName(name: string): string | null {
+  if (name.length <= SHORT_NAME) return null;
+  const cut = name.slice(0, SHORT_NAME);
+  const space = cut.lastIndexOf(" ");
+  return `${(space >= SHORT_NAME / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
 
 /** Shared by "add a wish" and "edit wish": name and details are required, the link is optional. */
 function WishForm({
@@ -225,33 +250,32 @@ export function MyWishes() {
   const list = all.filter((w) => !w.received);
   const got = all.length - list.length;
   const { isAsking, toggle, question, deleteButton } = useWishQuestions();
+  // goNow: the first step's field gets focus, and the keyboard, during this tap. (#12)
+  const newWishButton = (
+    <button type="button" className="btn btn-primary" onClick={() => goNow("/wishes/new")}>
+      <Icon name="plus" /> {t.newWish}
+    </button>
+  );
 
   return (
     <main className="page">
-      <h1>{t.myWishes}</h1>
-
       {list.length === 0 ? (
-        // Empty: the call to action lives inside the empty state.
-        <div className="empty-state">
-          <Art name="gift" className="art art-sm" />
-          <p className="empty">{t.noWishes}</p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => go("/wishes/new")}
-          >
-            <Icon name="plus" /> {t.newWish}
-          </button>
-        </div>
+        <>
+          <h1>{t.myWishes}</h1>
+          {/* Empty: the call to action lives inside the empty state. */}
+          <div className="empty-state">
+            <Art name="gift" className="art art-sm" />
+            <p className="empty">{t.noWishes}</p>
+            {newWishButton}
+          </div>
+        </>
       ) : (
         <>
-          <button
-            type="button"
-            className="btn btn-primary page-action"
-            onClick={() => go("/wishes/new")}
-          >
-            <Icon name="plus" /> {t.newWish}
-          </button>
+          {/* The button sits beside the title; on phones under it, full width. (#12) */}
+          <div className="list-head">
+            <h1>{t.myWishes}</h1>
+            {newWishButton}
+          </div>
           <ul className="cards">
             {list.map((w) => (
               <li key={w.id} className="card">
@@ -360,22 +384,174 @@ function PutBackButton({ wishId, children }: { wishId: string; children: ReactNo
   );
 }
 
+/**
+ * Adding a wish, one question per step: name, details, shop link. (#12)
+ *
+ * The wish is saved on leaving step 2, once name and details are there, so
+ * closing the app on the link step loses nothing; step 3 only adds the link.
+ * That save runs while step 3 is already showing: moving on has to happen
+ * during the tap, or phones won't open the keyboard for the next field.
+ */
 export function NewWish() {
   const t = useT();
-  return (
-    <main className="page">
-      <BackLink to="/wishes" label={t.myWishes} />
-      <h1>{t.newWish}</h1>
-      <WishForm
-        submitLabel={t.addWish}
-        busyLabel={t.adding}
-        submitIcon="plus"
-        onSubmit={async (fields) => {
-          await addWish(fields);
-          go("/wishes");
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
+  const [link, setLink] = useState("");
+  const [missing, setMissing] = useState(false);
+  // The step 2 save failed (offline, say); "Save wish" tries again.
+  const [earlyFailed, setEarlyFailed] = useState(false);
+  const { busy, failed, save } = useSave();
+  // The wish once it exists, and the saves in flight, one after another.
+  const wishId = useRef<string | null>(null);
+  const writes = useRef<Promise<void>>(Promise.resolve());
+
+  const fields = () => ({ title: title.trim(), details: details.trim(), link: link.trim() });
+
+  /** Creates the wish the first time, updates it after that. */
+  function write(f: ReturnType<typeof fields>) {
+    const next = writes.current
+      .catch(() => {})
+      .then(async () => {
+        if (wishId.current) await updateWish(wishId.current, f);
+        else wishId.current = await addWish(f);
+      });
+    writes.current = next;
+    return next;
+  }
+
+  function show(n: 1 | 2 | 3) {
+    flushSync(() => {
+      setMissing(false);
+      setStep(n);
+    });
+  }
+
+  const of3 = (n: number) => t.stepOf(n, 3);
+
+  // The wish's name inside the question, in a chip of the person's own colour.
+  const s = useStore();
+  const myself = me(s);
+  // A long name is cut short, with a small button to show all of it. (#12)
+  const [nameOpen, setNameOpen] = useState(false);
+  const name = title.trim();
+  const short = shortName(name);
+  const named = ([before, after]: [string, string]) => ({
+    question: (
+      <>
+        {before}{" "}
+        <span
+          className={hasLongWord(name) ? "name-chip name-chip-long" : "name-chip"}
+          style={myself ? { background: personColor(myself) } : undefined}
+        >
+          {!short ? (
+            name
+          ) : (
+            <>
+              {(nameOpen ? name : short).slice(0, -1)}
+              {/* The last character and the button stay together, so the button never sits on a line alone. */}
+              <span className="nowrap">
+                {(nameOpen ? name : short).slice(-1)}
+                <button
+              type="button"
+              className="name-toggle"
+              aria-expanded={nameOpen}
+              aria-label={nameOpen ? t.showLess : t.showWholeName}
+              title={nameOpen ? t.showLess : t.showWholeName}
+              // Keep focus, and the phone keyboard, in the field.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setNameOpen((o) => !o)}
+            >
+                  <Icon name={nameOpen ? "chevronUp" : "chevronDown"} />
+                </button>
+              </span>
+            </>
+          )}
+        </span>
+        {after.startsWith("?") ? after : ` ${after}`}
+      </>
+    ),
+    questionText: `${before} ${name}${after.startsWith("?") ? after : ` ${after}`}`,
+  });
+
+  if (step === 1) {
+    return (
+      <Question
+        stepKey={1}
+        back={{ to: "/wishes", label: t.myWishes }}
+        progress={{ step: 1, total: 3, label: of3(1) }}
+        question={t.wishQuestion}
+        wrap
+        placeholder={t.wishExample}
+        enterKeyHint="next"
+        value={title}
+        onChange={(v) => {
+          setTitle(v);
+          setMissing(false);
+        }}
+        error={missing ? t.wishMissing : null}
+        button={t.continueDetails}
+        buttonIcon="arrowRight"
+        iconAfter
+        onSubmit={() => (title.trim() ? show(2) : setMissing(true))}
+      />
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <Question
+        stepKey={2}
+        back={{ onClick: () => show(1), label: t.back }}
+        progress={{ step: 2, total: 3, label: of3(2) }}
+        {...named(t.detailsQuestion)}
+        multiline
+        placeholder={t.detailsExample}
+        enterKeyHint="next"
+        value={details}
+        onChange={(v) => {
+          setDetails(v);
+          setMissing(false);
+        }}
+        error={missing ? t.detailsMissing : null}
+        button={t.continueLink}
+        buttonIcon="arrowRight"
+        iconAfter
+        onSubmit={() => {
+          if (!details.trim()) {
+            setMissing(true);
+            return;
+          }
+          setEarlyFailed(false);
+          write(fields()).catch(() => setEarlyFailed(true));
+          show(3);
         }}
       />
-    </main>
+    );
+  }
+
+  return (
+    <Question
+      stepKey={3}
+      back={{ onClick: () => show(2), label: t.back }}
+      progress={{ step: 3, total: 3, label: of3(3) }}
+      {...named(t.linkQuestion)}
+      inputMode="url"
+      placeholder={t.linkPlaceholder}
+      enterKeyHint="done"
+      value={link}
+      onChange={setLink}
+      note={t.linkNote}
+      button={t.saveWish}
+      buttonIcon="save"
+      busy={busy}
+      busyLabel={t.saving}
+      failed={(earlyFailed || failed) && !busy}
+      onSubmit={async () => {
+        setEarlyFailed(false);
+        if (await save(() => write(fields()))) go("/wishes");
+      }}
+    />
   );
 }
 
