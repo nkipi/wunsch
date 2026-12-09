@@ -3,13 +3,14 @@
  *
  *   npx convex run migrations:recolorAll
  *   npx convex run migrations:dropOrphanClaims
+ *   npx convex run migrations:fetchMissingPreviews
  *
  * They are internal, so the app can't call them.
  */
 import { internalMutation } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { GROUP_PALETTE, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
-import { deleteClaim } from './data';
+import { askShop, deleteClaim } from './data';
 
 /**
  * Moves everyone to the current palettes and removes clashes: afterwards no two
@@ -105,3 +106,23 @@ export const dropOrphanClaims = internalMutation({
 // `devicesFromTokens` moved each person's old shared token (`people.token`, from
 // before #31) into one "Devices from before" row in `devices`, as a hash. It ran
 // on production on 8 December 2026, and the field is gone since #39.
+
+/**
+ * Fetches link previews for wishes saved with a shop link before #14, and for
+ * any whose shop gave nothing last time. A second apart, so no shop gets a
+ * burst of requests. Safe to run more than once.
+ */
+export const fetchMissingPreviews = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    let scheduled = 0;
+    for await (const w of ctx.db.query('wishes')) {
+      if (!w.link || w.deletedAt !== undefined || w.photoId) continue;
+      const p = w.preview;
+      if (p && p.link === w.link && (p.title || p.imageId)) continue;
+      await askShop(ctx, w._id, w.link, scheduled * 1000);
+      scheduled++;
+    }
+    return { scheduled };
+  },
+});

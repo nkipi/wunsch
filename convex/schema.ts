@@ -56,6 +56,40 @@ export default defineSchema({
      * promised it, their promise stays, so they see the owner got it. (#34)
      */
     receivedAt: v.optional(v.number()),
+    /**
+     * What the shop link's page says about the product, fetched once when the
+     * link is saved (`preview.ts`), so lists never wait for the shop. (#14)
+     * Without a title or photo the link shows as plain text.
+     */
+    /**
+     * A photo the owner uploaded themselves, shown instead of the shop's. It
+     * stays when the link changes. (#14)
+     */
+    photoId: v.optional(v.id('_storage')),
+    /**
+     * The shop is being asked for its photo (`asking`, since the time it was
+     * asked), or it sent none the last time (`nothing`). Gone once it sent
+     * one, or the owner uploaded or deleted a photo. Shown to the owner in
+     * Edit wish. (#14)
+     */
+    shopPhoto: v.optional(
+      v.object({
+        state: v.union(v.literal('asking'), v.literal('nothing')),
+        since: v.number(),
+      }),
+    ),
+    preview: v.optional(
+      v.object({
+        /** The link this was fetched for, as typed. Any other link means it is out of date. */
+        link: v.string(),
+        title: v.optional(v.string()),
+        /** The shop's name, or the link's host. */
+        site: v.optional(v.string()),
+        /** The product photo, copied so the shop never sees who looks at a list. Gone if the owner deleted it. */
+        imageId: v.optional(v.id('_storage')),
+        fetchedAt: v.number(),
+      }),
+    ),
   }).index('by_owner', ['ownerId']),
 
   groups: defineTable({

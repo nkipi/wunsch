@@ -66,6 +66,15 @@ export function tintOf(color: string): string {
 }
 
 /**
+ * An even paler tint (step 50) of a person colour, for the empty photo place
+ * on a card filled with `tintOf` (#14). Older colours get a lighter mix.
+ */
+export function paleOf(color: string): string {
+  const i = hueOf(color);
+  return i >= 0 ? shade(PERSON_FAMILIES[i], 50) : `color-mix(in oklab, ${color} 15%, white)`;
+}
+
+/**
  * Picks one of the palette hues that is not in `taken`, and as far as possible from
  * the taken ones. Among equally good hues it prefers the ones used least in
  * `avoid`, then picks at random. Only when every hue is taken does it allow a

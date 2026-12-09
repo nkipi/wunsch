@@ -220,9 +220,6 @@ a {
   flex-direction: column;
   gap: 1.25rem;
 }
-.stack > .status-row {
-  margin-top: 0;
-}
 
 /* ---------- illustrations ---------- */
 
@@ -673,6 +670,169 @@ textarea.input-bare {
   text-underline-offset: 4px;
 }
 
+/*
+ * The photo from a wish's shop page (#14): it fills the card's left side from
+ * top to bottom, edge to edge, with a black line on its right. Below 640px
+ * (sm) it goes on top instead, with the line under it: 4:3 and at most 15rem
+ * tall, the same place on every wish card (yours and other people's, with a
+ * photo or without) and in Edit wish's photo field. The photo
+ * fills its place, cropped at its edges if need be. Without a photo, a gift
+ * holds the place, so every wish card has the same shape.
+ */
+.card.card-with-photo {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+.card-photo {
+  flex: none;
+  position: relative;
+  width: 6.5rem;
+  background: var(--card);
+  border-right: var(--line);
+}
+/* No photo: the same place, pale, with a gift in the middle. */
+.card-photo-empty {
+  display: grid;
+  place-items: center;
+  background: var(--neutral-100);
+  color: var(--stone);
+}
+.card-photo-empty .icon {
+  width: 2rem;
+  height: 2rem;
+}
+/* On a grey dashed card the line beside the photo is dashed too (only that line: the card draws the rest). */
+.card-taken .card-photo,
+.card-deleted .card-photo,
+.card-received .card-photo {
+  border-right-style: dashed;
+}
+.card-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.1rem 1.2rem;
+}
+@media (max-width: 639px) {
+  .card.card-with-photo {
+    flex-direction: column;
+  }
+  /* Across the card, the same shape as Edit wish's photo: 4:3, at most 15rem tall. */
+  .card-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 15rem;
+    border-right: 0;
+    border-bottom: var(--line);
+  }
+  .card-taken .card-photo,
+  .card-deleted .card-photo,
+  .card-received .card-photo {
+    border-bottom-style: dashed;
+  }
+}
+
+/*
+ * Edit wish's photo field (#14), drawn like a wish's card on a phone, on
+ * every screen: a white box with the field's black line, as wide as the
+ * other fields, the photo on top filling a 4:3 place (cropped at its edges
+ * if need be, at most 15rem tall), a black line under it, and where the
+ * photo came from below, with the small icon buttons on its right. The
+ * delete question and errors open in the same box, under that line. Without
+ * a photo, a grey place of the same size. A file dragged over it gets the
+ * gold focus ring.
+ */
+.photo-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.photo-input-drop {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+.photo-input-top {
+  border-bottom: var(--line);
+}
+.photo-input-photo {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  /* Lower on wider screens, where 4:3 of the whole field would be very tall. */
+  max-height: 15rem;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--stone);
+  cursor: pointer;
+}
+.photo-input-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* No photo yet: the same place, grey, with a picture icon. */
+.photo-input-empty {
+  display: grid;
+  place-items: center;
+  background: var(--neutral-100);
+}
+.photo-input-empty .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.photo-input-photo:disabled {
+  cursor: progress;
+}
+.photo-input-foot {
+  padding: 0.75rem 1rem;
+}
+.photo-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.photo-input-actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.photo-input-source {
+  min-width: 0;
+  margin: 0;
+  color: var(--stone);
+}
+.photo-input-foot .confirm {
+  margin-top: 0.75rem;
+}
+/* Phones up to 480px: three buttons beside the words squeeze them to a word a line, so the words get the full width and the buttons go under them, on the right. */
+@media (max-width: 480px) {
+  .photo-input-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .photo-input-actions {
+    align-self: flex-end;
+  }
+}
+
 .icon {
   width: 1.2em;
   height: 1.2em;
@@ -846,7 +1006,8 @@ textarea.input-bare {
 }
 
 .card-taken {
-  background: var(--neutral-100);
+  /* In the giver's pale colour when you can see who it is, else grey; dashed either way: no longer free. (#14) */
+  background: var(--giver-tint, var(--neutral-100));
   border-style: dashed;
 }
 .card-taken .card-title,
@@ -870,57 +1031,50 @@ textarea.input-bare {
 }
 .card-mine {
   /* Your own colour: pale tint for the card, full colour for the status. */
-  background: var(--me-tint, var(--green-100));
+  background: var(--giver-tint, var(--green-100));
+}
+/* On a card in a giver's colour, the empty photo place is an even paler shade of it. (#14) */
+.card-mine .card-photo-empty,
+.card-taken .card-photo-empty {
+  background: var(--giver-pale, var(--neutral-100));
 }
 
 .tag {
-  display: inline-block;
+  /* The small avatar's box (.avatar-sm), so "An [Du]" reads as a pair: 30px tall, at least as wide,
+     its text size, corners and centring. Longer words ("This device") just make it wider. */
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
   margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
+  padding: 0 0.25rem;
   border: var(--line);
   border-radius: 4px;
   background: var(--ink);
   color: var(--card);
-  font-size: 0.875rem; /* 14px: the smallest real text */
+  font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
   vertical-align: middle;
 }
 
-.status-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1rem;
-}
 .status {
-  display: inline-flex;
+  /* A line of its own, as wide as its words: after "Open shop link" on a wide card it stayed on the link's line. */
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
   font-weight: 600;
   color: var(--stone);
 }
-.status-row .status {
-  margin-top: 0;
+.status .tag {
+  /* The status's gap spaces it. */
+  margin-left: 0;
 }
-.status-mine {
-  color: var(--ink);
-  background: var(--me, var(--green));
-  border: var(--line);
-  border-radius: var(--radius);
-  /* As tall as the Undo button next to it; no shadow, so it can't pass for a button. */
-  min-height: var(--tap);
-  /* Same breathing room as a button when the text wraps onto two lines. */
-  padding: 0.6rem 0.9rem;
-  line-height: 1.25;
-}
-.status-label .icon {
-  vertical-align: -0.25em;
-  margin-right: 0.25em;
-}
-/* A save that worked (`Done`): a green chip shaped like "You're giving this",
-   as tall as a button but flat, so it can't pass for one, with an × to close it. */
+/* A save that worked (`Done`): a green chip as tall as a button but flat, so it
+   can't pass for one, with an × to close it. */
 .done-chip {
   /* Tick, first line of text and × all share one centre line: the 44px close
      button sets it, and the text gets the same room above its first line.
@@ -1150,6 +1304,8 @@ h1 + .note,
 }
 .device-title .tag {
   margin-left: 0;
+  /* A longer word than "You": room at its sides. */
+  padding-inline: 0.5rem;
 }
 .device-meta {
   color: var(--stone);
@@ -1313,10 +1469,28 @@ h1 + .note,
   }
 }
 
-.card-split {
+/*
+ * The last line of the owner's wish card: the shop link on the left, gift,
+ * edit and delete on the right, so the title and details keep the card's
+ * full width. Below 640px (sm) the buttons go into a row of their own under
+ * the link, on the right. (#34, #14)
+ */
+.wish-foot {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
+  margin-top: 0.5rem;
+}
+.wish-foot .icon-actions {
+  margin-left: auto;
+}
+@media (max-width: 639px) {
+  .wish-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 }
 .icon-actions {
   display: flex;
@@ -1324,39 +1498,36 @@ h1 + .note,
   flex: none;
 }
 .icon-btn {
+  flex: none;
   display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: var(--line);
   border-radius: var(--radius);
   background: var(--card);
   color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
   transition: transform 80ms, box-shadow 80ms;
 }
 .icon-btn .icon {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .icon-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 .icon-btn:active {
-  transform: translate(3px, 3px);
+  transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--ink);
 }
-/* Smaller, for next to a heading: still the 44px tap area. */
-.icon-btn-sm {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.icon-btn-sm .icon {
-  width: 20px;
-  height: 20px;
+/* Waiting (uploading, asking the shop): it keeps its look and doesn't move. */
+.icon-btn:disabled {
+  cursor: progress;
+  transform: none;
 }
 /*
  * Delete on a wish card: the same shape as edit, outlined in red like
@@ -1366,10 +1537,10 @@ h1 + .note,
 .icon-btn-danger {
   border-color: var(--red-700);
   color: var(--red-700);
-  box-shadow: 3px 3px 0 var(--red-700);
+  box-shadow: 2px 2px 0 var(--red-700);
 }
 .icon-btn-danger:hover {
-  box-shadow: 4px 4px 0 var(--red-700);
+  box-shadow: 3px 3px 0 var(--red-700);
 }
 .icon-btn-danger:active {
   box-shadow: 0 0 0 var(--red-700);
@@ -1378,10 +1549,10 @@ h1 + .note,
 .icon-btn-success {
   border-color: var(--green-700);
   color: var(--green-700);
-  box-shadow: 3px 3px 0 var(--green-700);
+  box-shadow: 2px 2px 0 var(--green-700);
 }
 .icon-btn-success:hover {
-  box-shadow: 4px 4px 0 var(--green-700);
+  box-shadow: 3px 3px 0 var(--green-700);
 }
 .icon-btn-success:active {
   box-shadow: 0 0 0 var(--green-700);
@@ -1389,7 +1560,7 @@ h1 + .note,
 /* While its question is open, the button stays pressed in, so it's clear which card is asking. */
 .icon-btn[aria-expanded='true'],
 .icon-btn[aria-expanded='true']:hover {
-  transform: translate(3px, 3px);
+  transform: translate(2px, 2px);
   box-shadow: none;
 }
 
@@ -1401,17 +1572,6 @@ h1 + .note,
 .card-received {
   background: var(--neutral-100);
   border-style: dashed;
-}
-@media (max-width: 480px) {
-  /* Three buttons would squeeze the title, so they move into a row under it, on the right. (#34) */
-  .card-split {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .icon-actions {
-    align-self: flex-end;
-    gap: 0.75rem;
-  }
 }
 
 /* Page shell: header + content fill at least the full screen height. */
@@ -1557,14 +1717,7 @@ h1 + .note,
     width: 100%;
     justify-content: space-between;
   }
-  /* Stacked full width like the buttons under it, so centred like them too. */
-  .status-row .status {
-    justify-content: center;
-    text-align: center;
-    text-wrap: balance;
-  }
   .row,
-  .status-row,
   .section .actions {
     flex-direction: column;
     align-items: stretch;
@@ -1586,9 +1739,6 @@ h1 + .note,
   }
   .card .confirm {
     padding: 0.75rem;
-  }
-  .status-mine {
-    padding-inline: 0.75rem;
   }
   .btn {
     padding-inline: 1rem;

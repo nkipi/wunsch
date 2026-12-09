@@ -116,7 +116,7 @@ follow from that.
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
   own. Between the steps of a new wish, *Continue* says where it goes: *Continue
   with details*, *Continue with link* (*Weiter mit Details*, *Weiter mit Link*). (#12) The one exception is *Undo* (*Rückgängig*) for taking back a promise:
-  next to "You're giving this" it is clear, it is a word everyone knows, and
+  under "Anna is giving this [You]" it is clear, it is a word everyone knows, and
   the question it opens says what happens. We tried *I won't give this* (#30),
   but saying it as a negative made the question confusing ("Not give this?
   Yes, I won't"). (#23)
@@ -221,7 +221,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   pills there, and dark green dots with *2 of 3* beside them; all felt like
   too much. Never yellow, which is only for actions.
 - **Later steps name the wish inside the question, in a chip** of the person's
-  own avatar colour with a black outline, like *You're giving this*. A long name
+  own avatar colour with a black outline, like the *Saved* chip. A long name
   wraps, each line keeping its chip edges. A name with a word over 20
   characters (letters typed without spaces) may break anywhere, so it starts
   right after the question's words instead of jumping to its own line;
@@ -259,7 +259,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   *Ja, löschen* / *Nein, behalten*. (#13)
 - Wishes are **deleted**, not "removed".
 - **Taking back a promise asks first**: *Undo* (a white button with a curved
-  arrow, as tall as the "You're giving this" label beside it) opens "Undo? Then someone else
+  arrow, under "Anna is giving this [You]") opens "Undo? Then someone else
   can give this.", answered *No, I'll give it* / *Yes, undo* (*Nein, ich
   schenke es* / *Ja, rückgängig*). The giver may have bought the gift already,
   and a freed wish can be promised by someone else. Questions are asked
@@ -280,9 +280,9 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   nothing typed is lost. (#2)
 - **A save that worked says so in a green chip**, in place next to or under
   its button (*Saved*, *New link made. The old one no longer works.*). It is
-  shaped like *You're giving this*: as tall as a button, black outline, no
+  as tall as a button, black outline, no
   shadow, so it can't pass for one. It is **green 300**, the step every chip
-  uses (*You're giving this* and the invite chip use 300 of their colour);
+  uses (the invite chip uses 300 of its colour);
   black text on it is 13.7:1. The tick stays in its own column on the left,
   so wrapped text never runs under it, and is about as tall as it is wide.
   Tick, first line and × share one centre line. The × (44px, just the icon,
@@ -296,13 +296,36 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
 
 ### Smaller patterns
 
-- **Wish cards have three icon buttons**, all the same 52px outlined shape with
-  a hard shadow, in this order: *Gift received* (green gift), edit (black
-  pencil), delete (red trash). Delete stays last. Each says its name in
-  `aria-label` and `title`. While a button's question is open, it stays pressed
-  in, so it's clear which card is asking. On wider screens they sit on the
-  right of the card; **at 480px and narrower they move into a row under the
-  wish, at the bottom right**, so the title keeps the full width. (#34)
+- **Wish cards have three icon buttons**, all the same 44px outlined square
+  with a 20px icon and a 2px hard shadow, in this order: *Gift received*
+  (green gift), edit (black pencil), delete (red trash). Delete stays last.
+  Each says its name in `aria-label` and `title`. While a button's question
+  is open, it stays pressed in, so it's clear which card is asking. **From
+  640px they share the last line with *Open shop link***, on the right
+  (the link is never longer than that line), so the title and details keep
+  the card's full width; **below 640px they sit in a row under the link, at
+  the right**. An earlier layout put them on the right at the top, beside
+  the title, which then had less room. They stay out of the photo: laid on it
+  (tried in #14) they read as part of the picture, not of the wish. (#34, #14)
+  **Every icon button in the app is this one size** (`.icon-btn`): the wish
+  card's, Edit wish's photo buttons and the pencil after a group's name, all
+  0.5rem apart. (#14)
+- **A promised wish is in its giver's colour** on someone's list: the pale
+  tint (step 100) of the giver's person colour fills the card, the one you
+  promise in your own colour with a solid line, one someone else promises in
+  theirs with a dashed line (no longer free), so you see at a glance who gives
+  what. Their title and details go stone grey. **Your own promise is said
+  like anyone else's**: your avatar, "Anna is giving this" (*Anna schenkt
+  das*) and the black *You* (*Du*) tag the group page puts after your name,
+  which everywhere is the small avatar's box (30px, its text size and
+  corners), so "An [Du]" reads as a pair,
+  with *Undo* under it, at the bottom of the card like *I'll give this*
+  (beside the words it made a crowded line). It was a chip in your colour with a tick, "You're
+  giving this" (*Das schenkst du*), which looked unlike everyone else's.
+  When you can't see who gives it
+  (*Taken*, *Vergeben*: the giver shares no group with you) the card stays
+  grey. Deleted and received wishes stay grey too. Before #14 every wish
+  someone else promised was grey. (#14)
 - **A received gift leaves the group's lists** and moves to a page of its own,
   *Received* (*Bekommen*, `/wishes/received`). On *Wishes*, under the list, a
   linked card like a group or person card opens it: the title *Received* and
@@ -318,6 +341,83 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   owner still never learns it was promised, and the rest of the group simply
   stops seeing it. Your own wish count on a group page leaves received gifts
   out, like everyone else's. (#34)
+- **Every wish card has a photo place.** On wider screens it is a column on
+  the card's left, from top to bottom, edge to edge, 104px wide, with a black
+  line on its right as a full separator from the words and buttons. Below
+  640px (sm) it goes on top instead, with the line under it: across the card,
+  **4:3 and at most 240px tall, the same place on every card** (the owner's
+  and other people's, with a photo or without) and in Edit wish's photo
+  field. A square was tried first and was too tall. The line is dashed
+  on grey dashed cards. The photo fills its place (cover), cropped at its
+  edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
+  under the words stays the one way to the shop. Without a photo (no link,
+  the shop refused, or the page is still being read) a grey gift holds the
+  same place (on a card in a giver's colour, the even paler step 50 of it), so a list keeps one shape; a lower band for an empty place was
+  tried and dropped, since cards then had two shapes. A card is as tall as what it holds, and the photo
+  column with it: a minimum height to line cards up was tried and dropped,
+  since long details make a card taller anyway and short cards were left
+  with empty room. The same card shows on the owner's list, on other people's
+  lists, on received gifts and on grey dashed cards. Two earlier tries were
+  dropped: a separate card under the details with the shop page's title and
+  the shop's name (a card inside a card, repeating the wish's own title),
+  and a framed square photo beside the words (a box inside the card,
+  unbalanced next to wishes without one). (#14)
+  - The server reads the page once, when the link is saved, and **copies the
+    photo into our own storage**, so the photo can't break or change and the
+    shop never sees who looks at a list. It is deleted with the wish, or when
+    the link changes. It prefers the product photo shops give search engines
+    (schema.org), then the Open Graph and Twitter photo.
+  - **Without a photo** (the shop refuses automated requests, as Amazon,
+    Thalia, Etsy, Galaxus and Uniqlo do, or the page is gone) the card shows
+    the grey gift. While the page is being read, a few seconds, there is no
+    photo yet; Edit wish says "Asking the shop…".
+  - **Edit wish has a photo field** under the link field, *Photo
+    (optional)* (*Foto (optional)*), drawn like a wish's card on a phone, on
+    every screen: a white box with the field's black line, as wide as the
+    other fields, the photo on top **filling a 4:3 place** (at most 240px
+    tall, so a wider, lower strip on larger screens; cropped at its edges if
+    need be), a black line under it, and below that a line saying where the
+    photo came from or what is going on: *From the shop link*, *Your own
+    photo*, "Uploading…", "Asking the shop…", "The shop didn't send a photo.
+    You can upload one." (or "… Your own stays."), or "Upload one, or a shop
+    link brings one along." Without a photo the top is a grey place of the
+    same size with a picture icon.
+  - **Small icon buttons on the right of that line**, under the photo, the
+    same 44px icon buttons as on a wish card. The delete question and errors
+    open under them, inside the same box, so they stay with the photo they
+    are about; below the whole box they looked like a separate thing. On
+    phones up to 480px the line gets the full width and the buttons go
+    under it, on the right: beside them a long line ("The shop didn't send
+    a photo. Your own stays.") broke after every word. The
+    buttons sat in the photo's bottom right corner first, which put them far
+    from that question. In this order: *Get photo from the shop link* (*Foto vom Shop-Link holen*,
+    the two circling arrows), upload (*Upload photo*, or *Change photo* once
+    there is one) and delete (outlined red trash, *Delete photo*). The names
+    are for screen readers and the tooltip. *Get photo* shows only when the
+    wish has a saved link and its photo is the owner's own or none (after a
+    delete, or when the shop sent nothing); it hides while the link field
+    holds another link, since it asks for the saved one. It waits while the
+    shop is being asked. A tap on the photo or a file dropped on the box
+    uploads too; a dragged file gets the gold focus ring. All three act at
+    once, apart from *Save changes*.
+  - **Uploading:** the browser makes the photo small first (at most 1200px,
+    a JPEG of about 150 KB, on white where it was see-through), so a 10 MB
+    phone photo uploads quickly. A file the browser can't open says "That
+    file can't be opened as a photo. Please choose a JPEG, PNG or similar."
+    The server only keeps JPEG, PNG, WebP, GIF or AVIF up to 5 MB.
+  - **The owner's own photo comes first.** It replaces the shop's photo,
+    which is deleted, and it stays when the link changes; the shop is then
+    not asked for a photo. *Delete photo* asks "Delete the photo? The shop
+    link stays." with *No, keep* / *Yes, delete*, and deletes both. The wish
+    then has none until the owner uploads one, gets the shop's or changes
+    the link.
+  - **Getting the shop's photo again** is the one way to ask the same shop
+    again: saving the wish doesn't, so a deleted photo never comes back by
+    surprise. The owner's own photo stays until the shop sends one; then the
+    shop's replaces it. A shop that hasn't answered after 45 seconds counts
+    as having sent nothing (a late answer is still taken). An upload or a
+    delete while the shop is being asked wins: the shop's answer is thrown
+    away.
 - **A name is renamed where it is shown.** The group name has a small outlined
   pencil after it (44px, labelled *Rename group*). It turns the heading into a
   large text field in the same place, with *Cancel* and *Save name* under it,

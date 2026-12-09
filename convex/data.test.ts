@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { api, internal } from './_generated/api';
 import { GROUP_PALETTE, PALETTE, hueOf } from '../src/palette';
 import schema from './schema';
 import { hashToken } from './data';
+import type { Id } from './_generated/dataModel';
 
 const modules = import.meta.glob('./**/*.ts');
 const tok = (n: string) => n.padEnd(40, 'x');
@@ -660,5 +661,236 @@ describe('colours', () => {
     const group = (await t.query(api.data.snapshot, { token: tok('anna') }))!.groups[0];
     expect(GROUP_PALETTE).toContain(group.color);
     expect(colors.map(hueOf)).not.toContain(hueOf(group.color));
+  });
+});
+
+describe('wish photos (#14)', () => {
+  // A saved link schedules the fetch. Fake timers keep it from running: it needs Node and the network.
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  // Moves the clock on without running anything scheduled, so a new ask gets a new time.
+  const later = () => vi.setSystemTime(Date.now() + 1000);
+
+  type T = Awaited<ReturnType<typeof setup>>['t'];
+  const fetches = (t: T) =>
+    t.run(async (ctx) =>
+      (await ctx.db.system.query('_scheduled_functions').collect())
+        .filter((f) => f.state.kind === 'pending' && f.name.includes('fetchPreview'))
+        .map((f) => f.args[0] as { wishId: string; link: string; since: number }),
+    );
+  const sinceOf = (t: T, wishId: Id<'wishes'>) =>
+    t.run(async (ctx) => (await ctx.db.get(wishId))!.shopPhoto?.since ?? -1);
+  /** The shop's answer to the latest ask. */
+  const answer = async (
+    t: T,
+    wishId: Id<'wishes'>,
+    link: string,
+    found: { title?: string; site?: string; imageId?: Id<'_storage'> } = {},
+  ) => t.mutation(internal.data.savePreview, { wishId, link, since: await sinceOf(t, wishId), ...found });
+  const photo = (t: T) => t.run((ctx) => ctx.storage.store(new Blob(['jpeg'], { type: 'image/jpeg' })));
+  const stored = (t: T, id: Id<'_storage'>) => t.run(async (ctx) => (await ctx.db.system.get(id)) !== null);
+  const wishIn = async (t: T, who: string, wishId: string) =>
+    (await t.query(api.data.snapshot, { token: tok(who) }))!.wishes.find((w) => w.id === wishId)!;
+  const photoIn = async (t: T, who: string, wishId: string) => (await wishIn(t, who, wishId)).photo;
+  const askingIn = async (t: T, who: string, wishId: string) => (await wishIn(t, who, wishId)).shopPhoto;
+  const edit = (t: T, id: Id<'wishes'>, link: string, details = '') =>
+    t.mutation(api.data.updateWish, { token: tok('anna'), id, title: 'Book', details, link });
+
+  test('saving a link asks the shop once; saving again does not', async () => {
+    const { t, wishId } = await setup();
+    expect(await fetches(t)).toEqual([]);
+    const id = await t.mutation(api.data.addWish, { token: tok('anna'), title: 'Scarf', details: 'Grey', link: 'shop.de/scarf' });
+    expect(await fetches(t)).toMatchObject([{ wishId: id, link: 'shop.de/scarf' }]);
+    // Only the owner sees that the shop is being asked.
+    expect(await askingIn(t, 'anna', id)).toBe('asking');
+    expect(await askingIn(t, 'ben', id)).toBeNull();
+
+    await t.mutation(api.data.updateWish, { token: tok('anna'), id, title: 'Scarf', details: 'Blue', link: 'shop.de/scarf' });
+    await edit(t, wishId, '');
+    expect(await fetches(t)).toHaveLength(1);
+  });
+
+  test('everyone sees the photo copied from the shop', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    await answer(t, wishId, 'shop.de/b', { title: 'The Book', site: 'Shop', imageId: await photo(t) });
+    for (const who of ['anna', 'ben']) {
+      const p = await photoIn(t, who, wishId);
+      expect(p).toMatchObject({ own: false });
+      expect(p!.url).toMatch(/^https?:\/\//);
+    }
+    expect(await askingIn(t, 'anna', wishId)).toBeNull();
+  });
+
+  test('a shop that sends nothing: no photo, the owner is told, and only asking again asks again', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    await answer(t, wishId, 'shop.de/b', { site: 'shop.de' });
+    expect(await photoIn(t, 'ben', wishId)).toBeNull();
+    expect(await askingIn(t, 'anna', wishId)).toBe('nothing');
+
+    await edit(t, wishId, 'shop.de/b', 'Any');
+    expect(await fetches(t)).toHaveLength(1);
+
+    await t.mutation(api.data.askShopAgain, { token: tok('ben'), id: wishId });
+    expect(await fetches(t)).toHaveLength(1);
+    later();
+    await t.mutation(api.data.askShopAgain, { token: tok('anna'), id: wishId });
+    expect(await fetches(t)).toHaveLength(2);
+    expect(await askingIn(t, 'anna', wishId)).toBe('asking');
+    // A second tap while it is asking doesn't ask twice.
+    await t.mutation(api.data.askShopAgain, { token: tok('anna'), id: wishId });
+    expect(await fetches(t)).toHaveLength(2);
+  });
+
+  test('a shop that never answers counts as nothing after a while', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    const since = await sinceOf(t, wishId);
+    await t.mutation(internal.data.stopAsking, { wishId, since: since - 1 });
+    expect(await askingIn(t, 'anna', wishId)).toBe('asking');
+    await t.mutation(internal.data.stopAsking, { wishId, since });
+    expect(await askingIn(t, 'anna', wishId)).toBe('nothing');
+
+    // The shop still answering late is welcome.
+    await answer(t, wishId, 'shop.de/b', { imageId: await photo(t) });
+    expect(await photoIn(t, 'ben', wishId)).toMatchObject({ own: false });
+  });
+
+  test('a new link drops the old photo; a late answer for the old link is thrown away', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/a');
+    const first = await photo(t);
+    await answer(t, wishId, 'shop.de/a', { title: 'A', imageId: first });
+    const askedForA = await sinceOf(t, wishId);
+
+    later();
+    await edit(t, wishId, 'shop.de/b');
+    expect(await photoIn(t, 'ben', wishId)).toBeNull();
+    expect(await stored(t, first)).toBe(false);
+    expect((await fetches(t)).map((s) => s.link)).toEqual(['shop.de/a', 'shop.de/b']);
+
+    const late = await photo(t);
+    await t.mutation(internal.data.savePreview, { wishId, link: 'shop.de/a', since: askedForA, imageId: late });
+    expect(await photoIn(t, 'ben', wishId)).toBeNull();
+    expect(await stored(t, late)).toBe(false);
+  });
+
+  test('only the owner can delete the photo; saving again does not bring it back', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    const imageId = await photo(t);
+    await answer(t, wishId, 'shop.de/b', { title: 'The Book', site: 'Shop', imageId });
+
+    await t.mutation(api.data.deleteWishPhoto, { token: tok('ben'), id: wishId });
+    expect(await stored(t, imageId)).toBe(true);
+
+    await t.mutation(api.data.deleteWishPhoto, { token: tok('anna'), id: wishId });
+    expect(await stored(t, imageId)).toBe(false);
+    expect(await photoIn(t, 'ben', wishId)).toBeNull();
+    expect(await askingIn(t, 'anna', wishId)).toBeNull();
+    await edit(t, wishId, 'shop.de/b', 'Any');
+    expect(await fetches(t)).toHaveLength(1);
+  });
+
+  test('a wish deleted for good takes its photo with it', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    const imageId = await photo(t);
+    await answer(t, wishId, 'shop.de/b', { title: 'The Book', imageId });
+
+    // Promised: it stays for the giver, photo and all, until they let it go.
+    await t.mutation(api.data.claim, { token: tok('ben'), wishId });
+    await t.mutation(api.data.removeWish, { token: tok('anna'), id: wishId });
+    expect(await photoIn(t, 'ben', wishId)).toMatchObject({ own: false });
+    await t.mutation(api.data.unclaim, { token: tok('ben'), wishId });
+    expect(await stored(t, imageId)).toBe(false);
+
+    const other = await t.mutation(api.data.addWish, { token: tok('anna'), title: 'Pen', details: '', link: 'shop.de/p' });
+    const pen = await photo(t);
+    await answer(t, other, 'shop.de/p', { title: 'Pen', imageId: pen });
+    await t.mutation(api.data.deleteAccount, { token: tok('anna') });
+    expect(await stored(t, pen)).toBe(false);
+  });
+
+  test("the owner's own photo replaces the shop's and stays when the link changes", async () => {
+    const { t, wishId } = await setup();
+    const id = wishId;
+    await edit(t, id, 'shop.de/b');
+    const shop = await photo(t);
+    await answer(t, id, 'shop.de/b', { title: 'The Book', imageId: shop });
+
+    // Ben can't put a photo on Anna's wish.
+    const bens = await photo(t);
+    await expect(t.mutation(api.data.setWishPhoto, { token: tok('ben'), id, storageId: bens })).rejects.toThrow();
+    expect(await photoIn(t, 'ben', id)).toMatchObject({ own: false });
+
+    const own = await photo(t);
+    await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id, storageId: own });
+    expect(await photoIn(t, 'ben', id)).toMatchObject({ own: true });
+    expect(await stored(t, shop)).toBe(false);
+
+    // A new link keeps it, and doesn't ask the shop: its photo would replace it.
+    await edit(t, id, 'shop.de/c');
+    expect(await photoIn(t, 'ben', id)).toMatchObject({ own: true });
+    expect((await fetches(t)).map((s) => s.link)).toEqual(['shop.de/b']);
+
+    // A second one replaces the first.
+    const second = await photo(t);
+    await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id, storageId: second });
+    expect(await stored(t, own)).toBe(false);
+
+    await t.mutation(api.data.deleteWishPhoto, { token: tok('anna'), id });
+    expect(await stored(t, second)).toBe(false);
+    expect(await photoIn(t, 'ben', id)).toBeNull();
+  });
+
+  test('asking the shop again replaces the own photo only once the shop sends one', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    await answer(t, wishId, 'shop.de/b', { imageId: await photo(t) });
+    const own = await photo(t);
+    await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id: wishId, storageId: own });
+
+    later();
+    await t.mutation(api.data.askShopAgain, { token: tok('anna'), id: wishId });
+    await answer(t, wishId, 'shop.de/b', { title: 'The Book' });
+    expect(await photoIn(t, 'ben', wishId)).toMatchObject({ own: true });
+    expect(await askingIn(t, 'anna', wishId)).toBe('nothing');
+
+    later();
+    await t.mutation(api.data.askShopAgain, { token: tok('anna'), id: wishId });
+    const shop = await photo(t);
+    await answer(t, wishId, 'shop.de/b', { imageId: shop });
+    expect(await photoIn(t, 'ben', wishId)).toMatchObject({ own: false });
+    expect(await stored(t, own)).toBe(false);
+  });
+
+  test('an answer that comes after the owner uploaded a photo is thrown away', async () => {
+    const { t, wishId } = await setup();
+    await edit(t, wishId, 'shop.de/b');
+    const asked = await sinceOf(t, wishId);
+    const own = await photo(t);
+    await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id: wishId, storageId: own });
+    const shop = await photo(t);
+    await t.mutation(internal.data.savePreview, { wishId, link: 'shop.de/b', since: asked, imageId: shop });
+    expect(await photoIn(t, 'ben', wishId)).toMatchObject({ own: true });
+    expect(await stored(t, shop)).toBe(false);
+  });
+
+  test('a file that is not a photo is refused and deleted', async () => {
+    const { t, wishId } = await setup();
+    const svg = await t.run((ctx) => ctx.storage.store(new Blob(['<svg/>'], { type: 'image/svg+xml' })));
+    expect(await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id: wishId, storageId: svg })).toBe(false);
+    expect(await stored(t, svg)).toBe(false);
+    expect(await photoIn(t, 'anna', wishId)).toBeNull();
+  });
+
+  test('deleting the account deletes own photos too', async () => {
+    const { t, wishId } = await setup();
+    const own = await photo(t);
+    await t.mutation(api.data.setWishPhoto, { token: tok('anna'), id: wishId, storageId: own });
+    await t.mutation(api.data.deleteAccount, { token: tok('anna') });
+    expect(await stored(t, own)).toBe(false);
   });
 });

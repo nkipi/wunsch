@@ -29,6 +29,17 @@ export type Wish = {
   title: string;
   details: string;
   link: string;
+  /**
+   * The wish's photo: the owner's own (`own`), or the one copied from the shop
+   * link's page on the server. Null if there is neither, or while the shop is
+   * still being asked. (#14)
+   */
+  photo: { url: string; own: boolean } | null;
+  /**
+   * Only for the owner: the shop is being asked for its photo, or it sent
+   * none the last time. Null otherwise. (#14)
+   */
+  shopPhoto: 'asking' | 'nothing' | null;
   createdAt: number;
   /**
    * The owner deleted it after I promised it. Only ever sent to the giver;
@@ -419,6 +430,65 @@ export async function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>):
 
 export async function updateWish(id: string, fields: Pick<Wish, 'title' | 'details' | 'link'>) {
   await convex.mutation(api.data.updateWish, { token: token(), id: id as Id<'wishes'>, ...fields });
+}
+
+/** Deletes the wish's photo, the owner's own or the shop's; the link stays. (#14) */
+export async function deleteWishPhoto(id: string) {
+  await convex.mutation(api.data.deleteWishPhoto, { token: token(), id: id as Id<'wishes'> });
+}
+
+/** Asks the shop link's page for its photo again; it replaces the wish's photo if the shop sends one. (#14) */
+export async function askShopAgain(id: string) {
+  await convex.mutation(api.data.askShopAgain, { token: token(), id: id as Id<'wishes'> });
+}
+
+/** The chosen file is not a photo the browser can open, or the server refused it. */
+export class NotAPhoto extends Error {}
+
+/** Longest side of an uploaded photo: plenty for a card, about 200 KB as a JPEG. */
+const PHOTO_MAX_SIDE = 1200;
+
+/**
+ * A phone photo of 10 MB, made small enough for a list: at most 1200px on its
+ * longest side, as a JPEG, on white where it was see-through. The browser
+ * turns the photo upright and opens HEIC where it can.
+ */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      throw new NotAPhoto();
+    }
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = canvas.getContext('2d');
+    if (!c) throw new Error('No canvas');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No JPEG'))), 'image/jpeg', 0.85),
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Uploads the owner's own photo for a wish; it replaces any photo it had. (#14) */
+export async function uploadWishPhoto(id: string, file: File) {
+  const photo = await shrinkPhoto(file);
+  const uploadUrl = await convex.mutation(api.data.photoUploadUrl, { token: token() });
+  const res = await fetch(uploadUrl, { method: 'POST', headers: { 'Content-Type': photo.type }, body: photo });
+  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+  const { storageId } = (await res.json()) as { storageId: Id<'_storage'> };
+  const saved = await convex.mutation(api.data.setWishPhoto, { token: token(), id: id as Id<'wishes'>, storageId });
+  if (!saved) throw new NotAPhoto();
 }
 
 export async function removeWish(id: string) {

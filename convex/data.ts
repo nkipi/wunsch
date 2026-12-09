@@ -8,7 +8,8 @@
  * wishes, so that information never leaves the server.
  */
 import { v } from 'convex/values';
-import { env, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { env, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { PALETTE, colorFor, groupShade, hueOf, isPersonColor, pickColor, pickGroupColor } from '../src/palette';
 
@@ -162,6 +163,13 @@ async function deleteClaimsOn(ctx: MutationCtx, wishId: Id<'wishes'>) {
   for (const c of rows) await ctx.db.delete(c._id);
 }
 
+/** Deletes a wish for good, with its photos: the owner's own and the copied shop photo. */
+async function deleteWish(ctx: MutationCtx, w: Doc<'wishes'>) {
+  if (w.photoId) await ctx.storage.delete(w.photoId);
+  if (w.preview?.imageId) await ctx.storage.delete(w.preview.imageId);
+  await ctx.db.delete(w._id);
+}
+
 /**
  * Deletes a promise. If its wish was already deleted by the owner and was only
  * kept for this giver, the wish goes for good too.
@@ -174,7 +182,7 @@ export async function deleteClaim(ctx: MutationCtx, c: Doc<'claims'>) {
     .query('claims')
     .withIndex('by_wish', (q) => q.eq('wishId', w._id))
     .first();
-  if (!another) await ctx.db.delete(w._id);
+  if (!another) await deleteWish(ctx, w);
 }
 
 /**
@@ -220,6 +228,21 @@ const publicPerson = (p: Doc<'people'>) => ({
   color: p.color,
   demo: p.demo,
 });
+
+/**
+ * The wish's photo: the owner's own if they uploaded one, else the one copied
+ * from the shop link's page; null when there is neither. (#14)
+ */
+async function photoOf(ctx: QueryCtx, w: Doc<'wishes'>) {
+  if (w.photoId) {
+    const url = await ctx.storage.getUrl(w.photoId);
+    if (url) return { url, own: true };
+  }
+  const p = w.preview;
+  if (!p?.imageId || p.link !== w.link) return null;
+  const url = await ctx.storage.getUrl(p.imageId);
+  return url ? { url, own: false } : null;
+}
 
 /**
  * Everything the caller may see: themselves, their groups, the people in
@@ -283,6 +306,9 @@ export const snapshot = query({
           title: w.title,
           details: w.details,
           link: w.link,
+          photo: await photoOf(ctx, w),
+          // Only the owner sees whether the shop is being asked. (#14)
+          shopPhoto: w.ownerId === me._id ? (w.shopPhoto?.state ?? null) : null,
           createdAt: w._creationTime,
           deleted,
           received,
@@ -503,7 +529,7 @@ export const deleteAccount = mutation({
       .withIndex('by_owner', (q) => q.eq('ownerId', me._id))
       .collect()) {
       await deleteClaimsOn(ctx, w._id);
-      await ctx.db.delete(w._id);
+      await deleteWish(ctx, w);
     }
     for (const c of await ctx.db
       .query('claims')
@@ -537,13 +563,46 @@ const cleanWish = (f: { title: string; details: string; link: string }) => ({
   link: clean(f.link, 2000),
 });
 
+/** How long the shop gets before Edit wish says it sent nothing: 3 redirects and a photo, 8 s each. */
+const ASK_SHOP_MS = 45_000;
+
+/**
+ * Asks the shop link's page for its photo, title and shop name in the
+ * background, after `delayMs`. Marks the wish as asking, and gives up after
+ * ASK_SHOP_MS, so Edit wish never waits forever. (#14)
+ */
+export async function askShop(ctx: MutationCtx, wishId: Id<'wishes'>, link: string, delayMs = 0) {
+  if (!link) {
+    await ctx.db.patch(wishId, { shopPhoto: undefined });
+    return;
+  }
+  const since = Date.now() + delayMs;
+  await ctx.db.patch(wishId, { shopPhoto: { state: 'asking', since } });
+  await ctx.scheduler.runAfter(delayMs, internal.preview.fetchPreview, { wishId, link, since });
+  await ctx.scheduler.runAfter(delayMs + ASK_SHOP_MS, internal.data.stopAsking, { wishId, since });
+}
+
+/** The shop never answered: Edit wish says it sent nothing. */
+export const stopAsking = internalMutation({
+  args: { wishId: v.id('wishes'), since: v.number() },
+  handler: async (ctx, { wishId, since }) => {
+    const w = await ctx.db.get(wishId);
+    if (w?.shopPhoto?.state === 'asking' && w.shopPhoto.since === since) {
+      await ctx.db.patch(wishId, { shopPhoto: { state: 'nothing', since } });
+    }
+    return null;
+  },
+});
+
 export const addWish = mutation({
   args: { token: v.string(), ...wishFields },
   handler: async (ctx, { token, ...fields }) => {
     const me = await requireMe(ctx, token);
     const f = cleanWish(fields);
     if (!f.title) throw new Error('Title missing');
-    return await ctx.db.insert('wishes', { ownerId: me._id, ...f });
+    const id = await ctx.db.insert('wishes', { ownerId: me._id, ...f });
+    await askShop(ctx, id, f.link);
+    return id;
   },
 });
 
@@ -555,7 +614,141 @@ export const updateWish = mutation({
     if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt !== undefined) return;
     const f = cleanWish(fields);
     if (!f.title) throw new Error('Title missing');
+    if (f.link !== w.link) {
+      // A new link gets a new preview; the old photo goes now.
+      if (w.preview?.imageId) await ctx.storage.delete(w.preview.imageId);
+      await ctx.db.patch(id, { ...f, preview: undefined, shopPhoto: undefined });
+      // The owner's own photo stays, and the shop's would only replace it.
+      if (!w.photoId) await askShop(ctx, id, f.link);
+      return;
+    }
+    // Saving again doesn't ask the shop again: *Get photo from the shop link* does.
     await ctx.db.patch(id, f);
+  },
+});
+
+/**
+ * Keeps what `preview.fetchPreview` found. The answer is out of date, and its
+ * photo thrown away, if the wish is gone, its link changed, or the owner
+ * uploaded or deleted a photo since the shop was asked (`since`). A photo
+ * replaces the owner's own: they asked for the shop's. Without one, the
+ * photo the wish has stays, and Edit wish says the shop sent nothing.
+ */
+export const savePreview = internalMutation({
+  args: {
+    wishId: v.id('wishes'),
+    link: v.string(),
+    since: v.number(),
+    title: v.optional(v.string()),
+    site: v.optional(v.string()),
+    imageId: v.optional(v.id('_storage')),
+  },
+  handler: async (ctx, { wishId, link, since, title, site, imageId }) => {
+    const w = await ctx.db.get(wishId);
+    if (!w || w.link !== link || w.shopPhoto?.since !== since) {
+      if (imageId) await ctx.storage.delete(imageId);
+      return null;
+    }
+    const fetchedAt = Date.now();
+    if (!imageId) {
+      const kept = w.preview?.link === link ? w.preview.imageId : undefined;
+      await ctx.db.patch(wishId, {
+        preview: { link, title, site, imageId: kept, fetchedAt },
+        shopPhoto: { state: 'nothing', since },
+      });
+      return null;
+    }
+    if (w.photoId) await ctx.storage.delete(w.photoId);
+    if (w.preview?.imageId && w.preview.imageId !== imageId) await ctx.storage.delete(w.preview.imageId);
+    await ctx.db.patch(wishId, {
+      photoId: undefined,
+      preview: { link, title, site, imageId, fetchedAt },
+      shopPhoto: undefined,
+    });
+    return null;
+  },
+});
+
+/**
+ * *Get photo from the shop link* in Edit wish: asks the shop again, for a
+ * wish whose photo is the owner's own, was deleted, or never came. The own
+ * photo stays until the shop sends one. (#14)
+ */
+export const askShopAgain = mutation({
+  args: { token: v.string(), id: v.id('wishes') },
+  handler: async (ctx, { token, id }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt !== undefined || !w.link) return;
+    if (w.shopPhoto?.state === 'asking') return;
+    await askShop(ctx, id, w.link);
+  },
+});
+
+/** Where the browser uploads a photo for `setWishPhoto`. Any signed-in person. (#14) */
+export const photoUploadUrl = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    await requireMe(ctx, token);
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+/** What an uploaded photo may be. The browser sends a JPEG of about 200 KB. */
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+const PHOTO_MAX_BYTES = 5_000_000;
+/** Only a file uploaded just now: an older one may be someone else's photo. */
+const PHOTO_MAX_AGE_MS = 60 * 60 * 1000;
+
+/**
+ * The owner's own photo for a wish, just uploaded. It replaces any earlier own
+ * photo and the shop's, which are deleted. False, and the file deleted, if it
+ * is not a photo. (#14)
+ */
+export const setWishPhoto = mutation({
+  args: { token: v.string(), id: v.id('wishes'), storageId: v.id('_storage') },
+  handler: async (ctx, { token, id, storageId }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    const file = await ctx.db.system.get('_storage', storageId);
+    if (!file || Date.now() - file._creationTime > PHOTO_MAX_AGE_MS) throw new Error('Photo missing');
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined || w.receivedAt !== undefined) {
+      throw new Error('Not your wish');
+    }
+    if (!PHOTO_TYPES.includes(file.contentType ?? '') || file.size > PHOTO_MAX_BYTES) {
+      // Returned, not thrown: throwing would undo the delete.
+      await ctx.storage.delete(storageId);
+      return false;
+    }
+    if (w.photoId && w.photoId !== storageId) await ctx.storage.delete(w.photoId);
+    if (w.preview?.imageId) await ctx.storage.delete(w.preview.imageId);
+    await ctx.db.patch(id, {
+      photoId: storageId,
+      preview: w.preview && { ...w.preview, imageId: undefined },
+      shopPhoto: undefined,
+    });
+    return true;
+  },
+});
+
+/**
+ * The owner deletes the wish's photo: their own, and the shop's (a wrong one,
+ * a shop logo, say). The wish shows none until they upload one, ask the shop
+ * again or change the link. (#14)
+ */
+export const deleteWishPhoto = mutation({
+  args: { token: v.string(), id: v.id('wishes') },
+  handler: async (ctx, { token, id }) => {
+    const me = await requireMe(ctx, token);
+    const w = await ctx.db.get(id);
+    if (!w || w.ownerId !== me._id || w.deletedAt !== undefined) return;
+    if (w.photoId) await ctx.storage.delete(w.photoId);
+    if (w.preview?.imageId) await ctx.storage.delete(w.preview.imageId);
+    await ctx.db.patch(id, {
+      photoId: undefined,
+      preview: w.preview && { ...w.preview, imageId: undefined },
+      shopPhoto: undefined,
+    });
   },
 });
 
@@ -578,7 +771,7 @@ export const removeWish = mutation({
       await ctx.db.patch(id, { deletedAt: Date.now() });
       return;
     }
-    await ctx.db.delete(id);
+    await deleteWish(ctx, w);
   },
 });
 
