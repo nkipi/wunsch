@@ -1722,6 +1722,14 @@ h1 + .note,
     flex-direction: column;
     align-items: stretch;
   }
+  /* Profile's language switch goes full width with the Save button above it; halves share it evenly. */
+  .lang-switch:not(.lang-switch-compact) {
+    display: flex;
+    width: 100%;
+  }
+  .lang-switch:not(.lang-switch-compact) button {
+    flex: 1;
+  }
 }
 
 /* Narrow phones: keep the logo and the DE / EN switch comfortably on one line. */

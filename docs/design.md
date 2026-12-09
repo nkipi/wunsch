@@ -66,6 +66,8 @@ follow from that.
   question inside a card, at 320px) wraps onto two balanced lines rather than
   running out of the button. This is set once in the base styles, so new buttons
   get it too. (#21)
+  Profile's *Deutsch / English* switch goes full width with them, each half
+  taking half the width; the compact DE / EN in the top bar does not.
 - **Narrower than 340px** (small phones, or large zoom), a person's card on the
   group page stacks: the avatar on top, the name and wish count under it, the
   arrow still on the right. A count never breaks between number and word
