@@ -55,8 +55,8 @@ Eleven hues: turquoise to rose, plus a soft apricot between the reserved red and
 yellow. Each looks clearly different from the status colours as they are used
 (gold buttons, green success, red errors); a test checks the distance.
 
-- A **person** is shown in step **300** (avatars, "You're giving this").
-  The card behind "You're giving this" uses the same hue at **100**.
+- A **person** is shown in step **300** (avatars). A wish they promised is
+  filled with the same hue at **100**, and its empty photo place at **50**.
 - A **group** is shown in step **50**: its card, and the whole page while you are in
   the group or looking at a member's wishes.
 - The **invite page** takes the group's 50 as its background, and the small chip at the

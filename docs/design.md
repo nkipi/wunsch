@@ -116,7 +116,7 @@ follow from that.
   wish*, *Save changes*, *Create group*, never *Continue*, *OK* or *Save* on its
   own. Between the steps of a new wish, *Continue* says where it goes: *Continue
   with details*, *Continue with link* (*Weiter mit Details*, *Weiter mit Link*). (#12) The one exception is *Undo* (*Rückgängig*) for taking back a promise:
-  next to "You're giving this" it is clear, it is a word everyone knows, and
+  next to "Anna is giving this [You]" it is clear, it is a word everyone knows, and
   the question it opens says what happens. We tried *I won't give this* (#30),
   but saying it as a negative made the question confusing ("Not give this?
   Yes, I won't"). (#23)
@@ -221,7 +221,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   pills there, and dark green dots with *2 of 3* beside them; all felt like
   too much. Never yellow, which is only for actions.
 - **Later steps name the wish inside the question, in a chip** of the person's
-  own avatar colour with a black outline, like *You're giving this*. A long name
+  own avatar colour with a black outline, like the *Saved* chip. A long name
   wraps, each line keeping its chip edges. A name with a word over 20
   characters (letters typed without spaces) may break anywhere, so it starts
   right after the question's words instead of jumping to its own line;
@@ -259,7 +259,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   *Ja, löschen* / *Nein, behalten*. (#13)
 - Wishes are **deleted**, not "removed".
 - **Taking back a promise asks first**: *Undo* (a white button with a curved
-  arrow, as tall as the "You're giving this" label beside it) opens "Undo? Then someone else
+  arrow, beside "Anna is giving this [You]") opens "Undo? Then someone else
   can give this.", answered *No, I'll give it* / *Yes, undo* (*Nein, ich
   schenke es* / *Ja, rückgängig*). The giver may have bought the gift already,
   and a freed wish can be promised by someone else. Questions are asked
@@ -280,9 +280,9 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   nothing typed is lost. (#2)
 - **A save that worked says so in a green chip**, in place next to or under
   its button (*Saved*, *New link made. The old one no longer works.*). It is
-  shaped like *You're giving this*: as tall as a button, black outline, no
+  as tall as a button, black outline, no
   shadow, so it can't pass for one. It is **green 300**, the step every chip
-  uses (*You're giving this* and the invite chip use 300 of their colour);
+  uses (the invite chip uses 300 of its colour);
   black text on it is 13.7:1. The tick stays in its own column on the left,
   so wrapped text never runs under it, and is about as tall as it is wide.
   Tick, first line and × share one centre line. The × (44px, just the icon,
@@ -314,7 +314,12 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   tint (step 100) of the giver's person colour fills the card, the one you
   promise in your own colour with a solid line, one someone else promises in
   theirs with a dashed line (no longer free), so you see at a glance who gives
-  what. Their title and details go stone grey. When you can't see who gives it
+  what. Their title and details go stone grey. **Your own promise is said
+  like anyone else's**: your avatar, "Anna is giving this" (*Anna schenkt
+  das*) and the black *You* (*Du*) tag the group page puts after your name,
+  with *Undo* beside it. It was a chip in your colour with a tick, "You're
+  giving this" (*Das schenkst du*), which looked unlike everyone else's.
+  When you can't see who gives it
   (*Taken*, *Vergeben*: the giver shares no group with you) the card stays
   grey. Deleted and received wishes stay grey too. Before #14 every wish
   someone else promised was grey. (#14)

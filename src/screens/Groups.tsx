@@ -435,7 +435,7 @@ export function PersonWishes({
               >
                 <WishBody wish={w} />
                 {!taken && <ClaimButton wishId={w.id} />}
-                {mine && <UnclaimButton wishId={w.id} />}
+                {mine && <UnclaimButton wishId={w.id} me={giver} />}
                 {taken && !mine && (
                   <span className="status">
                     {giver ? (
@@ -474,22 +474,20 @@ function ClaimButton({ wishId }: { wishId: string }) {
 }
 
 /**
- * "You're giving this", with "Undo" to take the promise back.
+ * "Anna is giving this [You]", said like anyone else's promise, with "Undo"
+ * to take it back. (#14)
  * It asks first: the giver may have bought the gift already, and once the
  * wish is free someone else could buy it too. (#23)
  */
-function UnclaimButton({ wishId }: { wishId: string }) {
+function UnclaimButton({ wishId, me }: { wishId: string; me: Person }) {
   const t = useT();
   const [asking, setAsking] = useState(false);
   const { busy, failed, save, clearFailed } = useSave();
   return (
     <>
       <div className="status-row">
-        <span className="status status-mine">
-          {/* One piece, so when it wraps the tick stays with the first word. */}
-          <span className="status-label">
-            <Icon name="check" /> {t.youGive}
-          </span>
+        <span className="status">
+          <Avatar person={me} size="sm" /> {t.otherGives(me.name)} <span className="tag">{t.you}</span>
         </span>
         {!asking && (
           <button

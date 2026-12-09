@@ -1064,20 +1064,8 @@ textarea.input-bare {
 .status-row .status {
   margin-top: 0;
 }
-.status-mine {
-  color: var(--ink);
-  background: var(--giver, var(--green));
-  border: var(--line);
-  border-radius: var(--radius);
-  /* As tall as the Undo button next to it; no shadow, so it can't pass for a button. */
-  min-height: var(--tap);
-  /* Same breathing room as a button when the text wraps onto two lines. */
-  padding: 0.6rem 0.9rem;
-  line-height: 1.25;
-}
-.status-label .icon {
-  vertical-align: -0.25em;
-  margin-right: 0.25em;
+.status .tag {
+  margin-left: 0;
 }
 /* A save that worked (`Done`): a green chip shaped like "You're giving this",
    as tall as a button but flat, so it can't pass for one, with an × to close it. */
@@ -1750,9 +1738,6 @@ h1 + .note,
   }
   .card .confirm {
     padding: 0.75rem;
-  }
-  .status-mine {
-    padding-inline: 0.75rem;
   }
   .btn {
     padding-inline: 1rem;
