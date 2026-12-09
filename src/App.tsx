@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { joinGroup, signInWithLinkCode, signInWithToken, useInvite, useStore } from './store';
 import { Icon, LangSwitch, Link, Logo, OfflineBanner, RouteProvider, SaveError, go, useOffline, useT } from './ui';
 import { NameStep, Welcome } from './screens/Start';
 import { EditWish, MyWishes, NewWish, ReceivedWishes } from './screens/Wishes';
-import { GroupDetail, GroupList, PersonWishes } from './screens/Groups';
+import { GroupDetail, GroupList, NewGroup, PersonWishes } from './screens/Groups';
 import { Profile } from './screens/Profile';
 import { Art } from './art';
 
@@ -44,13 +44,29 @@ function JoinExisting({ code }: { code: string }) {
 
 function Nav({ active }: { active: string }) {
   const t = useT();
+  const bar = useRef<HTMLElement>(null);
+  // The bar's real height, which grows with the person's text size, for things
+  // that have to stop at its top edge (the screen-edge glow, #12).
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const measure = () => root.setProperty('--tabbar-h', `${el.offsetHeight}px`);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      root.removeProperty('--tabbar-h');
+    };
+  }, []);
   const items = [
     { key: 'wishes', icon: 'gift', label: t.navWishes },
     { key: 'groups', icon: 'users', label: t.navGroups },
     { key: 'profile', icon: 'user', label: t.navProfile },
   ];
   return (
-    <nav className="tabbar" aria-label="Main">
+    <nav ref={bar} className="tabbar" aria-label="Main">
       {items.map((i) => (
         <Link key={i.key} to={`/${i.key}`} className="tab">
           <span aria-current={active === i.key ? 'page' : undefined} className="tab-inner">
@@ -132,6 +148,8 @@ export default function App() {
   } else if (section === 'groups') {
     if (a && b === 'people' && c) {
       screen = c === s.me ? <Redirect to="/wishes" /> : <PersonWishes groupId={a} personId={c} />;
+    } else if (a === 'new') {
+      screen = <NewGroup />;
     } else screen = a ? <GroupDetail key={a} id={a} /> : <GroupList />;
   } else if (section === 'profile') {
     screen = <Profile key={s.me} />;

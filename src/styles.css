@@ -65,10 +65,15 @@ h2,
   overflow-wrap: break-word;
   text-wrap: balance;
 }
-/* Names and wish titles never get hyphens; they only break if one word is wider than the card. */
+/* Names, wish titles and details never get hyphens; they only break if one
+   word is wider than the card. `anywhere`, not `break-word`: on phones the
+   wish card sizes its text to fit, and only `anywhere` lets that size shrink
+   below the longest word, so the word wraps instead of running out. */
 .card-title,
-.section-title {
-  overflow-wrap: break-word;
+.card-text,
+.section-title,
+.name-chip {
+  overflow-wrap: anywhere;
 }
 /*
  * Headings are only moderately bigger than the 16px text: older people often
@@ -168,7 +173,8 @@ a {
 .page {
   max-width: 680px;
   margin: 0 auto;
-  padding: 1.75rem 1rem 3rem;
+  /* 24px at the sides on every width (1.5rem, so it grows with the text size). */
+  padding: 1.75rem 1.5rem 3rem;
 }
 
 .hero {
@@ -462,27 +468,17 @@ select.input {
   margin: 0.5rem 0 0;
 }
 
-.inline-add {
-  margin: 0 0 1.75rem;
-  padding: 1rem;
-  background: var(--card);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-/* A field with its button beside it (adding a wish or group, your name on
-   Profile); on phones the button goes under the field, full width. */
-.inline-add-row,
+/* A field with its button beside it (your name on Profile); on phones the
+   button goes under the field, full width. */
 .input-row {
   display: flex;
   gap: 0.75rem;
 }
-.inline-add-row .input,
 .input-row .input {
   flex: 1;
   min-width: 0;
 }
 @media (max-width: 480px) {
-  .inline-add-row,
   .input-row {
     flex-direction: column;
   }
@@ -498,6 +494,171 @@ select.input {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* The back link on a later step goes to the step before: a button that looks like the link. */
+.back-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- one question per page: adding a wish or a group (#12) ---------- */
+
+/* Fills the screen above the bottom bar, so a tap anywhere can put focus back in the field. */
+.question-page {
+  min-height: calc(100vh - 120px);
+  min-height: calc(100dvh - 120px);
+}
+/* The back link and, on the right of the same line, where this step is. */
+.question-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.question-top .back {
+  margin-bottom: 0;
+}
+/* Quiet on purpose: just dots, filled up to this step. Light green (300) with
+   a black outline, like the *Saved* chip, so the pale fill still stands out on
+   the page; the steps still ahead are outlined grey. Never yellow, which is
+   only for actions. */
+.step-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+.step-dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--stone);
+  border-radius: 50%;
+}
+.step-dot-done {
+  background: var(--green-300);
+  border-color: var(--ink);
+}
+.question-form h1 label {
+  cursor: text;
+}
+/* Room between lines, so a name chip that wraps leaves a clear gap (about
+   5px) to the chip line above instead of doubling its border. An inline chip
+   can't take a vertical margin; the line height is what spaces it. */
+.question-form h1 {
+  line-height: 1.55;
+  /* Fill each line instead of balancing them like other titles: balanced
+     lines stop short, and the name chip then ends far from the column's edge.
+     `pretty` still avoids one short word alone on the last line. */
+  text-wrap: pretty;
+}
+/* The wish's name inside the question, in the person's avatar colour, outlined
+   like the other chips (*You're giving this*). A long name wraps, and every
+   line keeps its own chip edges. */
+.name-chip {
+  padding: 0 0.3em;
+  background: var(--green-300);
+  border: var(--line);
+  border-radius: var(--radius);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Shows or hides the rest of a long name: a small chevron at the end of the
+   chip, with a 44px tap area around it that doesn't push the lines apart. */
+.name-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Buttons don't take the heading's size on their own. */
+  font: inherit;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.25em;
+  padding: 0;
+  /* Centred on the chip line: measured, not guessed (Chromium and WebKit). */
+  vertical-align: 0.06em;
+  color: var(--ink);
+  background: var(--card);
+  border: var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A name with a word too long for any line (letters typed without spaces):
+   break it anywhere, so it starts on the same line as the words before it
+   instead of jumping to a line of its own. Names of ordinary words still only
+   break between words. */
+.name-chip-long {
+  word-break: break-all;
+}
+.name-chip .nowrap {
+  white-space: nowrap;
+}
+.name-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.name-toggle .icon {
+  width: 0.6em;
+  height: 0.6em;
+  stroke-width: 3;
+}
+/* No border or box: large text, as wide as the column, only the placeholder until typing. */
+.input-bare {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin: 0;
+  padding: 0.5rem 0;
+  font: 500 clamp(1.35rem, 5.5vw, 1.6rem) / 1.35 var(--font);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+}
+/* Grows with the text (its height is set as you type, in Question). */
+textarea.input-bare {
+  overflow: hidden;
+}
+.input-bare::placeholder {
+  color: var(--stone);
+  opacity: 1;
+}
+/* The focus indicator for the borderless field: the yellow fields get on focus,
+   around the screen edge instead. Always on, never animated. It ends at the
+   bottom bar's top edge, so it frames the page on all four sides and never
+   covers the bar (--tabbar-h is measured in Nav). */
+.edge-glow {
+  position: fixed;
+  inset: 0;
+  bottom: var(--tabbar-h, 0px);
+  z-index: 9;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 4px var(--gold),
+    inset 0 0 20px 4px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.question-note {
+  margin: 0.5rem 0 0;
+  color: var(--stone);
+}
+.question-form .error {
+  margin-top: 0.5rem;
+}
+.question-form > .btn {
+  margin-top: 1.5rem;
 }
 
 .text-link {
@@ -1127,9 +1288,29 @@ h1 + .note,
 
 /* ---------- wish cards with icon actions on the right ---------- */
 
-/* Main action under a page title (e.g. "+ New wish"). */
-.page-action {
-  margin: 0 0 1.75rem;
+/* A list's title with its main action (*+ New wish*) on the same line, centred
+   on the title; on phones the button goes under it, full width. (#12) */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: var(--title-gap);
+}
+.list-head h1 {
+  margin: 0;
+  min-width: 0;
+}
+.list-head .btn {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .list-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--title-gap);
+    margin-bottom: 1.75rem;
+  }
 }
 
 .card-split {
@@ -1266,12 +1447,6 @@ h1 + .note,
 /* Call to action inside an empty state */
 .empty-state .empty {
   margin-bottom: 1.25rem;
-}
-.empty-state .inline-add {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  text-align: left;
 }
 
 .segmented button[aria-checked='true']:hover {

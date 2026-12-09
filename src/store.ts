@@ -412,8 +412,9 @@ export async function signInWithToken(t: string): Promise<boolean> {
   return true;
 }
 
-export async function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>) {
-  await convex.mutation(api.data.addWish, { token: token(), ...fields });
+/** Returns the new wish's id. */
+export async function addWish(fields: Pick<Wish, 'title' | 'details' | 'link'>): Promise<string> {
+  return await convex.mutation(api.data.addWish, { token: token(), ...fields });
 }
 
 export async function updateWish(id: string, fields: Pick<Wish, 'title' | 'details' | 'link'>) {

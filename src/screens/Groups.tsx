@@ -24,13 +24,14 @@ import {
   SaveButton,
   SaveError,
   go,
+  goNow,
   selectText,
   usePageColor,
   useSave,
   useT,
 } from "../ui";
 import { Art } from "../art";
-import { InlineAdd } from "./InlineAdd";
+import { Question } from "./Question";
 import { WishBody } from "./Wishes";
 import { tintOf } from "../palette";
 
@@ -38,33 +39,32 @@ export function GroupList() {
   const t = useT();
   const s = useStore();
   const groups = groupsOf(s, s.me!);
-  const createForm = (
-    <InlineAdd
-      label={t.groupPlaceholder}
-      placeholder={t.groupPlaceholder}
-      button={t.createGroup}
-      busyButton={t.creating}
-      missing={t.groupMissing}
-      onAdd={async (name) => {
-        const id = await createGroup(name);
-        if (id) go(`/groups/${id}`);
-      }}
-    />
+  // goNow: the name field gets focus, and the keyboard, during this tap. (#12)
+  const newGroupButton = (
+    <button type="button" className="btn btn-primary" onClick={() => goNow("/groups/new")}>
+      <Icon name="plus" /> {t.newGroup}
+    </button>
   );
 
   return (
     <main className="page">
-      <h1>{t.groupsTitle}</h1>
       {groups.length === 0 ? (
-        // Empty: the create form lives inside the empty state.
-        <div className="empty-state">
-          <Art name="group" className="art art-sm" />
-          <p className="empty">{t.noGroups}</p>
-          {createForm}
-        </div>
+        <>
+          <h1>{t.groupsTitle}</h1>
+          {/* Empty: the call to action lives inside the empty state. */}
+          <div className="empty-state">
+            <Art name="group" className="art art-sm" />
+            <p className="empty">{t.noGroups}</p>
+            {newGroupButton}
+          </div>
+        </>
       ) : (
         <>
-          {createForm}
+          {/* The button sits beside the title; on phones under it, full width. (#12) */}
+          <div className="list-head">
+            <h1>{t.groupsTitle}</h1>
+            {newGroupButton}
+          </div>
           <ul className="cards">
             {groups.map((g) => (
               <li key={g.id}>
@@ -96,6 +96,45 @@ export function GroupList() {
         </>
       )}
     </main>
+  );
+}
+
+/** Creating a group: one question, its name, on a page of its own. (#12) */
+export function NewGroup() {
+  const t = useT();
+  const [name, setName] = useState("");
+  const [missing, setMissing] = useState(false);
+  const { busy, failed, save } = useSave();
+
+  return (
+    <Question
+      stepKey="group"
+      back={{ to: "/groups", label: t.groupsTitle }}
+      question={t.groupQuestion}
+      placeholder={t.groupExample}
+      enterKeyHint="done"
+      value={name}
+      onChange={(v) => {
+        setName(v);
+        setMissing(false);
+      }}
+      error={missing ? t.groupMissing : null}
+      button={t.createGroup}
+      buttonIcon="plus"
+      busy={busy}
+      busyLabel={t.creating}
+      failed={failed}
+      onSubmit={async () => {
+        if (!name.trim()) {
+          setMissing(true);
+          return;
+        }
+        await save(async () => {
+          const id = await createGroup(name.trim());
+          if (id) go(`/groups/${id}`);
+        });
+      }}
+    />
   );
 }
 
