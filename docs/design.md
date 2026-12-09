@@ -310,6 +310,14 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   **Every icon button in the app is this one size** (`.icon-btn`): the wish
   card's, Edit wish's photo buttons and the pencil after a group's name, all
   0.5rem apart. (#14)
+- **A promised wish is in its giver's colour** on someone's list: the pale
+  tint (step 100) of the giver's person colour fills the card, the one you
+  promise in your own colour with a solid line, one someone else promises in
+  theirs with a dashed line (no longer free), so you see at a glance who gives
+  what. Their title and details go stone grey. When you can't see who gives it
+  (*Taken*, *Vergeben*: the giver shares no group with you) the card stays
+  grey. Deleted and received wishes stay grey too. Before #14 every wish
+  someone else promised was grey. (#14)
 - **A received gift leaves the group's lists** and moves to a page of its own,
   *Received* (*Bekommen*, `/wishes/received`). On *Wishes*, under the list, a
   linked card like a group or person card opens it: the title *Received* and
@@ -336,7 +344,7 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
   under the words stays the one way to the shop. Without a photo (no link,
   the shop refused, or the page is still being read) a grey gift holds the
-  same place, so a list keeps one shape; a lower band for an empty place was
+  same place (on a card in a giver's colour, the even paler step 50 of it), so a list keeps one shape; a lower band for an empty place was
   tried and dropped, since cards then had two shapes. A card is as tall as what it holds, and the photo
   column with it: a minimum height to line cards up was tried and dropped,
   since long details make a card taller anyway and short cards were left

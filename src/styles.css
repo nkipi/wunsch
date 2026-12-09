@@ -998,7 +998,8 @@ textarea.input-bare {
 }
 
 .card-taken {
-  background: var(--neutral-100);
+  /* In the giver's pale colour when you can see who it is, else grey; dashed either way: no longer free. (#14) */
+  background: var(--giver-tint, var(--neutral-100));
   border-style: dashed;
 }
 .card-taken .card-title,
@@ -1022,7 +1023,12 @@ textarea.input-bare {
 }
 .card-mine {
   /* Your own colour: pale tint for the card, full colour for the status. */
-  background: var(--me-tint, var(--green-100));
+  background: var(--giver-tint, var(--green-100));
+}
+/* On a card in a giver's colour, the empty photo place is an even paler shade of it. (#14) */
+.card-mine .card-photo-empty,
+.card-taken .card-photo-empty {
+  background: var(--giver-pale, var(--neutral-100));
 }
 
 .tag {
@@ -1046,7 +1052,9 @@ textarea.input-bare {
   margin-top: 1rem;
 }
 .status {
-  display: inline-flex;
+  /* A line of its own, as wide as its words: after "Open shop link" on a wide card it stayed on the link's line. */
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
@@ -1058,7 +1066,7 @@ textarea.input-bare {
 }
 .status-mine {
   color: var(--ink);
-  background: var(--me, var(--green));
+  background: var(--giver, var(--green));
   border: var(--line);
   border-radius: var(--radius);
   /* As tall as the Undo button next to it; no shadow, so it can't pass for a button. */
