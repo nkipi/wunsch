@@ -1040,15 +1040,22 @@ textarea.input-bare {
 }
 
 .tag {
-  display: inline-block;
+  /* The small avatar's box (.avatar-sm), so "An [Du]" reads as a pair: 30px tall, at least as wide,
+     its text size, corners and centring. Longer words ("This device") just make it wider. */
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
   margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
+  padding: 0 0.25rem;
   border: var(--line);
   border-radius: 4px;
   background: var(--ink);
   color: var(--card);
-  font-size: 0.875rem; /* 14px: the smallest real text */
+  font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
   vertical-align: middle;
 }
 
@@ -1063,7 +1070,7 @@ textarea.input-bare {
   color: var(--stone);
 }
 .status .tag {
-  /* The same tag as after your name on a group page; the status's gap spaces it. */
+  /* The status's gap spaces it. */
   margin-left: 0;
 }
 /* A save that worked (`Done`): a green chip as tall as a button but flat, so it
@@ -1297,6 +1304,8 @@ h1 + .note,
 }
 .device-title .tag {
   margin-left: 0;
+  /* A longer word than "You": room at its sides. */
+  padding-inline: 0.5rem;
 }
 .device-meta {
   color: var(--stone);
