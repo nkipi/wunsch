@@ -354,15 +354,17 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   the card's left, from top to bottom, edge to edge, 104px wide, with a black
   line on its right as a full separator from the words and buttons. Below
   640px (sm) it goes on top instead, with the line under it: across the card,
-  **4:3 and at most 240px tall, the same place on every card** (the owner's
-  and other people's, with a photo or without) and in Edit wish's photo
-  field. A square was tried first and was too tall. The line is dashed
+  **4:3 and at most 240px tall, the same place on every card with a photo**
+  (the owner's and other people's) and in Edit wish's photo field. A square was tried first and was too tall. The line is dashed
   on grey dashed cards. The photo fills its place (cover), cropped at its
   edges if need be. It is not a link: *Open shop link* (*Shop-Link öffnen*)
   under the words stays the one way to the shop. Without a photo (no link,
   the shop refused, or the page is still being read) a grey gift holds the
-  same place (on a card in a giver's colour, the even paler step 50 of it), so a list keeps one shape; a lower band for an empty place was
-  tried and dropped, since cards then had two shapes. A card is as tall as what it holds, and the photo
+  same place (on a card in a giver's colour, the even paler step 50 of it).
+  Below 640px that empty place is **half as tall: 8:3, at most 120px**. A
+  full 4:3 place with only a gift in it was too big on phones and pushed the
+  words down; on wider screens the column stays as it is. (An earlier try
+  kept the empty place full height so a list had one shape.) A card is as tall as what it holds, and the photo
   column with it: a minimum height to line cards up was tried and dropped,
   since long details make a card taller anyway and short cards were left
   with empty room. The same card shows on the owner's list, on other people's

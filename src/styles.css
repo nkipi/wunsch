@@ -674,10 +674,11 @@ textarea.input-bare {
  * The photo from a wish's shop page (#14): it fills the card's left side from
  * top to bottom, edge to edge, with a black line on its right. Below 640px
  * (sm) it goes on top instead, with the line under it: 4:3 and at most 15rem
- * tall, the same place on every wish card (yours and other people's, with a
- * photo or without) and in Edit wish's photo field. The photo
+ * tall, the same place on every wish card with a photo (yours and other
+ * people's) and in Edit wish's photo field. The photo
  * fills its place, cropped at its edges if need be. Without a photo, a gift
- * holds the place, so every wish card has the same shape.
+ * holds the place; below 640px that place is half as tall (8:3, at most
+ * 7.5rem), since a big empty place on top pushed the words down.
  */
 .card.card-with-photo {
   display: flex;
@@ -737,6 +738,11 @@ textarea.input-bare {
   .card-deleted .card-photo,
   .card-received .card-photo {
     border-bottom-style: dashed;
+  }
+  /* Without a photo the gift needs less room: half as tall, 8:3, at most 7.5rem. */
+  .card-photo-empty {
+    aspect-ratio: 8 / 3;
+    max-height: 7.5rem;
   }
 }
 
