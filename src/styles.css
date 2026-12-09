@@ -676,16 +676,12 @@ textarea.input-bare {
 /*
  * The photo from a wish's shop page (#14): it fills the card's left side from
  * top to bottom, edge to edge, with a black line on its right. Below 640px
- * (sm) it goes on top instead, a square, with the line under it, and the
- * card's icon buttons lie in the photo's bottom right corner. The photo
+ * (sm) it goes on top instead, a square, with the line under it. The photo
  * fills its place, cropped at its edges if need be. Without a photo, a gift
  * holds the place (on top, a lower band), so every wish card has the same
  * shape.
  */
 .card.card-with-photo {
-  position: relative;
-  /* The photo on top is as tall as the card is wide: 100cqw places the buttons on it. */
-  container-type: inline-size;
   display: flex;
   align-items: stretch;
   padding: 0;
@@ -746,19 +742,6 @@ textarea.input-bare {
   .card-deleted .card-photo,
   .card-received .card-photo {
     border-bottom-style: dashed;
-  }
-  /* Gift received, edit, delete: in the photo's bottom right corner, 0.75rem in. */
-  .card-with-photo .icon-actions {
-    position: absolute;
-    right: 0.75rem;
-    top: calc(100cqw - 44px - 0.75rem);
-  }
-  .card-with-photo:has(> .card-photo-empty) .icon-actions {
-    top: calc(9rem - 44px - 0.75rem);
-  }
-  /* The gift then sits in the middle of the room above the buttons. */
-  .card-with-photo:has(.icon-actions) > .card-photo-empty {
-    padding-bottom: calc(44px + 0.75rem);
   }
 }
 

@@ -300,12 +300,11 @@ question at a time** (`Question` in `src/screens/Question.tsx`). (#12)
   with a 20px icon and a 2px hard shadow, in this order: *Gift received*
   (green gift), edit (black pencil), delete (red trash). Delete stays last.
   Each says its name in `aria-label` and `title`. While a button's question
-  is open, it stays pressed in, so it's clear which card is asking. From
-  640px (sm) they sit on the right of the card, at the top; **below 640px
-  they lie in the bottom right corner of the photo on top of the card**
-  (0.75rem in), so the title keeps the full width. On a card without a
-  photo they sit in the grey band the same way, and the gift moves up into
-  the room above them. (#34, #14)
+  is open, it stays pressed in, so it's clear which card is asking. On wider
+  screens they sit on the right of the card, at the top; **at 480px and
+  narrower they move into a row under the wish, at the bottom right**, so
+  the title keeps the full width. They stay out of the photo: laid on it
+  (tried in #14) they read as part of the picture, not of the wish. (#34)
   **Every icon button in the app is this one size** (`.icon-btn`): the wish
   card's, Edit wish's photo buttons and the pencil after a group's name, all
   0.5rem apart. (#14)
