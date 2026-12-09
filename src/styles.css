@@ -1063,16 +1063,8 @@ textarea.input-bare {
   color: var(--stone);
 }
 .status .tag {
-  /* The same box as the small avatar before it (.avatar-sm): 30px, its text size, corners and centring. */
-  display: inline-grid;
-  place-items: center;
-  min-width: 30px;
-  height: 30px;
+  /* The same tag as after your name on a group page; the status's gap spaces it. */
   margin-left: 0;
-  padding: 0 0.3rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  line-height: 1;
 }
 /* A save that worked (`Done`): a green chip as tall as a button but flat, so it
    can't pass for one, with an × to close it. */
