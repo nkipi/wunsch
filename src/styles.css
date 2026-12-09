@@ -684,9 +684,6 @@ textarea.input-bare {
 .card.card-with-photo {
   display: flex;
   align-items: stretch;
-  /* One height for most cards, on your own list and on other people's, so a
-     list of photos lines up; more words or a shop link make a card taller. */
-  min-height: 10.5rem;
   padding: 0;
   overflow: hidden;
 }
@@ -726,23 +723,9 @@ textarea.input-bare {
   min-width: 0;
   padding: 1.1rem 1.2rem;
 }
-/* A card ending in a status ("Paul is giving this"): the status sits in the
-   middle of the room under the words, as far from them as from the card's edge. */
-.card-with-photo .card-main:has(> .status:last-child) {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-bottom: 0;
-}
-.card-with-photo .card-main > .status:last-child {
-  margin-block: auto;
-  /* Less on top by the 0.2rem under the details, so both gaps look the same. */
-  padding-block: 0.9rem 1.1rem;
-}
 @media (max-width: 480px) {
   .card.card-with-photo {
     flex-direction: column;
-    min-height: 0;
   }
   /* Across the card and as tall as wide. */
   .card-photo {
