@@ -145,6 +145,23 @@ function commitLocal(next: Local) {
 
 document.documentElement.lang = local.lang;
 
+/**
+ * Another tab of this browser changed who is signed in, for example by
+ * opening someone's "use on another device" link. Follow it here too, so a
+ * tab left open doesn't keep showing the previous person. A page that belongs
+ * to that person (their wish, someone in their group) may mean nothing to the
+ * new one, so a tab that switches people starts again from the wish list.
+ */
+window.addEventListener('storage', (e) => {
+  if (e.key !== KEY) return;
+  const next = loadLocal();
+  const switched = !!next.token && next.token !== local.token;
+  local = next;
+  document.documentElement.lang = local.lang;
+  listeners.forEach((l) => l());
+  if (switched) location.hash = '#/wishes';
+});
+
 function useLocal(): Local {
   return useSyncExternalStore(
     (cb) => {
